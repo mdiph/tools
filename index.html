@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>All-in-One Tools</title>
+  <meta name="description" content="Free PDF and file tools that run entirely in your browser. Your files are never uploaded.">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,6 +18,9 @@
       --border: #e9ecef;
       --accent: #0056b2;
       --accent-text: #ffffff;
+      --accent-soft: rgba(0, 86, 178, .08);
+      --accent-line: rgba(0, 86, 178, .25);
+      --shadow: 0 6px 20px rgba(20, 30, 50, .08);
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -28,6 +32,9 @@
         --border: #2e2f31;
         --accent: rgb(138 180 248);
         --accent-text: #14161a;
+        --accent-soft: rgba(138, 180, 248, .08);
+        --accent-line: rgba(138, 180, 248, .3);
+        --shadow: 0 6px 20px rgba(0, 0, 0, .35);
       }
     }
     * { box-sizing: border-box; }
@@ -43,42 +50,11 @@
       margin: 0 auto;
       padding: 48px 16px;
     }
-    h1 { margin: 0 0 4px; font-size: 1.75rem; color: var(--heading); }
-    header p { margin: 0 0 32px; color: var(--muted); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 20px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-    .card h2 { margin: 0; font-size: 1.1rem; color: var(--heading); }
-    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; flex: 1; }
-    .card a {
-      align-self: flex-start;
-      margin-top: 8px;
-      padding: 8px 16px;
-      background: var(--accent);
-      color: var(--accent-text);
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-    .card a:hover { filter: brightness(1.1); }
-    .card a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
     .back {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 24px;
+      margin-bottom: 40px;
       padding: 10px 18px;
       font-size: 1.05rem;
       font-weight: 600;
@@ -90,6 +66,197 @@
     }
     .back:hover { color: var(--accent); border-color: var(--accent); }
     .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Intro */
+    .intro {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 32px;
+      align-items: start;
+      margin-bottom: 40px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 2.25rem;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--heading);
+    }
+    h1 em { font-style: normal; color: var(--accent); }
+    .intro > div > p { margin: 0; font-size: 1.05rem; color: var(--muted); max-width: 34ch; }
+
+    .privacy {
+      padding: 20px 22px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-line);
+      border-radius: 12px;
+    }
+    .privacy h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--heading);
+    }
+    .privacy h2 svg { flex: none; color: var(--accent); }
+    .privacy p { margin: 0 0 12px; font-size: 0.92rem; }
+    .privacy ul {
+      margin: 0 0 12px;
+      padding: 0;
+      list-style: none;
+      font-size: 0.92rem;
+    }
+    .privacy li { position: relative; padding-left: 22px; margin-bottom: 4px; }
+    .privacy li::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 0.45em;
+      width: 9px;
+      height: 5px;
+      border-left: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      transform: rotate(-45deg);
+    }
+    .privacy small { display: block; color: var(--muted); font-size: 0.82rem; }
+
+    /* Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin: 0 -16px 28px;
+      padding: 12px 16px;
+      background: var(--bg);
+    }
+    .search { position: relative; flex: 1 1 280px; }
+    .search svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search input {
+      width: 100%;
+      padding: 10px 44px 10px 38px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--heading);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .search input::placeholder { color: var(--muted); }
+    .search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .search input::-webkit-search-cancel-button { display: none; }
+    .search kbd {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      padding: 1px 7px;
+      font: inherit;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .search input:focus ~ kbd,
+    .search input:not(:placeholder-shown) ~ kbd { display: none; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filters button {
+      padding: 9px 14px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .filters button:hover { color: var(--heading); }
+    .filters button[aria-pressed="true"] {
+      color: var(--accent-text);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .filters button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Groups */
+    .group { margin-bottom: 44px; }
+    .group-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .group-head h2 { margin: 0; font-size: 1.15rem; color: var(--heading); }
+    .group-head span {
+      padding: 1px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+    .group-head::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .empty { margin: 0 0 40px; color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .card:hover {
+      border-color: var(--accent-line);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      margin-bottom: 8px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 10px;
+    }
+    .icon svg { width: 20px; height: 20px; }
+    .card h3 { margin: 0; font-size: 1.05rem; color: var(--heading); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; flex: 1; }
+    .open {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .open span { display: inline-block; transition: transform .15s; }
+    .card:hover .open span { transform: translateX(3px); }
+
     footer {
       max-width: 960px;
       margin: 0 auto;
@@ -107,73 +274,196 @@
     }
     .footer-inner p { margin: 0; }
     .footer-inner strong { color: var(--text); font-weight: 600; }
+
+    @media (max-width: 720px) {
+      .intro { grid-template-columns: 1fr; gap: 24px; }
+      h1 { font-size: 1.85rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card, .open span { transition: none; }
+      .card:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
   <main>
     <a class="back" href="https://pradigta.com"><span aria-hidden="true">←</span> pradigta.com</a>
-    <header>
-      <h1>All-in-One Tools</h1>
-      <p>Pick a tool to open it.</p>
-    </header>
 
-    <div class="grid">
-      <section class="card">
-        <h2>Merge PDF</h2>
-        <p>Merge Your PDF Here</p>
-        <a href="mergepdf/index.html">Open</a>
-      </section>
+    <section class="intro">
+      <div>
+        <h1>Everyday file tools, <em>without the upload.</em></h1>
+        <p>Merge, split, compress, sign and convert files right here in your browser. No sign-up, no waiting in a queue.</p>
+      </div>
 
-      <section class="card">
-        <h2>Split PDF</h2>
-        <p>Split Your PDF Here</p>
-        <a href="splitpdf/index.html">Open</a>
-      </section>
+      <aside class="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Your files stay on your device
+        </h2>
+        <p>Every tool here runs entirely in your browser. Your files are processed on your own computer and are never sent to my server.</p>
+        <ul>
+          <li>Nothing is uploaded, so nothing can be stored or leaked</li>
+          <li>No accounts, no analytics, no tracking</li>
+          <li>Close the tab and your files are gone</li>
+        </ul>
+        <small>Want to check? Open your browser's dev tools, go to the Network tab and use any tool. You won't see your file going anywhere.</small>
+      </aside>
+    </section>
 
-      <section class="card">
-        <h2>Rearrange PDF</h2>
-        <p>Drag and drop pages to reorder, rotate or delete them Here</p>
-        <a href="rearrangepdf/index.html">Open</a>
-      </section>
-
-      <section class="card">
-        <h2>Watermark PDF</h2>
-        <p>Add a text or image watermark, single or repeating Here</p>
-        <a href="watermarkpdf/index.html">Open</a>
-      </section>
-
-      <section class="card">
-        <h2>Protect PDF</h2>
-        <p>Lock your PDF with a password so only people who know it can open it Here</p>
-        <a href="protectpdf/index.html">Open</a>
-      </section>
-
-      <section class="card">
-        <h2>Sign PDF</h2>
-        <p>Place your signature image (PNG or JPG) on any page of your PDF Here</p>
-        <a href="signpdf/index.html">Open</a>
-      </section>
-
-      <section class="card">
-        <h2>Convert File</h2>
-        <p>Convert between JPG, PNG, WebP and PDF Here</p>
-        <a href="fileconvert/index.html">Open</a>
-      </section>
-
-      <section class="card">
-        <h2>Markdown to PPTX</h2>
-        <p>Convert Markdown into a PowerPoint presentation Here</p>
-        <a href="markdowntopptx/index.html">Open</a>
-      </section>
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search tools" autocomplete="off" aria-label="Search tools">
+        <kbd>/</kbd>
+      </div>
+      <div class="filters" role="group" aria-label="Filter by category">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="pdf" aria-pressed="false">PDF</button>
+        <button type="button" data-filter="convert" aria-pressed="false">Convert</button>
+      </div>
     </div>
+
+    <section class="group" data-group="pdf" aria-labelledby="g-pdf">
+      <div class="group-head">
+        <h2 id="g-pdf">PDF</h2>
+        <span>8 tools</span>
+      </div>
+      <div class="grid">
+        <a class="card" href="mergepdf/index.html" data-keywords="combine join">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="10" rx="1.5"/><path d="M7 16v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><path d="M12 20v-3"/></svg></div>
+          <h3>Merge PDF</h3>
+          <p>Combine several PDFs into a single file.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="splitpdf/index.html" data-keywords="extract pages separate">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div>
+          <h3>Split PDF</h3>
+          <p>Pull out selected pages or split a PDF into parts.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="rearrangepdf/index.html" data-keywords="reorder rotate delete organize sort">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+          <h3>Rearrange PDF</h3>
+          <p>Drag and drop pages to reorder, rotate or delete them.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="watermarkpdf/index.html" data-keywords="stamp logo text">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></div>
+          <h3>Watermark PDF</h3>
+          <p>Add a text or image watermark, single or repeating.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="compresspdf/index.html" data-keywords="reduce shrink smaller size email optimize">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></div>
+          <h3>Compress PDF</h3>
+          <p>Shrink a PDF so it fits as an email attachment.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="protectpdf/index.html" data-keywords="password encrypt lock secure">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h3>Protect PDF</h3>
+          <p>Lock a PDF with a password so only people who know it can open it.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="unprotectpdf/index.html" data-keywords="remove password decrypt unlock">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.75-1.4"/></svg></div>
+          <h3>Unprotect PDF</h3>
+          <p>Remove the password from a PDF when you know the password.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="signpdf/index.html" data-keywords="signature esign">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M3 22h18"/></svg></div>
+          <h3>Sign PDF</h3>
+          <p>Place your signature image (PNG or JPG) on any page.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="group" data-group="convert" aria-labelledby="g-convert">
+      <div class="group-head">
+        <h2 id="g-convert">Convert</h2>
+        <span>2 tools</span>
+      </div>
+      <div class="grid">
+        <a class="card" href="fileconvert/index.html" data-keywords="image jpg jpeg png webp pdf">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></div>
+          <h3>Convert File</h3>
+          <p>Convert between JPG, PNG, WebP and PDF.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="markdowntopptx/index.html" data-keywords="md powerpoint slides presentation">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/></svg></div>
+          <h3>Markdown to PPTX</h3>
+          <p>Turn Markdown into a PowerPoint presentation.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+
+    <p class="empty" hidden>No tools match "<span></span>".</p>
   </main>
 
   <footer>
     <div class="footer-inner">
       <p>&copy; <span id="year">2026</span> <strong>Muhammad Dhiva Pradigta</strong>. Some rights reserved.</p>
-      <p>All-in-One Tools</p>
+      <p>Files are processed locally and never uploaded.</p>
     </div>
   </footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const q = document.getElementById('q');
+    const groups = [...document.querySelectorAll('.group')];
+    const buttons = [...document.querySelectorAll('.filters button')];
+    const empty = document.querySelector('.empty');
+    let filter = 'all';
+
+    function update() {
+      const term = q.value.trim().toLowerCase();
+      let shown = 0;
+      for (const g of groups) {
+        let count = 0;
+        const inFilter = filter === 'all' || g.dataset.group === filter;
+        for (const card of g.querySelectorAll('.card')) {
+          const text = [
+            card.querySelector('h3').textContent,
+            card.querySelector('p').textContent,
+            card.dataset.keywords
+          ].join(' ').toLowerCase();
+          const match = inFilter && (!term || text.includes(term));
+          card.hidden = !match;
+          if (match) count++;
+        }
+        g.hidden = count === 0;
+        shown += count;
+      }
+      empty.hidden = shown > 0;
+      empty.querySelector('span').textContent = q.value.trim();
+    }
+
+    q.addEventListener('input', update);
+    q.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { q.value = ''; update(); q.blur(); }
+    });
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        filter = b.dataset.filter;
+        buttons.forEach(x => x.setAttribute('aria-pressed', x === b));
+        update();
+      });
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    });
+  </script>
 </body>
 </html>

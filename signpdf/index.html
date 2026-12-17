@@ -115,6 +115,12 @@ label .v{float:right;font:600 12px "Courier New",monospace;color:var(--accent)}
 .plc.sel{border-color:var(--accent);background:var(--accent-soft)}
 .plc .name{flex:1;font-weight:500;font-size:13px}
 .plc .pn{font:700 12px "Courier New",monospace;color:var(--accent)}
+.pad{position:relative;background:#fff;border:1px solid var(--border);border-radius:10px;line-height:0;overflow:hidden}
+.pad canvas{width:100%;aspect-ratio:3/1;display:block;cursor:crosshair;touch-action:none}
+.pad .line{position:absolute;left:6%;right:6%;bottom:26%;border-bottom:1.5px solid #d0d5dc;pointer-events:none}
+.padHint{position:absolute;inset:0;display:grid;place-items:center;color:#9aa0a6;font-size:14px;line-height:1.5;pointer-events:none;text-align:center;padding:0 12px}
+#drawBox .row input[type=color]{width:44px;height:30px}
+#drawBox .row input[type=range]{width:110px;margin:0}
 </style>
 </head>
 <body>
@@ -122,7 +128,7 @@ label .v{float:right;font:600 12px "Courier New",monospace;color:var(--accent)}
   <a class="back" href="../index.html"><span aria-hidden="true">←</span> All tools</a>
   <header>
     <h1>Sign PDF</h1>
-    <p>Upload your signature image (PNG or JPG) and place it anywhere on your PDF pages. No account, no server, no upload.</p>
+    <p>Draw your signature or upload an image of it (PNG or JPG), then place it anywhere on your PDF pages. No account, no server, no upload.</p>
     <span class="badge-local">runs 100% in your browser · nothing is uploaded</span>
   </header>
 
@@ -141,13 +147,35 @@ label .v{float:right;font:600 12px "Courier New",monospace;color:var(--accent)}
 
   <section class="card off" id="s2">
     <h2><span class="n">2</span> Add your signature</h2>
-    <div class="drop" id="dropSig" tabindex="0" role="button" aria-label="Choose signature images">
-      <div><b>Click to choose a signature image</b> or drag it here</div>
-      <small>PNG or JPG · you can add more than one (e.g. signature and initials)</small>
+    <div class="modes" role="radiogroup" aria-label="How to add your signature">
+      <label class="mode"><input type="radio" name="sigMode" value="draw" checked> Draw it</label>
+      <label class="mode"><input type="radio" name="sigMode" value="upload"> Upload an image</label>
     </div>
-    <input type="file" id="sigFile" accept="image/*" multiple class="hidden">
+    <div id="drawBox">
+      <div class="pad">
+        <canvas id="pad" aria-label="Signature drawing area"></canvas>
+        <div class="line"></div>
+        <div class="padHint" id="padHint">Sign here with your mouse, finger or stylus</div>
+      </div>
+      <div class="row">
+        <label class="chk">Ink <input type="color" id="ink" value="#1a1a1a"></label>
+        <label class="chk">Pen <input type="range" id="thick" min="1" max="8" step="0.5" value="2.5"></label>
+        <span style="flex:1"></span>
+        <button class="ghost mini" id="padUndo" type="button">Undo</button>
+        <button class="ghost mini" id="padClear" type="button">Clear</button>
+        <button id="padAdd" type="button">Use this signature</button>
+      </div>
+      <p class="hint">Draw a signature, then add it. Repeat to add initials too.</p>
+    </div>
+    <div id="upBox" class="hidden">
+      <div class="drop" id="dropSig" tabindex="0" role="button" aria-label="Choose signature images">
+        <div><b>Click to choose a signature image</b> or drag it here</div>
+        <small>PNG or JPG · you can add more than one (e.g. signature and initials)</small>
+      </div>
+      <input type="file" id="sigFile" accept="image/*" multiple class="hidden">
+      <p class="hint">Tip: a scan or photo with a white background? Keep “Remove white background” ticked so it doesn't cover the text underneath.</p>
+    </div>
     <div class="list" id="sigList" style="margin-top:12px"></div>
-    <p class="hint">Tip: a scan or photo with a white background? Keep “Remove white background” ticked so it doesn't cover the text underneath.</p>
   </section>
 
   <section class="card off" id="s3">
@@ -309,11 +337,16 @@ function renderSigs(){
     const th=document.createElement('img');th.className='thumb';th.src=im.url;th.alt='';
     const inf=document.createElement('div');inf.className='info';
     const nm=document.createElement('div');nm.className='name';nm.textContent=im.name;
-    const lb=document.createElement('label');lb.className='chk';
-    const cb=document.createElement('input');cb.type='checkbox';cb.checked=im.removeBg;
-    cb.onchange=async()=>{im.removeBg=cb.checked;await processSig(im);renderSigs();renderOv();};
-    lb.append(cb,' Remove white background');
-    inf.append(nm,lb);
+    if(im.drawn){
+      const mt=document.createElement('div');mt.className='meta';mt.textContent='Drawn by hand · transparent background';
+      inf.append(nm,mt);
+    }else{
+      const lb=document.createElement('label');lb.className='chk';
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=im.removeBg;
+      cb.onchange=async()=>{im.removeBg=cb.checked;await processSig(im);renderSigs();renderOv();};
+      lb.append(cb,' Remove white background');
+      inf.append(nm,lb);
+    }
     const x=document.createElement('button');x.className='ghost mini';x.textContent='✕';x.setAttribute('aria-label','Remove '+im.name);
     x.onclick=()=>{
       plcs=plcs.filter(p=>p.img!==im);if(sel&&!plcs.includes(sel))sel=null;
@@ -325,6 +358,92 @@ function renderSigs(){
   }
   if(imgs.some(i=>String(i.id)===keep))$('selSig').value=keep;
 }
+
+// ---- draw-your-own signature pad ----
+// strokes: {color,size,pts:[{x,y,p}]} — coords and size are fractions of the pad's CSS width
+const pad=$('pad'),pctx=pad.getContext('2d');
+let strokes=[],cur=null,padRect=null,drawnN=0;
+const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,p:(a.p+b.p)/2});
+function padSize(){
+  const w=pad.clientWidth;if(!w)return;
+  const s=clamp(Math.max(window.devicePixelRatio||1,1200/w),1,4); // keep exports crisp
+  pad.width=Math.round(w*s);pad.height=Math.round(pad.width/3);
+  padDraw();
+}
+function inkStyle(s){pctx.strokeStyle=pctx.fillStyle=s.color;pctx.lineCap=pctx.lineJoin='round';}
+function padDot(s,K){const a=s.pts[0];inkStyle(s);pctx.beginPath();pctx.arc(a.x*K,a.y*K,s.size*K*a.p/2,0,Math.PI*2);pctx.fill();}
+function padSeg(s,i,K){ // smooth segment ending at the midpoint of pts[i-1]..pts[i]
+  const P=s.pts,a=P[i-1],b=P[i],from=i>1?mid(P[i-2],a):a,to=mid(a,b);
+  inkStyle(s);pctx.lineWidth=s.size*K*(a.p+b.p)/2;
+  pctx.beginPath();pctx.moveTo(from.x*K,from.y*K);pctx.quadraticCurveTo(a.x*K,a.y*K,to.x*K,to.y*K);pctx.stroke();
+}
+function padEnd(s,K){
+  const P=s.pts,n=P.length;if(n<2)return;
+  const a=P[n-1],from=mid(P[n-2],a);
+  inkStyle(s);pctx.lineWidth=s.size*K*a.p;
+  pctx.beginPath();pctx.moveTo(from.x*K,from.y*K);pctx.lineTo(a.x*K,a.y*K);pctx.stroke();
+}
+function padDraw(){
+  const K=pad.width;pctx.clearRect(0,0,pad.width,pad.height);
+  for(const s of strokes){padDot(s,K);for(let i=1;i<s.pts.length;i++)padSeg(s,i,K);if(s!==cur)padEnd(s,K);}
+  padUi();
+}
+function padUi(){
+  const empty=!strokes.length;
+  $('padHint').classList.toggle('hidden',!empty);
+  $('padUndo').disabled=$('padClear').disabled=$('padAdd').disabled=empty;
+}
+const padPt=(e,r)=>({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.width,p:e.pointerType==='pen'&&e.pressure>0?0.5+e.pressure:1});
+pad.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;
+  e.preventDefault();pad.setPointerCapture(e.pointerId);
+  padRect=pad.getBoundingClientRect();
+  cur={color:$('ink').value,size:+$('thick').value/padRect.width,pts:[padPt(e,padRect)]};
+  strokes.push(cur);padDot(cur,pad.width);padUi();
+});
+pad.addEventListener('pointermove',e=>{
+  if(!cur)return;
+  const evs=e.getCoalescedEvents?.()||[];
+  for(const ev of evs.length?evs:[e]){
+    const q=padPt(ev,padRect),l=cur.pts[cur.pts.length-1];
+    if(Math.hypot(q.x-l.x,q.y-l.y)<0.0015)continue;
+    cur.pts.push(q);padSeg(cur,cur.pts.length-1,pad.width);
+  }
+});
+const padUp=()=>{if(cur){padEnd(cur,pad.width);cur=null;}};
+pad.addEventListener('pointerup',padUp);pad.addEventListener('pointercancel',padUp);
+new ResizeObserver(padSize).observe(pad);
+$('padUndo').onclick=()=>{strokes.pop();padDraw();};
+$('padClear').onclick=()=>{strokes=[];padDraw();};
+$('padAdd').onclick=async()=>{
+  if(!strokes.length)return;
+  // crop to the ink's bounding box
+  const K=pad.width;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(const s of strokes)for(const q of s.pts){
+    const r=s.size*K*q.p/2+2;
+    x0=Math.min(x0,q.x*K-r);y0=Math.min(y0,q.y*K-r);x1=Math.max(x1,q.x*K+r);y1=Math.max(y1,q.y*K+r);
+  }
+  x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));
+  x1=Math.min(pad.width,Math.ceil(x1));y1=Math.min(pad.height,Math.ceil(y1));
+  const w=Math.max(1,x1-x0),h=Math.max(1,y1-y0);
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  c.getContext('2d').drawImage(pad,x0,y0,w,h,0,0,w,h);
+  const b=await toBlob(c);if(!b)return;
+  const src=URL.createObjectURL(b),el=new Image();
+  await new Promise(ok=>{el.onload=ok;el.src=src;});
+  const bytes=new Uint8Array(await b.arrayBuffer());
+  const im={id:++uid,name:'Drawn signature '+(++drawnN),el,w,h,origBytes:bytes,origType:'png',removeBg:false,srcUrl:src,drawn:true};
+  await processSig(im);
+  imgs.push(im);
+  strokes=[];padDraw();
+  renderSigs();refresh();
+  $('selSig').value=im.id;
+};
+document.querySelectorAll('input[name=sigMode]').forEach(r=>r.onchange=()=>{
+  const up=document.querySelector('input[name=sigMode]:checked').value==='upload';
+  $('drawBox').classList.toggle('hidden',up);$('upBox').classList.toggle('hidden',!up);
+});
+padUi();
 
 // ---- page preview + placement overlay ----
 const pv=$('pv');
