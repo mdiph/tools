@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unprotect PDF</title>
-<link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
-<link rel="shortcut icon" href="../favicon.ico">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>Protect PDF</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <style>
 :root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35)}
 @media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4)}}
@@ -38,6 +38,7 @@ button.big{padding:12px 24px;font-size:1rem}
 button.mini{padding:4px 9px;font-size:.8rem}
 input[type=text],input[type=password]{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
 input:focus,button:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=checkbox]{accent-color:var(--accent)}
 label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
 .hint{color:var(--muted);font-size:13px;margin:8px 0 0}
 .status{font-size:14px;color:var(--muted)}
@@ -51,27 +52,25 @@ label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weig
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
 @keyframes sp{to{transform:rotate(360deg)}}
 footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
-.pw{display:flex;gap:8px;max-width:460px}
-input.bad{border-color:var(--err-bd);background:var(--err-soft)}
-.notice{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--field);font-size:14px;color:var(--text)}
-.notice b{color:var(--heading)}
-.notice.ok{border-color:var(--ok);background:var(--ok-soft)}
-.notice.ok b{color:var(--ok)}
-.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
-.notice.err b{color:var(--err)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pw{display:flex;gap:8px}
+.sub{margin:18px 0 8px;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.chk{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.9rem;color:var(--text);font-weight:400;cursor:pointer}
+.strength{height:4px;border-radius:2px;background:var(--border);margin-top:8px;overflow:hidden}
+.strength i{display:block;height:100%;width:0;background:var(--err);transition:.2s}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
   <header>
-    <h1>Unprotect PDF</h1>
-    <p>Remove the password from a PDF you already know the password to, so it opens without asking next time. No account, no server, no upload.</p>
+    <h1>Protect PDF</h1>
+    <p>Lock your PDF with a password. Anyone you share it with just opens it in any PDF viewer and types the password. No account, no server, no upload.</p>
     <span class="badge-local">runs 100% in your browser · nothing is uploaded</span>
   </header>
 
   <section class="card" id="s1">
-    <h2><span class="n">1</span> Add your protected PDF</h2>
+    <h2><span class="n">1</span> Add your PDF</h2>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a PDF file">
       <div><b>Click to choose a PDF</b> or drag it here</div>
       <small>One file at a time</small>
@@ -81,35 +80,48 @@ input.bad{border-color:var(--err-bd);background:var(--err-soft)}
       <div class="info"><div class="name" id="iName"></div><div class="meta" id="iMeta"></div></div>
       <div class="acts"><button class="ghost mini" id="btnRm" aria-label="Remove">✕</button></div>
     </div>
-    <div class="notice hidden" id="notice" role="status"></div>
   </section>
 
   <section class="card off" id="s2">
-    <h2><span class="n">2</span> Enter the password</h2>
-    <form id="pwForm" autocomplete="off">
-      <label for="pw">Current password</label>
-      <div class="pw">
-        <input type="password" id="pw" autocomplete="current-password" spellcheck="false">
-        <button class="ghost" id="btnShow" type="button" aria-pressed="false">Show</button>
-        <button id="btnCheck" type="submit">Unlock</button>
+    <h2><span class="n">2</span> Set a password</h2>
+    <div class="fields">
+      <div>
+        <label for="pw1">Password</label>
+        <div class="pw">
+          <input type="password" id="pw1" autocomplete="new-password" spellcheck="false" maxlength="127">
+          <button class="ghost" id="btnShow" type="button" aria-pressed="false">Show</button>
+        </div>
+        <div class="strength" aria-hidden="true"><i id="bar"></i></div>
       </div>
-      <div class="row" style="margin-top:8px"><span class="status" id="pwNote" role="status"></span></div>
-    </form>
-    <p class="hint">Either the password used to open the file or the owner (permissions) password works.</p>
+      <div>
+        <label for="pw2">Confirm password</label>
+        <input type="password" id="pw2" autocomplete="new-password" spellcheck="false" maxlength="127">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost mini" id="btnGen" type="button">Generate a strong password</button>
+      <span class="status" id="pwNote"></span>
+    </div>
+
+    <div class="sub">Restrictions (optional)</div>
+    <label class="chk"><input type="checkbox" id="noPrint"> Don't allow printing</label>
+    <label class="chk"><input type="checkbox" id="noCopy"> Don't allow copying text &amp; images</label>
+    <label class="chk"><input type="checkbox" id="noEdit"> Don't allow editing, annotating or filling forms</label>
+    <p class="hint">Restrictions are honoured by most PDF viewers but are not a hard lock. The password to open the file is what actually keeps it private.</p>
   </section>
 
   <section class="card off" id="s3">
     <h2><span class="n">3</span> Download</h2>
     <label for="fName">File name</label>
-    <input type="text" id="fName" value="unprotected" spellcheck="false">
+    <input type="text" id="fName" value="protected" spellcheck="false">
     <div class="row">
-      <button class="big" id="btnGo">Remove password &amp; download</button>
+      <button class="big" id="btnGo">Protect &amp; download</button>
       <span class="status" id="status"></span>
     </div>
-    <p class="hint">The downloaded copy has no password and no printing, copying or editing restrictions. Your original file is not changed.</p>
+    <p class="hint">Uses standard AES-256 PDF encryption, which opens in Acrobat, Chrome, Firefox, Edge and Preview. <b>Keep the password safe</b>: it can't be recovered if you lose it. Already password-protected PDFs aren't supported.</p>
   </section>
 
-  <footer>Unprotect PDF · static page, works offline once saved</footer>
+  <footer>Protect PDF · static page, works offline once saved</footer>
 </div>
 <script>
 !function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
@@ -133,69 +145,22 @@ input.bad{border-color:var(--err-bd);background:var(--err-soft)}
 <script>
 (function(){
 const $=id=>document.getElementById(id);
+const {PDFDocument,PDFName,PDFNumber,PDFDict,PDFArray,PDFString,PDFHexString,PDFStream,PDFRawStream}=PDFLib;
+let file=null,buf=null;
 const fmt=b=>b<1048576?(b/1024).toFixed(0)+' KB':(b/1048576).toFixed(1)+' MB';
 
 //<core>
-const {PDFDocument,PDFName,PDFNumber,PDFDict,PDFArray,PDFString,PDFHexString,PDFStream,PDFRawStream,PDFRef,PDFParser,PDFObjectStreamParser}=PDFLib;
-// ---- crypto primitives ----
+// ---- PDF 2.0 AES-256 (V5 / R6) standard security handler, built on WebCrypto ----
 const subtle=crypto.subtle,utf8=new TextEncoder();
 const cat=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length;}return o;};
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
-const eq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 const sha=async(alg,d)=>new Uint8Array(await subtle.digest(alg,d));
-const ZERO_IV=new Uint8Array(16),EMPTY=new Uint8Array(0);
-const PAD=new Uint8Array([0x28,0xBF,0x4E,0x5E,0x4E,0x75,0x8A,0x41,0x64,0x00,0x4E,0x56,0xFF,0xFA,0x01,0x08,0x2E,0x2E,0x00,0xB6,0xD0,0x68,0x3E,0x80,0x2F,0x0C,0xA9,0xFE,0x64,0x53,0x69,0x7A]);
-const MD5K=Array.from({length:64},(_,i)=>Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0);
-const MD5S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
-function md5(data){
-  const n=data.length,len=((n+8>>6)+1)<<6,m=new Uint8Array(len);
-  m.set(data);m[n]=0x80;
-  const dv=new DataView(m.buffer);
-  dv.setUint32(len-8,(n*8)>>>0,true);dv.setUint32(len-4,Math.floor(n/0x20000000),true);
-  let a0=0x67452301,b0=0xefcdab89|0,c0=0x98badcfe|0,d0=0x10325476;
-  for(let o=0;o<len;o+=64){
-    let A=a0,B=b0,C=c0,D=d0;
-    for(let i=0;i<64;i++){
-      let F,g;
-      if(i<16){F=(B&C)|(~B&D);g=i;}
-      else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)&15;}
-      else if(i<48){F=B^C^D;g=(3*i+5)&15;}
-      else{F=C^(B|~D);g=(7*i)&15;}
-      F=(F+A+MD5K[i]+dv.getUint32(o+g*4,true))|0;
-      A=D;D=C;C=B;
-      const s=MD5S[(i>>4)*4+(i&3)];
-      B=(B+((F<<s)|(F>>>(32-s))))|0;
-    }
-    a0=(a0+A)|0;b0=(b0+B)|0;c0=(c0+C)|0;d0=(d0+D)|0;
-  }
-  const out=new Uint8Array(16),ov=new DataView(out.buffer);
-  ov.setUint32(0,a0>>>0,true);ov.setUint32(4,b0>>>0,true);ov.setUint32(8,c0>>>0,true);ov.setUint32(12,d0>>>0,true);
-  return out;
-}
-function rc4(key,data){
-  const s=new Uint8Array(256);for(let i=0;i<256;i++)s[i]=i;
-  for(let i=0,j=0;i<256;i++){j=(j+s[i]+key[i%key.length])&255;const t=s[i];s[i]=s[j];s[j]=t;}
-  const o=new Uint8Array(data.length);
-  for(let k=0,i=0,j=0;k<data.length;k++){i=(i+1)&255;j=(j+s[i])&255;const t=s[i];s[i]=s[j];s[j]=t;o[k]=data[k]^s[(s[i]+s[j])&255];}
-  return o;
-}
-const aesKey=b=>subtle.importKey('raw',b,'AES-CBC',false,['encrypt','decrypt']);
-// AES-CBC without padding: WebCrypto insists on PKCS#7, so append a block that decrypts to valid padding
-async function cbcEncRaw(k,iv,data){return new Uint8Array(await subtle.encrypt({name:'AES-CBC',iv},k,data)).subarray(0,data.length);}
-async function cbcDecRaw(k,iv,data){
-  if(!data.length)return EMPTY;
-  const fill=await cbcEncRaw(k,data.subarray(data.length-16),new Uint8Array(16).fill(16));
-  return new Uint8Array(await subtle.decrypt({name:'AES-CBC',iv},k,cat(data,fill)));
-}
-// PDF AES payload: 16-byte IV + CBC ciphertext with PKCS#7 padding
-async function aesPayload(k,d){
-  if(d.length<32)return EMPTY;
-  const iv=d.slice(0,16),body=d.subarray(16,16+((d.length-16)&~15));
-  try{return new Uint8Array(await subtle.decrypt({name:'AES-CBC',iv},k,body));}
-  catch(e){ // bad padding: keep raw plaintext, trim padding if it looks like padding
-    const r=await cbcDecRaw(k,iv,body),p=r[r.length-1];
-    return p>=1&&p<=16&&r.subarray(r.length-p).every(x=>x===p)?r.subarray(0,r.length-p):r;
-  }
+const ZERO_IV=new Uint8Array(16);
+// AES-CBC without padding (WebCrypto always pads, so drop the extra final block)
+async function cbcRaw(key,iv,data){
+  const k=await subtle.importKey('raw',key,'AES-CBC',false,['encrypt']);
+  return new Uint8Array(await subtle.encrypt({name:'AES-CBC',iv},k,data)).subarray(0,data.length);
 }
 // ISO 32000-2 algorithm 2.B
 async function hash2B(pw,salt,udata){
@@ -203,261 +168,132 @@ async function hash2B(pw,salt,udata){
   for(let i=0;i<64||e[e.length-1]>i-32;i++){
     const one=cat(pw,k,udata),k1=new Uint8Array(one.length*64);
     for(let j=0;j<64;j++)k1.set(one,j*one.length);
-    e=await cbcEncRaw(await aesKey(k.subarray(0,16)),k.subarray(16,32),k1);
+    e=await cbcRaw(k.subarray(0,16),k.subarray(16,32),k1);
     let m=0;for(let j=0;j<16;j++)m+=e[j];
     k=await sha(['SHA-256','SHA-384','SHA-512'][m%3],e);
   }
   return k.subarray(0,32);
 }
-
-// ---- standard security handler (R2–R6: RC4 40/128, AES-128, AES-256) ----
-class Unsupported extends Error{}
-function readHandler(ctx){
-  const enc=ctx.lookup(ctx.trailerInfo.Encrypt);
-  if(!(enc instanceof PDFDict))throw new Unsupported('The encryption settings in this PDF are damaged.');
-  const N=k=>PDFName.of(k),get=k=>enc.lookup(N(k));
-  const num=k=>{const v=get(k);return v instanceof PDFNumber?v.asNumber():undefined;};
-  const bytes=k=>{const v=get(k);return v instanceof PDFString||v instanceof PDFHexString?v.asBytes():EMPTY;};
-  if(get('Filter')!==N('Standard'))throw new Unsupported('This PDF is locked with a certificate or a custom security handler, not a password.');
-  const V=num('V')||0,R=num('R')||2,P=num('P')|0;
-  if(R<2||R>6)throw new Unsupported(`This PDF uses an unsupported encryption revision (R${R}).`);
-  const em=get('EncryptMetadata'),encMeta=!(em&&String(em)==='false');
-  let stm='rc4',str='rc4';
-  if(V>=4){
-    const cf=get('CF');
-    const method=name=>{
-      if(!name||name===N('Identity'))return 'none';
-      const f=cf instanceof PDFDict?cf.lookup(name):null,m=f instanceof PDFDict?f.lookup(N('CFM')):null;
-      if(m===N('AESV3'))return 'aes256';
-      if(m===N('AESV2'))return 'aes128';
-      if(m===N('V2'))return 'rc4';
-      if(!m||m===N('None'))return 'none';
-      throw new Unsupported('This PDF uses an unsupported crypt filter.');
-    };
-    stm=method(get('StmF'));str=method(get('StrF'));
-  }
-  const idArr=ctx.lookup(ctx.trailerInfo.ID),id0v=idArr instanceof PDFArray?idArr.lookup(0):null;
-  const id0=id0v instanceof PDFString||id0v instanceof PDFHexString?id0v.asBytes():EMPTY;
-  const O=bytes('O'),U=bytes('U'),OE=bytes('OE'),UE=bytes('UE');
-  const len=num('Length'),n=R===2?5:Math.max(5,Math.min(16,Math.floor((len||(V>=4?128:40))/8)));
-  const h={R,V,stm,str,encMeta,fileKey:null,encRef:ctx.trailerInfo.Encrypt};
-
-  // R2–R4 (ISO 32000-1 algorithms 2, 6, 7)
-  const padPw=b=>cat(b.subarray(0,32),PAD).subarray(0,32);
-  const le32=v=>{const b=new Uint8Array(4);new DataView(b.buffer).setInt32(0,v,true);return b;};
-  function key4(pw){
-    let k=md5(cat(padPw(pw),O.subarray(0,32),le32(P),id0,R>=4&&!encMeta?new Uint8Array([255,255,255,255]):EMPTY));
-    if(R>=3)for(let i=0;i<50;i++)k=md5(k.subarray(0,n));
-    return k.subarray(0,n);
-  }
-  function user4(pw){
-    const k=key4(pw);
-    if(R===2)return eq(rc4(k,PAD),U.subarray(0,32))?k:null;
-    let x=rc4(k,md5(cat(PAD,id0)));
-    for(let i=1;i<=19;i++)x=rc4(k.map(b=>b^i),x);
-    return eq(x,U.subarray(0,16))?k:null;
-  }
-  function owner4(pw){
-    let k=md5(padPw(pw));
-    if(R>=3)for(let i=0;i<50;i++)k=md5(k);
-    k=k.subarray(0,n);
-    let x=O.subarray(0,32);
-    if(R===2)x=rc4(k,x);else for(let i=19;i>=0;i--)x=rc4(k.map(b=>b^i),x);
-    return user4(x);
-  }
-  // R5 / R6 (AES-256)
-  const h56=(pw,salt,u)=>R===5?sha('SHA-256',cat(pw,salt,u)):hash2B(pw,salt,u);
-  async function try56(pw,X,XE,u){
-    if(X.length<48||XE.length<32)return null;
-    if(!eq(await h56(pw,X.subarray(32,40),u),X.subarray(0,32)))return null;
-    return cbcDecRaw(await aesKey(await h56(pw,X.subarray(40,48),u)),ZERO_IV,XE.subarray(0,32));
-  }
-
-  h.unlock=async pass=>{
-    let key=null;
-    if(R>=5){
-      const pw=utf8.encode(pass.normalize('NFKC')).subarray(0,127);
-      key=await try56(pw,U,UE,EMPTY)||await try56(pw,O,OE,U.subarray(0,48));
-    }else{
-      const latin=Uint8Array.from(pass,c=>c.charCodeAt(0)&255),cands=[latin,utf8.encode(pass)];
-      for(const pw of cands){key=user4(pw)||owner4(pw);if(key)break;}
-    }
-    if(key)h.fileKey=key;
-    return !!key;
-  };
-  // returns bytes→bytes decryptor for an object, or null if that kind of data isn't encrypted
-  const keyCache=new Map();
-  h.cryptFor=async(ref,kind)=>{
-    const m=kind==='stm'?stm:str;
-    if(m==='none')return null;
-    if(m==='aes256'){
-      if(!keyCache.has('f'))keyCache.set('f',await aesKey(h.fileKey));
-      const k=keyCache.get('f');return d=>aesPayload(k,d);
-    }
-    const fk=h.fileKey,b=new Uint8Array(fk.length+(m==='aes128'?9:5)),on=ref.objectNumber,gn=ref.generationNumber;
-    b.set(fk);b.set([on&255,on>>8&255,on>>16&255,gn&255,gn>>8&255],fk.length);
-    if(m==='aes128')b.set([0x73,0x41,0x6C,0x54],fk.length+5); // 'sAlT'
-    const ok=md5(b).subarray(0,Math.min(fk.length+5,16));
-    if(m==='rc4')return async d=>rc4(ok,d);
-    const k=await aesKey(ok);return d=>aesPayload(k,d);
-  };
-  return h;
+const pwBytes=s=>utf8.encode(s.normalize('NFKC')).subarray(0,127);
+// allowed: {print,copy,edit} booleans → /P value
+function permissions(a){
+  let p=0xFFFFF0C0; // reserved bits 7,8,13-32 must be 1
+  const on=(...bits)=>{for(const b of bits)p|=1<<(b-1);};
+  if(a.print)on(3,12);
+  if(a.copy)on(5,10);
+  if(a.edit)on(4,6,9,11);
+  return p|0;
 }
-
-// pdf-lib can't read encrypted object streams, so hook its parser: remember the ref of the
-// object being parsed and decrypt (or skip) object streams before pdf-lib unpacks them.
-let objStmMode=null,lastRef=null;
-const origHeader=PDFParser.prototype.parseIndirectObjectHeader,origForStream=PDFObjectStreamParser.forStream;
-PDFParser.prototype.parseIndirectObjectHeader=function(){return lastRef=origHeader.apply(this,arguments);};
-PDFObjectStreamParser.forStream=function(stream,tick){
-  const mode=objStmMode,ref=lastRef;
-  if(!mode)return origForStream.call(this,stream,tick);
-  return {parseIntoContext:async()=>{
-    if(mode.skip)return;
-    const fn=await mode.h.cryptFor(ref,'stm'),raw=stream.getContents();
-    const plain=PDFRawStream.of(stream.dict,fn?await fn(raw):raw),ctx=stream.dict.context,assign=ctx.assign;
-    ctx.assign=function(r,o){mode.inner.add(r);return assign.call(this,r,o);};
-    try{await origForStream.call(PDFObjectStreamParser,plain,tick).parseIntoContext();}
-    finally{ctx.assign=assign;}
-  }};
-};
-async function loadRaw(bytes,mode){
-  objStmMode=mode;
-  try{return await PDFDocument.load(bytes,{ignoreEncryption:true,updateMetadata:false});}
-  finally{objStmMode=null;}
+// Builds the /Encrypt entries for a user password (+ random owner password) and returns the file key
+async function makeEncryption(userPw,allowed){
+  const up=pwBytes(userPw),op=rnd(32),fileKey=rnd(32);
+  const P=permissions(allowed);
+  const uvs=rnd(8),uks=rnd(8),ovs=rnd(8),oks=rnd(8);
+  const U=cat(await hash2B(up,uvs,new Uint8Array(0)),uvs,uks);
+  const UE=await cbcRaw(await hash2B(up,uks,new Uint8Array(0)),ZERO_IV,fileKey);
+  const O=cat(await hash2B(op,ovs,U),ovs,oks);
+  const OE=await cbcRaw(await hash2B(op,oks,U),ZERO_IV,fileKey);
+  const perms=new Uint8Array(16);
+  new DataView(perms.buffer).setInt32(0,P,true);
+  perms.fill(0xFF,4,8);perms[8]=0x54;perms[9]=0x61;perms[10]=0x64;perms[11]=0x62; // 'T' 'adb'
+  perms.set(rnd(4),12);
+  const Perms=await cbcRaw(fileKey,ZERO_IV,perms);
+  return {fileKey,P,U,UE,O,OE,Perms};
 }
-
-// First look at a file: returns {encrypted, handler?, error?}
-async function inspect(bytes){
-  const doc=await loadRaw(bytes,{skip:true});
-  if(!doc.context.trailerInfo.Encrypt)return {encrypted:false,pages:doc.getPageCount()};
-  return {encrypted:true,handler:readHandler(doc.context)};
-}
-
-// Decrypts everything with an unlocked handler and returns the saved, unencrypted PDF bytes
-async function decryptPdf(bytes,h){
-  const inner=new Set(),doc=await loadRaw(bytes,{h,inner});
-  const ctx=doc.context,N=k=>PDFName.of(k);
-  async function walk(v,fn){
-    if(v instanceof PDFString||v instanceof PDFHexString)return PDFHexString.of(hex(await fn(v.asBytes())));
+// Encrypts every string and stream of a loaded pdf-lib document in place, adds /Encrypt + /ID
+async function encryptDoc(doc,userPw,allowed){
+  const ctx=doc.context,enc=await makeEncryption(userPw,allowed);
+  const key=await subtle.importKey('raw',enc.fileKey,'AES-CBC',false,['encrypt']);
+  const aes=async d=>{const iv=rnd(16);return cat(iv,new Uint8Array(await subtle.encrypt({name:'AES-CBC',iv},key,d)));};
+  async function walk(v){
+    if(v instanceof PDFString||v instanceof PDFHexString)return PDFHexString.of(hex(await aes(v.asBytes())));
     if(v instanceof PDFDict){
-      const sig=v.has(N('ByteRange')); // signature /Contents are never encrypted
-      for(const [k,x] of v.entries()){
-        if(sig&&k===N('Contents'))continue;
-        const y=await walk(x,fn);if(y!==x)v.set(k,y);
-      }
+      for(const [k,x] of v.entries()){const n=await walk(x);if(n!==x)v.set(k,n);}
     }else if(v instanceof PDFArray){
-      for(let i=0;i<v.size();i++){const x=v.get(i),y=await walk(x,fn);if(y!==x)v.set(i,y);}
+      for(let i=0;i<v.size();i++){const x=v.get(i),n=await walk(x);if(n!==x)v.set(i,n);}
     }
     return v;
   }
-  if(h.encRef instanceof PDFRef)ctx.delete(h.encRef);
   for(const [ref,obj] of ctx.enumerateIndirectObjects()){
-    if(inner.has(ref))continue; // came out of an object stream we already decrypted
-    const sfn=await h.cryptFor(ref,'str');
     if(obj instanceof PDFStream){
-      const type=obj.dict.get(N('Type'));
-      if(type===N('XRef')||type===N('ObjStm')){ctx.delete(ref);continue;}
-      if(sfn)await walk(obj.dict,sfn);
-      let filt=obj.dict.get(N('Filter')),crypt=false;
-      if(filt===N('Crypt')){crypt=true;obj.dict.delete(N('Filter'));obj.dict.delete(N('DecodeParms'));}
-      else if(filt instanceof PDFArray&&filt.get(0)===N('Crypt')){
-        crypt=true;filt.remove(0);
-        const dp=obj.dict.get(N('DecodeParms'));if(dp instanceof PDFArray&&dp.size())dp.remove(0);
-      }
-      if(crypt||(type===N('Metadata')&&!h.encMeta))continue; // stored unencrypted
-      if(!(obj instanceof PDFRawStream))continue;
-      const fn=await h.cryptFor(ref,'stm');
-      if(!fn)continue;
-      const data=await fn(obj.getContents());
-      obj.dict.set(N('Length'),PDFNumber.of(data.length));
+      const t=obj.dict.get(PDFName.of('Type'));
+      if(t===PDFName.of('XRef')||t===PDFName.of('ObjStm')){ctx.delete(ref);continue;} // rebuilt on save
+      await walk(obj.dict);
+      const data=await aes(obj.getContents());
+      obj.dict.set(PDFName.of('Length'),PDFNumber.of(data.length));
       ctx.assign(ref,PDFRawStream.of(obj.dict,data));
-    }else if(sfn){
-      const y=await walk(obj,sfn);
-      if(y!==obj)ctx.assign(ref,y);
+    }else{
+      const n=await walk(obj);
+      if(n!==obj)ctx.assign(ref,n);
     }
   }
-  delete ctx.trailerInfo.Encrypt;
-  const out=await doc.save({useObjectStreams:false,addDefaultPage:false,updateFieldAppearances:false});
-  return {bytes:out,pages:doc.getPageCount()};
+  const H=b=>PDFHexString.of(hex(b));
+  const encRef=ctx.register(ctx.obj({
+    Filter:'Standard',V:5,R:6,Length:256,
+    CF:{StdCF:{CFM:'AESV3',AuthEvent:'DocOpen',Length:32}},StmF:'StdCF',StrF:'StdCF',
+    O:H(enc.O),U:H(enc.U),OE:H(enc.OE),UE:H(enc.UE),P:enc.P,Perms:H(enc.Perms),EncryptMetadata:true
+  }));
+  const id=H(rnd(16));
+  ctx.trailerInfo.Encrypt=encRef;
+  ctx.trailerInfo.ID=ctx.obj([id,id]);
 }
 //</core>
 
 // ---- UI ----
-let file=null,buf=null,handler=null,unlocked=false;
 function reset(){
-  file=null;buf=null;handler=null;unlocked=false;
+  file=null;buf=null;
   $('info').classList.add('hidden');$('drop').classList.remove('hidden');
-  $('notice').className='notice hidden';$('notice').textContent='';
   $('s2').classList.add('off');$('s3').classList.add('off');
-  $('pw').value='';$('pw').disabled=false;$('btnCheck').disabled=false;$('btnShow').disabled=false;$('pw').classList.remove('bad');
-  $('pwNote').textContent='';$('pwNote').className='status';
   $('status').textContent='';$('status').className='status';
-}
-function notice(kind,title,text){
-  const n=$('notice');n.className='notice '+kind;n.textContent='';
-  const b=document.createElement('b');b.textContent=title;n.append(b,' '+text);
-}
-function showFile(f,meta){
-  $('iName').textContent=f.name;$('iMeta').textContent=meta;
-  $('info').classList.remove('hidden');$('drop').classList.add('hidden');
-}
-function setUnlocked(on){
-  unlocked=on;
-  $('s3').classList.toggle('off',!on);
 }
 async function load(f){
   if(!f||(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'))return;
   const small=$('drop').querySelector('small');
-  reset();
-  small.innerHTML='<span class="spin"></span>Reading…';
-  let r,b;
+  let n;
   try{
-    b=await f.arrayBuffer();
-    r=await inspect(b);
+    const b=await f.arrayBuffer();
+    n=(await PDFDocument.load(b)).getPageCount();
+    buf=b;
   }catch(e){
-    console.error(e);
-    small.textContent='One file at a time';
-    showFile(f,fmt(f.size));
-    if(e instanceof Unsupported)notice('err','Can’t unprotect this PDF.',e.message);
-    else notice('err','This file couldn’t be read.','It may be damaged or not actually a PDF. Remove it (✕) and try another file.');
+    reset();
+    small.textContent=/encrypt/i.test(e.message)?'That PDF is already password-protected.':'That file is not a readable PDF.';
     return;
   }
+  file=f;
   small.textContent='One file at a time';
-  if(!r.encrypted){
-    showFile(f,`${r.pages} page${r.pages>1?'s':''} · ${fmt(f.size)}`);
-    notice('ok','This PDF isn’t password-protected.','It already opens without a password, so there’s nothing to remove. Remove it (✕) to pick a different file.');
-    return;
-  }
-  file=f;buf=b;handler=r.handler;
-  showFile(f,`Password-protected · ${fmt(f.size)}`);
-  $('fName').value=f.name.replace(/\.pdf$/i,'')+'-unprotected';
+  $('iName').textContent=f.name;
+  $('iMeta').textContent=`${n} page${n>1?'s':''} · ${fmt(f.size)}`;
+  $('info').classList.remove('hidden');$('drop').classList.add('hidden');
+  $('fName').value=f.name.replace(/\.pdf$/i,'')+'-protected';
   $('s2').classList.remove('off');
-  // Some PDFs open without a password and only carry printing/copying restrictions
-  if(await handler.unlock('')){
-    $('pw').disabled=$('btnCheck').disabled=$('btnShow').disabled=true;
-    $('pwNote').className='status ok';
-    $('pwNote').textContent='No password is needed to open this file. It only has printing, copying or editing restrictions, which will be removed.';
-    $('iMeta').textContent=`Restricted · ${fmt(f.size)}`;
-    setUnlocked(true);
-  }else $('pw').focus();
+  checkPw();
 }
-async function check(e){
-  e.preventDefault();
-  if(!handler)return;
-  const pw=$('pw').value,note=$('pwNote'),btn=$('btnCheck');
-  if(!pw){note.className='status err';note.textContent='Type the password first.';return;}
-  btn.disabled=true;note.className='status';note.innerHTML='<span class="spin"></span>Checking…';
-  try{
-    const ok=await handler.unlock(pw);
-    $('pw').classList.toggle('bad',!ok);
-    note.className='status '+(ok?'ok':'err');
-    note.textContent=ok?'Password accepted.':'That password is incorrect. Check for typos and caps lock.';
-    setUnlocked(ok);
-    if(ok)$('btnGo').focus();
-  }catch(err){
-    console.error(err);note.className='status err';note.textContent='Could not check the password: '+(err&&err.message||err);
-  }finally{btn.disabled=false;}
+
+function strength(s){
+  let sc=Math.min(s.length,16)/16*50;
+  sc+=[/[a-z]/,/[A-Z]/,/\d/,/[^A-Za-z0-9]/].filter(r=>r.test(s)).length*12.5;
+  return Math.min(100,sc);
+}
+function checkPw(){
+  const a=$('pw1').value,b=$('pw2').value,note=$('pwNote');
+  const sc=a?strength(a):0;
+  $('bar').style.width=sc+'%';
+  $('bar').style.background=sc<45?'var(--err)':sc<75?'#d97706':'var(--ok)';
+  let ok=false;
+  if(!a){note.textContent='';note.className='status';}
+  else if(b&&a!==b){note.textContent='Passwords do not match.';note.className='status err';}
+  else if(!b){note.textContent='';note.className='status';}
+  else{note.textContent='Passwords match.';note.className='status ok';ok=true;}
+  $('s3').classList.toggle('off',!(file&&ok));
+  return ok;
+}
+function generate(){
+  const cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const r=crypto.getRandomValues(new Uint32Array(16));
+  const pw=Array.from(r,x=>cs[x%cs.length]).join('');
+  $('pw1').value=pw;$('pw2').value=pw;
+  $('pw1').type='text';$('pw2').type='text';$('btnShow').textContent='Hide';$('btnShow').setAttribute('aria-pressed','true');
+  checkPw();
 }
 function save(blob,name){
   const url=URL.createObjectURL(blob);
@@ -465,18 +301,19 @@ function save(blob,name){
   setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 async function apply(){
-  if(!file||!unlocked)return;
+  if(!file||!checkPw())return;
   const st=$('status'),btn=$('btnGo');
-  btn.disabled=true;st.className='status';st.innerHTML='<span class="spin"></span>Decrypting…';
+  btn.disabled=true;st.className='status';st.innerHTML='<span class="spin"></span>Encrypting…';
   try{
-    const r=await decryptPdf(buf,handler);
-    const name=($('fName').value.trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'_')||'unprotected')+'.pdf';
-    save(new Blob([r.bytes],{type:'application/pdf'}),name);
-    $('iMeta').textContent=`${r.pages} page${r.pages>1?'s':''} · ${fmt(file.size)}`;
-    st.className='status ok';st.textContent=`Done · ${name} (${fmt(r.bytes.length)})`;
+    const doc=await PDFDocument.load(buf);
+    await encryptDoc(doc,$('pw1').value,{print:!$('noPrint').checked,copy:!$('noCopy').checked,edit:!$('noEdit').checked});
+    const out=await doc.save({useObjectStreams:false,addDefaultPage:false,updateFieldAppearances:false});
+    const name=($('fName').value.trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'_')||'protected')+'.pdf';
+    save(new Blob([out],{type:'application/pdf'}),name);
+    st.className='status ok';st.textContent=`Done · ${name} (${fmt(out.length)})`;
   }catch(e){
     console.error(e);
-    st.className='status err';st.textContent='Could not unprotect this PDF: '+(e&&e.message||e);
+    st.className='status err';st.textContent='Could not protect this PDF: '+(e&&e.message||e);
   }finally{btn.disabled=false;}
 }
 
@@ -488,17 +325,14 @@ inp.onchange=()=>{load(inp.files[0]);inp.value='';};
 ['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('over');}));
 drop.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
 $('btnRm').onclick=reset;
-$('pwForm').onsubmit=check;
-$('btnGo').onclick=apply;
-$('pw').addEventListener('input',()=>{
-  $('pw').classList.remove('bad');
-  if(unlocked){setUnlocked(false);$('pwNote').textContent='';$('pwNote').className='status';}
-});
+$('pw1').addEventListener('input',checkPw);$('pw2').addEventListener('input',checkPw);
 $('btnShow').onclick=()=>{
-  const show=$('pw').type==='password';
-  $('pw').type=show?'text':'password';
+  const show=$('pw1').type==='password';
+  $('pw1').type=$('pw2').type=show?'text':'password';
   $('btnShow').textContent=show?'Hide':'Show';$('btnShow').setAttribute('aria-pressed',show);
 };
+$('btnGen').onclick=generate;
+$('btnGo').onclick=apply;
 reset();
 })();
 </script>
