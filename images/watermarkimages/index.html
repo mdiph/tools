@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watermark Images</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+section.card.off{opacity:.45;pointer-events:none}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.drop{border:2px dashed var(--border);border-radius:12px;padding:30px 20px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{color:var(--accent)}
+.drop small{display:block;color:var(--muted);margin-top:6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.big{padding:12px 24px;font-size:1rem}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+textarea{resize:vertical;min-height:42px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0}
+input[type=color]{width:100%;height:38px;padding:3px;background:var(--field);border:1px solid var(--border);border-radius:8px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--accent)}
+input:focus,select:focus,textarea:focus,button:focus-visible,.drop:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+label .v{float:right;font:600 12px "Courier New",monospace;color:var(--accent)}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.item.sel{border-color:var(--accent)}
+.item.pick{cursor:pointer}
+.item .tn{width:40px;height:40px;flex:none;object-fit:cover;border-radius:6px;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/10px 10px}
+.info{flex:1;min-width:0}
+.name{font-weight:600;color:var(--heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:12px;color:var(--muted)}
+.meta.w{color:var(--warn)} .meta.e{color:var(--err)}
+.acts{display:flex;gap:6px;flex:none;align-items:center}
+.hidden{display:none!important}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+/* design */
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mode{display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:var(--field);color:var(--text);font-size:.9rem;cursor:pointer}
+.mode:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.mode:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+@media(max-width:780px){.cols{grid-template-columns:minmax(0,1fr)}.prev{position:static!important;order:-1}}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:12px}
+.sub{margin:20px 0 8px;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.sub:first-child{margin-top:0}
+.chk{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:.9rem;color:var(--text);font-weight:400;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{font-family:"Courier New",monospace}
+.posgrid{display:grid;grid-template-columns:repeat(3,30px);gap:4px}
+.cell{width:30px;height:30px;padding:0;background:var(--field);border:1px solid var(--border);border-radius:6px}
+.cell:hover:not(:disabled){border-color:var(--accent);filter:none}
+.cell.on{background:var(--accent);border-color:var(--accent)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:18px}
+.presets button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font-weight:700;color:var(--heading)}
+.presets button small{font-weight:400;font-size:11.5px;color:var(--muted)}
+.prev{position:sticky;top:16px;background:var(--field);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.prev .stage{line-height:0;border-radius:4px;overflow:hidden;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/16px 16px}
+.prev canvas{max-width:100%;max-height:62vh;height:auto;display:block;margin:0 auto;touch-action:none}
+.prev canvas.drag{cursor:move}
+.prev .bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
+.prev .pvname{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumb{max-height:48px;max-width:110px;border-radius:4px;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 50%/12px 12px}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.explain code{font:13px "Courier New",monospace;color:var(--accent)}
+@media(max-width:640px){.item{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <header>
+    <h1>Watermark Images</h1>
+    <p>Put your name, logo or a "©" notice on photos before you share them. Watermark many images at once with the same look, place it with a drag, or repeat it across the whole picture.</p>
+    <span class="badge-local">runs 100% in your browser · nothing is uploaded</span>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Add your images</h2>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose image files">
+      <div><b>Click to choose images</b> or drag them here</div>
+      <small id="dropHint">JPG, PNG, WebP, AVIF, GIF, BMP · add as many as you like</small>
+    </div>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp" multiple class="hidden">
+    <div class="list" id="inList"></div>
+    <div class="row hidden" id="inBar">
+      <span class="status" id="inSum"></span>
+      <span style="flex:1"></span>
+      <button class="ghost mini" id="btnClear">Remove all</button>
+    </div>
+  </section>
+
+  <section class="card off" id="s2">
+    <h2><span class="n">2</span> Design the watermark</h2>
+    <div class="sub">Quick start</div>
+    <div class="presets" id="presets">
+      <button class="ghost" data-preset="copy">© Copyright<small>Small notice, bottom right</small></button>
+      <button class="ghost" data-preset="proof">Proof pattern<small>Faint text tiled across</small></button>
+      <button class="ghost" data-preset="stamp">Big stamp<small>Diagonal, centred</small></button>
+      <button class="ghost" data-preset="label">Caption label<small>File name on a dark bar</small></button>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="sub">Content</div>
+        <div class="modes">
+          <label class="mode"><input type="radio" name="kind" value="text" data-k="kind"> Text</label>
+          <label class="mode"><input type="radio" name="kind" value="image" data-k="kind"> Logo image</label>
+        </div>
+
+        <div id="pText">
+          <label for="wText">Text <span class="v">new line = Enter</span></label>
+          <textarea id="wText" data-k="text" rows="2" spellcheck="false" maxlength="300"></textarea>
+          <div class="chips" id="chips" aria-label="Insert a placeholder">
+            <button class="ghost mini" data-ins="©">©</button>
+            <button class="ghost mini" data-ins="{year}" title="Current year">{year}</button>
+            <button class="ghost mini" data-ins="{date}" title="Today's date">{date}</button>
+            <button class="ghost mini" data-ins="{name}" title="File name of each image">{name}</button>
+            <button class="ghost mini" data-ins="{n}" title="Number of the image in the list">{n}</button>
+          </div>
+          <div class="fields">
+            <div><label for="wFont">Font</label>
+              <select id="wFont" data-k="font">
+                <option value="sans">Sans-serif</option>
+                <option value="serif">Serif</option>
+                <option value="mono">Monospace</option>
+                <option value="heavy">Heavy (Impact)</option>
+                <option value="script">Handwriting</option>
+              </select></div>
+            <div><label for="wColor">Colour</label><input type="color" id="wColor" data-k="color"></div>
+          </div>
+          <label class="chk"><input type="checkbox" data-k="bold"> Bold</label>
+          <label class="chk"><input type="checkbox" data-k="italic"> Italic</label>
+          <label for="wSize" style="margin-top:12px">Size <span class="v" id="vSize"></span></label>
+          <input type="range" id="wSize" data-k="size" min="1" max="40" step="0.5">
+        </div>
+
+        <div id="pImage" class="hidden">
+          <div class="row" style="margin-top:0">
+            <button class="ghost" id="btnLogo" type="button">Choose logo…</button>
+            <img class="thumb hidden" id="logoThumb" alt="Logo preview">
+            <span class="status" id="logoName">PNG with transparency works best</span>
+          </div>
+          <input type="file" id="logoFile" accept="image/*" class="hidden">
+          <label for="wLogoW" style="margin-top:12px">Width <span class="v" id="vLogoW"></span></label>
+          <input type="range" id="wLogoW" data-k="logoW" min="3" max="100">
+          <label class="chk"><input type="checkbox" data-k="tint"> Recolour logo to one colour</label>
+          <div id="pTint" style="margin-top:8px;max-width:140px"><label for="wTint">Colour</label><input type="color" id="wTint" data-k="color"></div>
+        </div>
+
+        <label class="chk" id="autoRow"><input type="checkbox" data-k="auto"> Auto colour: white on dark areas, black on light ones</label>
+
+        <div class="sub">Look</div>
+        <label for="wOpacity">Opacity <span class="v" id="vOpacity"></span></label>
+        <input type="range" id="wOpacity" data-k="opacity" min="5" max="100">
+        <label for="wRot" style="margin-top:12px">Rotation <span class="v" id="vRot"></span></label>
+        <input type="range" id="wRot" data-k="rot" min="-90" max="90">
+        <div class="fields">
+          <div><label for="wEffect">Effect</label>
+            <select id="wEffect" data-k="effect">
+              <option value="none">None</option>
+              <option value="shadow">Soft shadow</option>
+              <option value="outline">Outline</option>
+            </select></div>
+        </div>
+        <label class="chk"><input type="checkbox" data-k="box"> Background box behind it</label>
+        <div class="fields" id="pBox">
+          <div><label for="wBoxColor">Box colour</label><input type="color" id="wBoxColor" data-k="boxColor"></div>
+          <div><label for="wBoxOp">Box opacity <span class="v" id="vBoxOp"></span></label><input type="range" id="wBoxOp" data-k="boxOpacity" min="10" max="100"></div>
+        </div>
+
+        <div class="sub">Placement</div>
+        <div class="modes">
+          <label class="mode"><input type="radio" name="layout" value="single" data-k="layout"> Once</label>
+          <label class="mode"><input type="radio" name="layout" value="tile" data-k="layout"> Repeat across image</label>
+        </div>
+        <div id="pSingle">
+          <div class="row" style="align-items:flex-start;gap:24px;margin-top:0">
+            <div><label>Position</label><div class="posgrid" id="posgrid" role="radiogroup" aria-label="Position"></div></div>
+            <div style="flex:1;min-width:140px"><label for="wMargin">Distance from edge <span class="v" id="vMargin"></span></label>
+              <input type="range" id="wMargin" data-k="margin" min="0" max="20" step="0.5"></div>
+          </div>
+          <p class="hint">Or drag the watermark on the preview to put it anywhere. Arrow keys nudge it.</p>
+        </div>
+        <div id="pTile" class="hidden">
+          <label for="wGapX">Horizontal gap <span class="v" id="vGapX"></span></label>
+          <input type="range" id="wGapX" data-k="gapX" min="0" max="60">
+          <label for="wGapY" style="margin-top:12px">Vertical gap <span class="v" id="vGapY"></span></label>
+          <input type="range" id="wGapY" data-k="gapY" min="0" max="60">
+          <label class="chk"><input type="checkbox" data-k="stagger"> Stagger every other row</label>
+        </div>
+        <div class="row" style="margin-top:20px">
+          <button class="ghost mini" id="btnReset">Reset to defaults</button>
+          <span class="hint" style="margin:0">Your design is remembered for next time.</span>
+        </div>
+      </div>
+
+      <div class="prev">
+        <div class="stage"><canvas id="pv" tabindex="0" aria-label="Preview. Drag or use arrow keys to move the watermark."></canvas></div>
+        <div class="bar">
+          <button class="ghost mini" id="pvPrev" aria-label="Previous image">←</button>
+          <span id="pvN"></span>
+          <button class="ghost mini" id="pvNext" aria-label="Next image">→</button>
+          <button class="ghost mini" id="pvOrig" aria-pressed="false">Hold for original</button>
+        </div>
+        <div class="hint pvname" id="pvName" style="margin:6px 0 0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card off" id="s3">
+    <h2><span class="n">3</span> Apply &amp; download</h2>
+    <div class="fields" style="margin-top:0;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+      <div><label for="oFmt">Save as</label>
+        <select id="oFmt" data-k="fmt">
+          <option value="auto">Same as original</option>
+          <option value="jpeg">JPG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WebP</option>
+        </select></div>
+      <div><label for="oQ">Quality <span class="v" id="vQ"></span></label><input type="range" id="oQ" data-k="q" min="50" max="100"></div>
+      <div><label for="oSuffix">Add to file names</label><input type="text" id="oSuffix" data-k="suffix" spellcheck="false" maxlength="40"></div>
+    </div>
+    <p class="hint" id="fmtHint"></p>
+    <div class="row">
+      <button class="big" id="btnGo">Add watermark</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <div class="list" id="outList"></div>
+    <div class="hidden" id="dlBox">
+      <label for="fName" style="margin-top:16px">ZIP file name</label>
+      <input type="text" id="fName" value="watermarked-images" spellcheck="false">
+      <div class="row">
+        <button class="big" id="btnZip">Download all as ZIP</button>
+        <span class="status" id="saveSt"></span>
+      </div>
+    </div>
+    <p class="hint">Your original files are never changed. You get new copies with the watermark baked into the pixels.</p>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> Tips for a good watermark</h2>
+    <ul>
+      <li><b>Sizes are relative to each image's width</b>, so a batch of small and large photos all get a watermark that looks the same.</li>
+      <li><b>Placeholders</b> are filled in per image: <code>{name}</code> file name, <code>{n}</code> number in the list, <code>{date}</code> today, <code>{year}</code> this year.</li>
+      <li><b>Auto colour</b> checks how bright the picture is underneath the watermark and picks white or black, so it stays readable on both sky and shadows.</li>
+      <li>To make copying hard, use <b>Repeat across image</b> with a low opacity (20–35%): it is much harder to crop or retouch away than a single corner mark.</li>
+      <li>For a logo, a PNG with a transparent background looks cleanest. Turn on <b>Recolour</b> to make a coloured logo plain white or black.</li>
+      <li>Photos are turned the right way up using their rotation info. Hidden metadata (camera details, GPS location) is not copied into the new files.</li>
+      <li>Animated GIFs keep only their first frame and are saved as PNG.</li>
+    </ul>
+  </section>
+
+  <footer>Watermark Images · static page, works offline once saved</footer>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fmt=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
+const tick=()=>new Promise(r=>setTimeout(r,0));
+
+// ---- formats & decoding ----
+const FMT={
+  jpeg:{label:'JPG',mime:'image/jpeg',ext:'jpg'},
+  png:{label:'PNG',mime:'image/png',ext:'png'},
+  webp:{label:'WebP',mime:'image/webp',ext:'webp'},
+  avif:{label:'AVIF',mime:'image/avif',ext:'avif'}
+};
+function canEncode(m){
+  try{const c=document.createElement('canvas');c.width=c.height=1;return c.toDataURL(m).startsWith('data:'+m);}catch(e){return false;}
+}
+const CAN={jpeg:true,png:true,webp:canEncode('image/webp'),avif:canEncode('image/avif')};
+const KIND_BY_EXT={jpg:'jpeg',jpeg:'jpeg',jfif:'jpeg',png:'png',webp:'webp',avif:'avif',gif:'gif',bmp:'bmp'};
+function kindOf(f){
+  const t=(f.type||'').toLowerCase();
+  if(t==='image/jpeg'||t==='image/jpg'||t==='image/pjpeg')return 'jpeg';
+  for(const k of ['png','webp','avif','gif','bmp'])if(t==='image/'+k)return k;
+  if(t==='image/x-ms-bmp')return 'bmp';
+  const m=/\.([a-z0-9]+)$/i.exec(f.name);
+  return m&&KIND_BY_EXT[m[1].toLowerCase()]||null;
+}
+const KIND_LABEL={jpeg:'JPG',png:'PNG',webp:'WebP',avif:'AVIF',gif:'GIF',bmp:'BMP'};
+function outFormat(kind,want){
+  if(want!=='auto')return CAN[want]?want:'png';
+  if(kind==='jpeg'||kind==='png')return kind;
+  if(kind==='webp')return CAN.webp?'webp':'png';
+  if(kind==='avif')return CAN.avif?'avif':'png';
+  if(kind==='bmp')return 'jpeg';
+  return 'png';
+}
+
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function ctx2d(c){const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';return g;}
+const free=c=>{if(c&&c.close)c.close();else if(c&&c.getContext)c.width=c.height=0;};
+async function decode(f){
+  try{return await createImageBitmap(f,{imageOrientation:'from-image'});}
+  catch(e){
+    const url=URL.createObjectURL(f),img=new Image();
+    img.src=url;
+    try{await img.decode();return img;}
+    finally{URL.revokeObjectURL(url);}
+  }
+}
+const dims=s=>[s.naturalWidth||s.width,s.naturalHeight||s.height];
+function drawScaled(src,w,h,tw,th){
+  let cur=src,cw=w,ch=h;
+  while(cw/2>=tw&&ch/2>=th&&cw>tw){
+    const nw=Math.max(tw,Math.round(cw/2)),nh=Math.max(th,Math.round(ch/2)),c=canvas(nw,nh);
+    ctx2d(c).drawImage(cur,0,0,cw,ch,0,0,nw,nh);
+    if(cur!==src)free(cur);
+    cur=c;cw=nw;ch=nh;
+  }
+  const out=canvas(tw,th);
+  ctx2d(out).drawImage(cur,0,0,cw,ch,0,0,tw,th);
+  if(cur!==src)free(cur);
+  return out;
+}
+function blob(c,mime,q){return new Promise(r=>c.toBlob(b=>r(b&&b.type===mime?b:null),mime,q));}
+
+// Small copy of the image used to measure brightness for "auto colour"
+function makeSampler(src,w,h){
+  const s=Math.min(1,96/Math.max(w,h)),sw=Math.max(1,Math.round(w*s)),sh=Math.max(1,Math.round(h*s));
+  const c=canvas(sw,sh),g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(src,0,0,sw,sh);
+  const d=g.getImageData(0,0,sw,sh).data;free(c);
+  return (x0,y0,x1,y1)=>{
+    const a=Math.max(0,Math.floor(Math.min(x0,x1)*sw)),b=Math.min(sw,Math.ceil(Math.max(x0,x1)*sw));
+    const c0=Math.max(0,Math.floor(Math.min(y0,y1)*sh)),c1=Math.min(sh,Math.ceil(Math.max(y0,y1)*sh));
+    let sum=0,n=0;
+    for(let y=c0;y<c1;y++)for(let x=a;x<b;x++){
+      const o=(y*sw+x)*4,al=d[o+3]/255;
+      // transparent pixels count as the light checkerboard / page behind them
+      sum+=((0.2126*d[o]+0.7152*d[o+1]+0.0722*d[o+2])/255)*al+(1-al);n++;
+    }
+    return n?sum/n:0.5;
+  };
+}
+
+// ---- watermark design state ----
+const DEFAULTS={
+  kind:'text',text:'© {year} Your Name',font:'sans',bold:true,italic:false,size:5,color:'#ffffff',auto:false,
+  logoW:20,tint:false,opacity:80,rot:0,effect:'shadow',box:false,boxColor:'#000000',boxOpacity:55,
+  layout:'single',pos:'br',fx:.5,fy:.5,margin:3,gapX:12,gapY:14,stagger:true,
+  fmt:'auto',q:92,suffix:'-watermarked'
+};
+const PRESETS={
+  copy:{kind:'text',text:'© {year} Your Name',font:'sans',bold:true,italic:false,size:4,color:'#ffffff',auto:false,opacity:85,rot:0,effect:'shadow',box:false,layout:'single',pos:'br',margin:3},
+  proof:{kind:'text',text:'PROOF',font:'sans',bold:true,italic:false,size:7,color:'#ffffff',auto:true,opacity:28,rot:-30,effect:'outline',box:false,layout:'tile',gapX:14,gapY:16,stagger:true},
+  stamp:{kind:'text',text:'SAMPLE',font:'heavy',bold:false,italic:false,size:18,color:'#d92d20',auto:false,opacity:45,rot:-35,effect:'none',box:false,layout:'single',pos:'mc'},
+  label:{kind:'text',text:'{name}',font:'sans',bold:false,italic:false,size:3,color:'#ffffff',auto:false,opacity:100,rot:0,effect:'none',box:true,boxColor:'#000000',boxOpacity:60,layout:'single',pos:'bl',margin:2}
+};
+const FONTS={
+  sans:'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif',
+  serif:'Georgia,"Times New Roman",serif',
+  mono:'"Courier New",Courier,monospace',
+  heavy:'Impact,"Arial Black","Helvetica Neue",sans-serif',
+  script:'"Brush Script MT","Segoe Script","Snell Roundhand","URW Chancery L",cursive'
+};
+const STORE='wm-images:v1',STORE_LOGO='wm-images:logo';
+let S=Object.assign({},DEFAULTS);
+try{Object.assign(S,JSON.parse(localStorage.getItem(STORE)||'{}'));}catch(e){}
+let logo=null,logoName='';
+
+const pad2=n=>String(n).padStart(2,'0');
+function expand(t,tok){
+  const d=new Date();
+  return t.replace(/\{(year|date|name|n|w|h)\}/g,(m,k)=>
+    k==='year'?d.getFullYear():k==='date'?`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`:tok[k]!=null?tok[k]:m);
+}
+const lum=hex=>{const n=parseInt(hex.slice(1),16);return (0.2126*(n>>16)+0.7152*((n>>8)&255)+0.0722*(n&255))/255;};
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;}
+
+// Draw the watermark at full opacity on its own canvas
+function stampText(W,txt,col){
+  const px=Math.max(4,S.size/100*W),font=`${S.italic?'italic ':''}${S.bold?700:400} ${px}px ${FONTS[S.font]}`;
+  const m=canvas(1,1).getContext('2d');m.font=font;
+  const lines=txt.split('\n'),lh=px*1.22;
+  const tw=Math.max(1,...lines.map(l=>m.measureText(l).width)),th=lines.length*lh;
+  const bp=S.box?px*.4:0,ep=S.effect==='outline'?px*.08:S.effect==='shadow'?px*.12:0,e=Math.ceil(ep+2);
+  const c=canvas(Math.ceil(tw+2*bp+2*e),Math.ceil(th+2*bp+2*e)),g=c.getContext('2d');
+  if(S.box){
+    g.fillStyle=rgba(S.boxColor,S.boxOpacity/100);
+    g.beginPath();
+    if(g.roundRect)g.roundRect(e,e,tw+2*bp,th+2*bp,px*.22);else g.rect(e,e,tw+2*bp,th+2*bp);
+    g.fill();
+  }
+  g.font=font;g.textAlign='center';g.textBaseline='middle';
+  const light=lum(col)>.5,cx=c.width/2,y0=e+bp+lh/2;
+  if(S.effect==='shadow'){g.shadowColor=light?'rgba(0,0,0,.6)':'rgba(255,255,255,.55)';g.shadowBlur=px*.1;g.shadowOffsetX=g.shadowOffsetY=px*.03;}
+  if(S.effect==='outline'){
+    g.lineJoin='round';g.lineWidth=px*.12;g.strokeStyle=light?'rgba(0,0,0,.85)':'rgba(255,255,255,.9)';
+    lines.forEach((l,i)=>g.strokeText(l,cx,y0+i*lh));
+  }
+  g.fillStyle=col;
+  lines.forEach((l,i)=>g.fillText(l,cx,y0+i*lh));
+  return c;
+}
+function stampLogo(W,col){
+  const [lw,lh]=logo.dims,w=Math.max(4,S.logoW/100*W),h=w*lh/lw;
+  const bp=S.box?w*.06:0,ep=S.effect==='none'?0:w*.04,e=Math.ceil(ep+2);
+  const c=canvas(Math.ceil(w+2*bp+2*e),Math.ceil(h+2*bp+2*e)),g=ctx2d(c);
+  if(S.box){
+    g.fillStyle=rgba(S.boxColor,S.boxOpacity/100);
+    g.beginPath();
+    if(g.roundRect)g.roundRect(e,e,w+2*bp,h+2*bp,bp);else g.rect(e,e,w+2*bp,h+2*bp);
+    g.fill();
+  }
+  let art=logo.img;
+  if(S.tint||S.effect==='outline'){
+    const t=canvas(Math.ceil(w),Math.ceil(h)),tg=ctx2d(t);
+    tg.drawImage(logo.img,0,0,t.width,t.height);
+    if(S.tint){tg.globalCompositeOperation='source-in';tg.fillStyle=col;tg.fillRect(0,0,t.width,t.height);}
+    art=t;
+  }
+  const x=e+bp,y=e+bp,light=S.tint?lum(col)>.5:true;
+  if(S.effect==='outline'){
+    // outline: draw a dark/light silhouette offset in a ring around the logo
+    const sil=canvas(art.width,art.height),sg=sil.getContext('2d');
+    sg.drawImage(art,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle=light?'rgba(0,0,0,.85)':'rgba(255,255,255,.9)';sg.fillRect(0,0,sil.width,sil.height);
+    const r=Math.max(1,w*.015);
+    for(let k=0;k<16;k++){const a=k/16*Math.PI*2;g.drawImage(sil,x+Math.cos(a)*r,y+Math.sin(a)*r,w,h);}
+    free(sil);
+  }
+  if(S.effect==='shadow'){g.shadowColor=light?'rgba(0,0,0,.6)':'rgba(255,255,255,.55)';g.shadowBlur=w*.03;g.shadowOffsetX=g.shadowOffsetY=w*.01;}
+  g.drawImage(art,x,y,w,h);
+  if(art!==logo.img)free(art);
+  return c;
+}
+function hasContent(tok){
+  return S.kind==='text'?expand(S.text,tok).trim().length>0:!!logo;
+}
+
+// Draw watermark onto g (image already drawn). Returns placement for the preview.
+function renderWM(g,W,H,sample,tok){
+  if(!hasContent(tok))return null;
+  const txt=S.kind==='text'?expand(S.text,tok):'';
+  const build=col=>S.kind==='text'?stampText(W,txt,col):stampLogo(W,col);
+  let st=build(S.color);
+  const a=S.rot*Math.PI/180,co=Math.abs(Math.cos(a)),si=Math.abs(Math.sin(a));
+  const bw=st.width*co+st.height*si,bh=st.width*si+st.height*co;
+  let place=null;
+  if(S.layout==='single'){
+    const m=S.margin/100*Math.min(W,H);
+    let cx,cy;
+    if(S.pos==='custom'){cx=S.fx*W;cy=S.fy*H;}
+    else{
+      const r=S.pos[0],c=S.pos[1];
+      cx=c==='l'?m+bw/2:c==='r'?W-m-bw/2:W/2;
+      cy=r==='t'?m+bh/2:r==='b'?H-m-bh/2:H/2;
+    }
+    place={cx,cy,bw,bh};
+  }
+  if(S.auto&&(S.kind==='text'||S.tint)){
+    const L=place?sample((place.cx-bw/2)/W,(place.cy-bh/2)/H,(place.cx+bw/2)/W,(place.cy+bh/2)/H):sample(0,0,1,1);
+    const col=L>.55?'#000000':'#ffffff';
+    if(col!==S.color.toLowerCase()){free(st);st=build(col);}
+  }
+  g.save();
+  g.globalAlpha=S.opacity/100;
+  if(place){
+    g.translate(place.cx,place.cy);g.rotate(a);
+    g.drawImage(st,-st.width/2,-st.height/2);
+  }else{
+    g.translate(W/2,H/2);g.rotate(a);
+    const sx=st.width+S.gapX/100*W,sy=st.height+S.gapY/100*W;
+    const R=Math.hypot(W,H)/2+Math.max(st.width,st.height);
+    const nx=Math.ceil(R/sx)+1,ny=Math.ceil(R/sy);
+    for(let r=-ny;r<=ny;r++){
+      const off=S.stagger&&(r&1)?sx/2:0;
+      for(let q=-nx;q<=nx;q++)g.drawImage(st,q*sx+off-st.width/2,r*sy-st.height/2);
+    }
+  }
+  g.restore();
+  free(st);
+  return place;
+}
+
+// ---- ZIP (stored) ----
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(p){let c=0xFFFFFFFF;for(let i=0;i<p.length;i++)c=CRC[(c^p[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+async function makeZip(entries){
+  const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+  const d=new Date(),time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const e of entries){
+    const name=enc.encode(e.name),data=new Uint8Array(await e.blob.arrayBuffer()),crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
+    lh.setUint16(10,time,true);lh.setUint16(12,date,true);lh.setUint32(14,crc,true);
+    lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);
+    parts.push(lh.buffer,name,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);
+    ch.setUint16(12,time,true);ch.setUint16(14,date,true);ch.setUint32(16,crc,true);
+    ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,name.length,true);
+    ch.setUint32(42,offset,true);
+    central.push(ch.buffer,name);
+    offset+=30+name.length+data.length;
+  }
+  const size=central.reduce((n,p)=>n+p.byteLength,0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+  end.setUint32(12,size,true);end.setUint32(16,offset,true);
+  return new Blob([...parts,...central,end.buffer],{type:'application/zip'});
+}
+
+// ---- UI: inputs ----
+let items=[],results=null,busy=false,uid=0,cur=-1,pv=null,pvPlace=null,showOrig=false;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+const base=n=>n.replace(/\.[^.]+$/,'')||'image';
+const tokFor=(i)=>{const it=items[i];return {name:base(it.file.name),n:i+1,w:it.w||'',h:it.h||''};};
+
+function renderInputs(){
+  const list=$('inList');list.innerHTML='';
+  let total=0;
+  items.forEach((it,i)=>{
+    total+=it.file.size;
+    const row=el('div','item pick'+(i===cur?' sel':'')),tn=el('img','tn'),info=el('div','info');
+    tn.src=it.url;tn.alt='';
+    info.append(el('div','name',it.file.name),el('div','meta',`${KIND_LABEL[it.kind]} · ${fmt(it.file.size)}${it.w?` · ${it.w}×${it.h}`:''}`));
+    const acts=el('div','acts'),rm=el('button','ghost mini','✕');
+    rm.setAttribute('aria-label','Remove '+it.file.name);
+    rm.onclick=e=>{
+      e.stopPropagation();if(busy)return;
+      URL.revokeObjectURL(it.url);items.splice(i,1);clearResult();
+      if(cur>=items.length)cur=items.length-1;else if(i<cur)cur--;
+      renderInputs();select(cur,true);
+    };
+    row.onclick=()=>select(i);
+    row.title='Show in preview';
+    acts.append(rm);row.append(tn,info,acts);list.append(row);
+  });
+  const n=items.length;
+  $('inBar').classList.toggle('hidden',!n);
+  $('inSum').textContent=`${n} image${n===1?'':'s'} · ${fmt(total)}`;
+  $('s2').classList.toggle('off',!n);$('s3').classList.toggle('off',!n);
+  $('btnGo').textContent=n>1?`Add watermark to ${n} images`:'Add watermark';
+  $('pvPrev').disabled=$('pvNext').disabled=n<2;
+  if(!n){$('status').textContent='';$('status').className='status';}
+}
+function addFiles(files){
+  if(busy)return;
+  let skipped=0;const first=items.length;
+  for(const f of files){
+    const kind=kindOf(f);
+    if(!kind){skipped++;continue;}
+    items.push({id:++uid,file:f,kind,url:URL.createObjectURL(f)});
+  }
+  $('dropHint').textContent=skipped?`${skipped} file${skipped>1?'s were':' was'} skipped: only JPG, PNG, WebP, AVIF, GIF and BMP are supported.`:'JPG, PNG, WebP, AVIF, GIF, BMP · add as many as you like';
+  clearResult();renderInputs();
+  if(items.length>first&&(cur<0||cur>=first))select(first,true);
+  else if(items.length>first)select(cur,true);
+}
+function clearResult(){
+  if(results)for(const r of results)if(r.url)URL.revokeObjectURL(r.url);
+  results=null;
+  $('outList').innerHTML='';$('dlBox').classList.add('hidden');$('saveSt').textContent='';
+}
+
+// ---- preview ----
+let loadSeq=0;
+async function select(i,force){
+  if(i<0||!items[i]){cur=-1;pv=null;const c=$('pv');c.width=c.height=0;$('pvN').textContent='';$('pvName').textContent='';return;}
+  if(i===cur&&pv&&!force){return;}
+  cur=i;
+  document.querySelectorAll('#inList .item').forEach((x,k)=>x.classList.toggle('sel',k===i));
+  $('pvN').textContent=`${i+1} / ${items.length}`;$('pvName').textContent=items[i].file.name;
+  const it=items[i];
+  if(pv&&pv.id===it.id){draw();return;}
+  const seq=++loadSeq;
+  try{
+    const src=await decode(it.file);
+    if(seq!==loadSeq){free(src);return;}
+    const [w,h]=dims(src);
+    it.w=w;it.h=h;
+    const s=Math.min(1,1100/Math.max(w,h)),tw=Math.max(1,Math.round(w*s)),th=Math.max(1,Math.round(h*s));
+    if(pv)free(pv.c);
+    pv={id:it.id,c:drawScaled(src,w,h,tw,th),sample:makeSampler(src,w,h)};
+    free(src);
+    const m=document.querySelectorAll('#inList .item .meta')[i];
+    if(m)m.textContent=`${KIND_LABEL[it.kind]} · ${fmt(it.file.size)} · ${w}×${h}`;
+    draw();
+  }catch(e){
+    console.error(e);pv=null;
+    $('pvName').textContent=it.file.name+' — your browser could not open this image.';
+    const c=$('pv');c.width=c.height=0;
+  }
+}
+let raf=0;
+function draw(){
+  if(raf)return;
+  raf=requestAnimationFrame(()=>{
+    raf=0;
+    if(!pv||cur<0)return;
+    const c=$('pv'),W=pv.c.width,H=pv.c.height;
+    if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+    const g=ctx2d(c);g.clearRect(0,0,W,H);g.drawImage(pv.c,0,0);
+    pvPlace=showOrig?null:renderWM(g,W,H,pv.sample,tokFor(cur));
+    c.classList.toggle('drag',S.layout==='single'&&!showOrig);
+  });
+}
+$('pvPrev').onclick=()=>items.length&&select((cur-1+items.length)%items.length);
+$('pvNext').onclick=()=>items.length&&select((cur+1)%items.length);
+(function(){
+  const b=$('pvOrig');
+  const on=v=>{showOrig=v;b.setAttribute('aria-pressed',v);draw();};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();on(true);});
+  ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,()=>showOrig&&on(false)));
+  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();on(true);}});
+  b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')on(false);});
+})();
+
+// drag the watermark on the preview
+(function(){
+  const c=$('pv');let drag=null;
+  const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width*c.width,(e.clientY-r.top)/r.height*c.height];};
+  function setCenter(x,y){
+    S.pos='custom';
+    S.fx=Math.max(0,Math.min(1,x/c.width));S.fy=Math.max(0,Math.min(1,y/c.height));
+    syncPos();changed();
+  }
+  c.addEventListener('pointerdown',e=>{
+    if(S.layout!=='single'||!pv||showOrig)return;
+    const [x,y]=pt(e);let ox=0,oy=0;
+    if(pvPlace&&Math.abs(x-pvPlace.cx)<=pvPlace.bw/2&&Math.abs(y-pvPlace.cy)<=pvPlace.bh/2){ox=pvPlace.cx-x;oy=pvPlace.cy-y;}
+    drag={ox,oy};c.setPointerCapture(e.pointerId);setCenter(x+ox,y+oy);e.preventDefault();
+  });
+  c.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=pt(e);setCenter(x+drag.ox,y+drag.oy);});
+  const end=()=>{drag=null;};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  c.addEventListener('keydown',e=>{
+    if(S.layout!=='single'||!pvPlace)return;
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;
+    e.preventDefault();
+    const st=(e.shiftKey?5:1)/100;
+    setCenter(pvPlace.cx+d[0]*st*c.width,pvPlace.cy+d[1]*st*c.height);
+  });
+})();
+
+// ---- controls <-> state ----
+const CTL=[...document.querySelectorAll('[data-k]')];
+const LABELS={
+  size:()=>`${S.size}% of width`,logoW:()=>`${S.logoW}% of width`,opacity:()=>`${S.opacity}%`,rot:()=>`${S.rot}°`,
+  boxOpacity:()=>`${S.boxOpacity}%`,margin:()=>`${S.margin}%`,gapX:()=>`${S.gapX}%`,gapY:()=>`${S.gapY}%`,q:()=>`${S.q}%`
+};
+const LBL_ID={size:'vSize',logoW:'vLogoW',opacity:'vOpacity',rot:'vRot',boxOpacity:'vBoxOp',margin:'vMargin',gapX:'vGapX',gapY:'vGapY',q:'vQ'};
+function syncUI(){
+  for(const e of CTL){
+    const k=e.dataset.k;
+    if(e.type==='radio')e.checked=S[k]===e.value;
+    else if(e.type==='checkbox')e.checked=!!S[k];
+    else if(document.activeElement!==e||e.type==='color')e.value=S[k];
+  }
+  syncPos();refresh();
+}
+function refresh(){
+  for(const k in LBL_ID)$(LBL_ID[k]).textContent=LABELS[k]();
+  $('pText').classList.toggle('hidden',S.kind!=='text');
+  $('pImage').classList.toggle('hidden',S.kind!=='image');
+  $('pTint').classList.toggle('hidden',!S.tint);
+  $('autoRow').classList.toggle('hidden',S.kind==='image'&&!S.tint);
+  $('pBox').classList.toggle('hidden',!S.box);
+  $('pSingle').classList.toggle('hidden',S.layout!=='single');
+  $('pTile').classList.toggle('hidden',S.layout!=='tile');
+  $('wColor').disabled=$('wTint').disabled=S.auto;
+  const f=S.fmt;
+  $('oQ').disabled=f==='png'||(f==='auto'&&items.length&&items.every(i=>i.kind==='png'||i.kind==='gif'));
+  $('fmtHint').textContent=f==='auto'?'Each image keeps its format (GIF → PNG, BMP → JPG). Quality applies to JPG, WebP and AVIF.'
+    :f==='jpeg'?'Opens everywhere. Transparent areas become white.':f==='png'?'Lossless, keeps transparency. Photos as PNG are large.'
+    :'Smaller than JPG and keeps transparency.';
+}
+function readCtl(e){return e.type==='checkbox'?e.checked:(e.type==='range'||e.type==='number')?+e.value:e.value;}
+let saveT=0;
+function changed(){
+  refresh();draw();
+  if(results){clearResult();$('status').className='status';$('status').textContent='Design changed. Apply the watermark again to update the files.';}
+  clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}},300);
+}
+for(const e of CTL){
+  const h=()=>{if(e.type==='radio'&&!e.checked)return;const v=readCtl(e);if(S[e.dataset.k]===v)return;S[e.dataset.k]=v;
+    if(e.dataset.k==='color')for(const o of CTL)if(o!==e&&o.dataset.k==='color')o.value=v;
+    changed();};
+  e.addEventListener('input',h);e.addEventListener('change',h);
+}
+// position grid
+const POS=['tl','tc','tr','ml','mc','mr','bl','bc','br'],POS_NAME={t:'Top',m:'Middle',b:'Bottom',l:'left',c:'centre',r:'right'};
+POS.forEach(p=>{
+  const b=el('button','cell');b.type='button';b.dataset.pos=p;b.setAttribute('role','radio');
+  b.setAttribute('aria-label',`${POS_NAME[p[0]]} ${POS_NAME[p[1]]}`.replace('Middle centre','Centre'));
+  b.onclick=()=>{S.pos=p;syncPos();changed();};
+  $('posgrid').append(b);
+});
+function syncPos(){document.querySelectorAll('.cell').forEach(b=>{const on=b.dataset.pos===S.pos;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});}
+// placeholders
+document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{
+  const t=$('wText'),s=t.selectionStart??t.value.length,e=t.selectionEnd??s,v=b.dataset.ins;
+  t.value=t.value.slice(0,s)+v+t.value.slice(e);t.focus();t.setSelectionRange(s+v.length,s+v.length);
+  S.text=t.value;changed();
+});
+// presets
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+  const p=PRESETS[b.dataset.preset];
+  Object.assign(S,p);
+  syncUI();changed();
+});
+$('btnReset').onclick=()=>{S=Object.assign({},DEFAULTS);syncUI();changed();};
+
+// logo
+function setLogo(src,name,persist){
+  const img=new Image();
+  img.onload=()=>{
+    let w=img.naturalWidth,h=img.naturalHeight;
+    if(!w||!h){w=512;h=512;} // SVG without size
+    logo={img,dims:[w,h]};logoName=name;
+    $('logoThumb').src=src;$('logoThumb').classList.remove('hidden');
+    $('logoName').textContent=name;$('logoName').className='status';
+    if(persist){try{localStorage.setItem(STORE_LOGO,JSON.stringify({src,name}));}catch(e){$('logoName').textContent=name+' (too big to remember for next time)';}}
+    changed();
+  };
+  img.onerror=()=>{$('logoName').textContent='Could not open that image.';$('logoName').className='status err';};
+  img.src=src;
+}
+$('btnLogo').onclick=()=>$('logoFile').click();
+$('logoFile').onchange=()=>{
+  const f=$('logoFile').files[0];$('logoFile').value='';if(!f)return;
+  const r=new FileReader();r.onload=()=>{S.kind='image';syncUI();setLogo(r.result,f.name,true);};r.readAsDataURL(f);
+};
+try{const L=JSON.parse(localStorage.getItem(STORE_LOGO)||'null');if(L&&L.src)setLogo(L.src,L.name,false);}catch(e){}
+
+// ---- apply ----
+async function run(){
+  if(!items.length||busy)return;
+  if(!items.some((_,i)=>hasContent(tokFor(i)))){
+    $('status').className='status err';
+    $('status').textContent=S.kind==='text'?'Type some watermark text first.':'Choose a logo image first.';return;
+  }
+  busy=true;clearResult();
+  const st=$('status'),btn=$('btnGo');
+  btn.disabled=true;$('btnClear').disabled=true;st.className='status';
+  const out=[];
+  try{
+    for(let i=0;i<items.length;i++){
+      const it=items[i];
+      st.innerHTML='<span class="spin"></span>';
+      st.append(`Watermarking ${items.length>1?`${i+1} / ${items.length}: `:''}${it.file.name}…`);
+      await tick();
+      let src=null,c=null;
+      try{
+        src=await decode(it.file);
+        const [W,H]=dims(src);
+        if(!W||!H)throw new Error('empty image');
+        it.w=W;it.h=H;
+        let fm=outFormat(it.kind,S.fmt);
+        c=canvas(W,H);const g=ctx2d(c);
+        if(fm==='jpeg'){g.fillStyle='#fff';g.fillRect(0,0,W,H);}
+        g.drawImage(src,0,0,W,H);
+        renderWM(g,W,H,makeSampler(src,W,H),tokFor(i));
+        let b=await blob(c,FMT[fm].mime,S.q/100);
+        if(!b&&fm!=='png'){fm='png';b=await blob(c,'image/png');}
+        if(!b)throw new Error(W*H>16e6?'the image is too large for your browser to draw':'could not save the image');
+        const notes=[];
+        if(it.kind==='gif')notes.push('Only the first frame is kept if the GIF was animated.');
+        out.push({file:it.file,kind:it.kind,out:b,fmt:fm,w:W,h:H,notes,url:URL.createObjectURL(b)});
+      }catch(e){
+        console.error(e);
+        out.push({file:it.file,error:/decod|load|source|state/i.test(e&&e.message||'')||e instanceof Event?'Your browser could not open this image.':'Could not watermark this image: '+(e&&e.message||e)});
+      }finally{free(c);free(src);}
+    }
+    results=out;
+    renderInputs();
+    renderResults();
+    const ok=out.filter(r=>!r.error),bad=out.length-ok.length;
+    if(!ok.length){st.className='status err';st.textContent=bad>1?'None of the images could be watermarked.':out[0].error;}
+    else{
+      st.className=bad?'status warn':'status ok';
+      st.textContent=bad?`Done, but ${bad} image${bad>1?'s':''} failed. See below.`:`Done. ${ok.length>1?`${ok.length} images are`:'Your image is'} ready to download.`;
+    }
+    btn.textContent='Apply again';
+  }finally{busy=false;btn.disabled=false;$('btnClear').disabled=false;}
+}
+function outName(r){
+  const sfx=(S.suffix||'').replace(/[\\/:*?"<>|]/g,'_');
+  return base(r.file.name)+sfx+'.'+FMT[r.fmt].ext;
+}
+function renderResults(){
+  const list=$('outList');list.innerHTML='';
+  results.forEach(r=>{
+    const row=el('div','item'),info=el('div','info');
+    if(r.error){info.append(el('div','name',r.file.name),el('div','meta e',r.error));row.append(info);list.append(row);return;}
+    const tn=el('img','tn');tn.src=r.url;tn.alt='';
+    info.append(el('div','name',outName(r)),el('div','meta',`${r.w}×${r.h} · ${FMT[r.fmt].label} · ${fmt(r.out.size)}`));
+    for(const n of r.notes)info.append(el('div','meta w',n));
+    const acts=el('div','acts'),vb=el('button','ghost mini','View'),db=el('button','mini','Download');
+    vb.onclick=()=>window.open(r.url,'_blank');
+    db.onclick=()=>download(r.out,outName(r));
+    acts.append(vb,db);row.append(tn,info,acts);list.append(row);
+  });
+  const n=results.filter(r=>!r.error).length;
+  $('dlBox').classList.toggle('hidden',n<2);
+  $('btnZip').textContent=`Download all ${n} as ZIP`;
+}
+function download(b,name){
+  const url=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  const s=results&&results.filter(r=>!r.error).length>1?$('saveSt'):$('status');
+  s.className='status ok';s.textContent=`Downloaded ${name} (${fmt(b.size)})`;
+}
+async function saveZip(){
+  if(!results)return;
+  const used=new Set(),entries=[];
+  for(const r of results.filter(r=>!r.error)){
+    let n=outName(r),k=1;
+    const b=n.replace(/\.[^.]+$/,''),e=n.slice(b.length);
+    while(used.has(n.toLowerCase()))n=`${b} (${++k})${e}`;
+    used.add(n.toLowerCase());entries.push({name:n,blob:r.out});
+  }
+  const st=$('saveSt');st.className='status';st.innerHTML='<span class="spin"></span>Building ZIP…';
+  try{
+    const z=await makeZip(entries);
+    download(z,($('fName').value.trim().replace(/\.zip$/i,'').replace(/[\\/:*?"<>|]/g,'_')||'watermarked-images')+'.zip');
+  }catch(e){console.error(e);st.className='status err';st.textContent='Could not build the ZIP: '+(e&&e.message||e);}
+}
+
+// ---- wiring ----
+const drop=$('drop'),inp=$('file');
+drop.onclick=()=>inp.click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}};
+inp.onchange=()=>{addFiles([...inp.files]);inp.value='';};
+['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])];if(f.length){e.preventDefault();addFiles(f);}});
+$('btnClear').onclick=()=>{if(busy)return;items.forEach(i=>URL.revokeObjectURL(i.url));items=[];clearResult();renderInputs();select(-1);};
+$('btnGo').onclick=run;
+$('btnZip').onclick=saveZip;
+if(!CAN.webp)document.querySelector('#oFmt option[value=webp]').disabled=true;
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+syncUI();
+renderInputs();
+})();
+</script>
+</body>
+</html>

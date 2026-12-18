@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crop Images</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+section.card.off{opacity:.45;pointer-events:none}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.drop{border:2px dashed var(--border);border-radius:12px;padding:30px 20px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{color:var(--accent)}
+.drop small{display:block;color:var(--muted);margin-top:6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.big{padding:12px 24px;font-size:1rem}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],input[type=number],select{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
+input[type=color]{width:34px;height:28px;padding:0 2px;border:1px solid var(--border);border-radius:6px;background:var(--field);cursor:pointer}
+input:focus,select:focus,button:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+label output{float:right;font:700 12.5px "Courier New",monospace;color:var(--accent)}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.item img{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none;background:var(--chk)}
+.info{flex:1;min-width:0}
+.name{font-weight:600;color:var(--heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sep{width:1px;height:22px;background:var(--border);margin:0 2px}
+.notice{margin-top:12px;padding:12px 16px;border:1px solid var(--warn-bd);border-radius:10px;background:var(--warn-soft);font-size:13.5px}
+.notice ul{margin:0;padding:0;list-style:none}
+.notice li{position:relative;padding-left:20px}
+.notice li+li{margin-top:4px}
+.notice li::before{content:"!";position:absolute;left:5px;top:0;font-weight:700;color:var(--warn)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);font-weight:600;margin:0;cursor:pointer}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.inline{display:flex;align-items:center;gap:8px}
+.inline input[type=number]{width:110px}
+.inline span{color:var(--muted);font-size:14px}
+/* crop editor */
+.stage{position:relative;display:flex;justify-content:center;align-items:center;padding:18px;min-height:240px;margin-top:12px;border:1px solid var(--border);border-radius:8px;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/20px 20px;overflow:hidden}
+.cv{position:relative;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.cv canvas{display:block}
+.shade{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hole{position:absolute;box-shadow:0 0 0 99999px rgba(0,0,0,.55)}
+.sgrid{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);background-size:24px 24px}
+.cv.straight .sgrid{opacity:1}
+.box{position:absolute;border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.35);cursor:move;outline:none}
+.box:focus-visible{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.shapeline{position:absolute;inset:-1px;border:1px dashed rgba(255,255,255,.9);pointer-events:none}
+.guides span{position:absolute;background:rgba(255,255,255,.55);box-shadow:0 0 1px rgba(0,0,0,.5);pointer-events:none}
+.guides .v{top:0;bottom:0;width:1px}
+.guides .h{left:0;right:0;height:1px}
+.hd{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:1px solid rgba(0,0,0,.45);border-radius:3px}
+.hd[data-h=nw]{left:0;top:0;cursor:nwse-resize}
+.hd[data-h=n]{left:50%;top:0;cursor:ns-resize}
+.hd[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
+.hd[data-h=e]{left:100%;top:50%;cursor:ew-resize}
+.hd[data-h=se]{left:100%;top:100%;cursor:nwse-resize}
+.hd[data-h=s]{left:50%;top:100%;cursor:ns-resize}
+.hd[data-h=sw]{left:0;top:100%;cursor:nesw-resize}
+.hd[data-h=w]{left:0;top:50%;cursor:ew-resize}
+.dim{position:absolute;left:6px;top:6px;padding:1px 8px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;font:600 11.5px/1.6 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.cv.dragging,.cv.dragging .box{cursor:grabbing}
+@media(pointer:coarse){.hd{width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%}}
+.angrow{display:flex;align-items:center;gap:8px}
+.angrow input[type=range]{flex:1}
+.outprev{display:flex;justify-content:center;align-items:center;padding:14px;min-height:160px;border:1px solid var(--border);border-radius:8px;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/20px 20px}
+.outprev img{display:block;max-width:100%;max-height:340px;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.sizes{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;margin-top:12px;padding:12px 18px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.sizes .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.sizes b{font-size:1.15rem;color:var(--heading)}
+.name-row{display:flex;align-items:center;gap:6px}
+.name-row span{font:600 14px "Courier New",monospace;color:var(--muted)}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+kbd{font:600 12px "Courier New",monospace;padding:1px 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:var(--field)}
+@media(max-width:640px){.grid4{grid-template-columns:repeat(2,1fr)}section.card{padding:18px 16px}.stage{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <header>
+    <h1>Crop Images</h1>
+    <p>Cut photos and screenshots to exactly the part you want. Lock an aspect ratio or pick a ready-made size for Instagram, YouTube, passport photos and more. Rotate, flip, straighten, trim empty borders and crop to a circle for profile pictures.</p>
+    <span class="badge-local">runs 100% in your browser · nothing is uploaded</span>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Add your image</h2>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an image file">
+      <div><b>Click to choose an image</b> or drag it here</div>
+      <small>JPG, PNG, WebP, AVIF, GIF, BMP · or paste a screenshot with <kbd>Ctrl</kbd>+<kbd>V</kbd></small>
+    </div>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp" class="hidden">
+    <div class="list" id="inList"></div>
+    <p class="status" id="inSt" role="status"></p>
+  </section>
+
+  <section class="card off" id="s2">
+    <h2><span class="n">2</span> Choose what to keep</h2>
+    <div class="seg" role="toolbar" aria-label="Rotate and flip">
+      <button class="ghost mini" id="rotL" title="Rotate left 90°">⟲ Rotate left</button>
+      <button class="ghost mini" id="rotR" title="Rotate right 90°">⟳ Rotate right</button>
+      <button class="ghost mini" id="flipH" title="Mirror left to right">⇋ Flip horizontal</button>
+      <button class="ghost mini" id="flipV" title="Mirror top to bottom">⇵ Flip vertical</button>
+      <span style="flex:1"></span>
+      <label for="guide" style="margin:0">Guides</label>
+      <select id="guide" style="width:auto;padding:4px 8px;font-size:13px">
+        <option value="thirds" selected>Rule of thirds</option>
+        <option value="golden">Golden ratio</option>
+        <option value="grid">Grid</option>
+        <option value="center">Centre lines</option>
+        <option value="none">None</option>
+      </select>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="cv" id="cv">
+        <canvas id="canv"></canvas>
+        <div class="sgrid" aria-hidden="true"></div>
+        <div class="shade" aria-hidden="true"><div class="hole" id="hole"></div></div>
+        <div class="box" id="box" tabindex="0" role="group" aria-label="Crop area. Use the arrow keys to move it, hold Shift to move faster.">
+          <div class="guides" id="guides" aria-hidden="true"></div>
+          <div class="shapeline hidden" id="shapeLine"></div>
+          <span class="dim" id="dim"></span>
+          <i class="hd" data-h="nw"></i><i class="hd" data-h="n"></i><i class="hd" data-h="ne"></i><i class="hd" data-h="e"></i>
+          <i class="hd" data-h="se"></i><i class="hd" data-h="s"></i><i class="hd" data-h="sw"></i><i class="hd" data-h="w"></i>
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="cropInfo"></p>
+    <p class="hint">Drag the box to move it, drag the handles to resize, or drag anywhere outside the box to draw a new one. Arrow keys move the selected box by 1 px (<kbd>Shift</kbd> for 10 px).</p>
+
+    <h3 class="sub">Straighten</h3>
+    <label for="ang">Tilt the image to fix a crooked horizon <output id="angV">0.0°</output></label>
+    <div class="angrow">
+      <button class="ghost mini" id="angM" aria-label="Tilt left 0.1 degree">−</button>
+      <input type="range" id="ang" min="-45" max="45" step="0.1" value="0">
+      <button class="ghost mini" id="angP" aria-label="Tilt right 0.1 degree">+</button>
+      <button class="ghost mini" id="angR">Reset</button>
+    </div>
+    <p class="hint">While you straighten, a grid appears so you can line up horizons and walls. The crop box shrinks automatically so no empty corners are included.</p>
+
+    <h3 class="sub">Aspect ratio</h3>
+    <div class="seg" id="ratios" role="group" aria-label="Aspect ratio">
+      <button class="ghost mini" data-r="free" aria-pressed="true">Free</button>
+      <button class="ghost mini" data-r="orig" aria-pressed="false">Original</button>
+      <button class="ghost mini" data-r="1:1" aria-pressed="false">1:1</button>
+      <button class="ghost mini" data-r="4:3" aria-pressed="false">4:3</button>
+      <button class="ghost mini" data-r="3:2" aria-pressed="false">3:2</button>
+      <button class="ghost mini" data-r="16:9" aria-pressed="false">16:9</button>
+      <button class="ghost mini" data-r="5:4" aria-pressed="false">5:4</button>
+      <button class="ghost mini" data-r="21:9" aria-pressed="false">21:9</button>
+      <button class="ghost mini" data-r="custom" aria-pressed="false">Custom</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button class="ghost mini" id="btnSwap" aria-pressed="false" disabled title="Switch between landscape and portrait">⇄ Portrait</button>
+    </div>
+    <div class="inline hidden" id="customR" style="margin-top:10px">
+      <input type="number" id="ca" value="4" min="0.01" step="any" aria-label="Ratio width">
+      <span>:</span>
+      <input type="number" id="cb" value="3" min="0.01" step="any" aria-label="Ratio height">
+    </div>
+
+    <h3 class="sub">Ready-made sizes</h3>
+    <select id="preset" aria-label="Ready-made size">
+      <option value="">None, I choose the size myself</option>
+      <optgroup label="Social media">
+        <option value="1080x1080">Instagram post, square · 1080 × 1080</option>
+        <option value="1080x1350">Instagram post, portrait · 1080 × 1350</option>
+        <option value="1080x1920">Story / Reels / TikTok · 1080 × 1920</option>
+        <option value="1200x630">Link preview (Facebook, LinkedIn, WhatsApp) · 1200 × 630</option>
+        <option value="851x315">Facebook cover · 851 × 315</option>
+        <option value="1500x500">X (Twitter) header · 1500 × 500</option>
+        <option value="1600x900">X (Twitter) post image · 1600 × 900</option>
+        <option value="1584x396">LinkedIn banner · 1584 × 396</option>
+        <option value="1280x720">YouTube thumbnail · 1280 × 720</option>
+        <option value="2560x1440">YouTube channel banner · 2560 × 1440</option>
+        <option value="400x400">Profile picture · 400 × 400</option>
+      </optgroup>
+      <optgroup label="Screens">
+        <option value="1920x1080">Full HD wallpaper · 1920 × 1080</option>
+        <option value="2560x1440">QHD wallpaper · 2560 × 1440</option>
+        <option value="3840x2160">4K wallpaper · 3840 × 2160</option>
+        <option value="1179x2556">Phone wallpaper · 1179 × 2556</option>
+      </optgroup>
+      <optgroup label="Print (300 dpi)">
+        <option value="1800x1200">Photo 10 × 15 cm / 4 × 6 in · 1800 × 1200</option>
+        <option value="2100x1500">Photo 13 × 18 cm / 5 × 7 in · 2100 × 1500</option>
+        <option value="2480x3508">A4 portrait · 2480 × 3508</option>
+        <option value="413x531">Passport photo 35 × 45 mm · 413 × 531</option>
+        <option value="600x600">US passport photo 2 × 2 in · 600 × 600</option>
+      </optgroup>
+    </select>
+    <p class="hint" id="presetHint">Picking a size locks the box to its shape and resizes the result to exactly that many pixels.</p>
+
+    <h3 class="sub">Exact position &amp; size (pixels)</h3>
+    <div class="grid4">
+      <div><label for="fx">Left (X)</label><input type="number" id="fx" min="0" step="1"></div>
+      <div><label for="fy">Top (Y)</label><input type="number" id="fy" min="0" step="1"></div>
+      <div><label for="fw">Width</label><input type="number" id="fw" min="1" step="1"></div>
+      <div><label for="fh">Height</label><input type="number" id="fh" min="1" step="1"></div>
+    </div>
+    <div class="row">
+      <button class="ghost mini" id="btnCenter">Centre the box</button>
+      <button class="ghost mini" id="btnAll">Select whole image</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button class="ghost mini" id="btnTrim" title="Find and remove plain borders around the content">✂ Auto-trim borders</button>
+      <select id="trimTol" aria-label="Auto-trim tolerance" style="width:auto;padding:4px 8px;font-size:13px">
+        <option value="6">Strict</option>
+        <option value="24" selected>Normal</option>
+        <option value="60">Loose</option>
+      </select>
+      <span class="status" id="trimSt" role="status"></span>
+    </div>
+    <p class="hint">Auto-trim removes empty white, black or transparent edges, for example around screenshots, scans and logos.</p>
+
+    <h3 class="sub">Shape</h3>
+    <div class="seg" id="shapes" role="group" aria-label="Shape">
+      <button class="ghost mini" data-s="rect" aria-pressed="true">▭ Rectangle</button>
+      <button class="ghost mini" data-s="round" aria-pressed="false">▢ Rounded corners</button>
+      <button class="ghost mini" data-s="circle" aria-pressed="false">◯ Circle</button>
+    </div>
+    <div id="radBox" class="hidden" style="margin-top:12px;max-width:360px">
+      <label for="rad">Corner roundness <output id="radV">15%</output></label>
+      <input type="range" id="rad" min="2" max="50" step="1" value="15">
+    </div>
+    <p class="hint" id="shapeHint">Circle is ideal for profile pictures: combine it with the 1:1 ratio.</p>
+  </section>
+
+  <section class="card off" id="s3">
+    <h2><span class="n">3</span> Check the result &amp; download</h2>
+    <div class="outprev"><img id="outImg" alt="Preview of the cropped image"></div>
+    <div class="sizes">
+      <div><span class="lab">Size</span><b id="oDim">–</b></div>
+      <div><span class="lab">Format</span><b id="oFmt">–</b></div>
+      <div><span class="lab">File size</span><b id="oSize">–</b></div>
+      <span style="flex:1"></span>
+      <span class="status" id="oSt"></span>
+    </div>
+    <div class="notice hidden" id="notes"><ul id="notesList"></ul></div>
+
+    <div class="grid2" style="margin-top:18px">
+      <div>
+        <h3 class="sub" style="margin-top:0">Resize</h3>
+        <label class="chk"><input type="checkbox" id="rsOn"> Resize the result to an exact width</label>
+        <div class="inline" style="margin-top:8px">
+          <input type="number" id="rsW" value="1080" min="1" max="16384" step="1" aria-label="Width in pixels" disabled>
+          <span id="rsH">px wide</span>
+        </div>
+      </div>
+      <div>
+        <h3 class="sub" style="margin-top:0">Save as</h3>
+        <div class="seg" id="fmts" role="group" aria-label="Output format">
+          <button class="ghost mini" data-f="auto" aria-pressed="true">Same as original</button>
+          <button class="ghost mini" data-f="jpeg" aria-pressed="false">JPG</button>
+          <button class="ghost mini" data-f="png" aria-pressed="false">PNG</button>
+          <button class="ghost mini" data-f="webp" aria-pressed="false">WebP</button>
+        </div>
+        <div id="qBox" style="margin-top:10px">
+          <label for="q">Quality <output id="qV">92%</output></label>
+          <input type="range" id="q" min="40" max="100" step="1" value="92">
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Background</h3>
+    <div class="seg" id="bgs" role="group" aria-label="Background">
+      <button class="ghost mini" data-b="transparent" aria-pressed="true">Transparent</button>
+      <button class="ghost mini" data-b="#ffffff" aria-pressed="false">White</button>
+      <button class="ghost mini" data-b="#000000" aria-pressed="false">Black</button>
+      <button class="ghost mini" data-b="custom" aria-pressed="false">Colour</button>
+      <input type="color" id="bgC" value="#0056b2" aria-label="Custom background colour">
+    </div>
+    <p class="hint">Fills the corners outside a rounded or circle shape, empty areas from straightening, and transparent parts of the image. JPG has no transparency, so it uses white unless you pick a colour.</p>
+
+    <h3 class="sub">Download</h3>
+    <label for="fName">File name</label>
+    <div class="name-row"><input type="text" id="fName" value="image-cropped" spellcheck="false"><span id="fExt">.jpg</span></div>
+    <div class="row">
+      <button class="big" id="btnDl">Download image</button>
+      <button class="ghost big hidden" id="btnCopy">Copy to clipboard</button>
+      <span class="status" id="saveSt" role="status"></span>
+    </div>
+    <p class="hint">Your original file is never changed. You get a new, separate copy.</p>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> Tips for a good crop</h2>
+    <ul>
+      <li><b>Rule of thirds.</b> Place the subject, a face or the horizon on one of the guide lines or where two of them cross. That usually looks more natural than dead centre.</li>
+      <li><b>Leave room to look into.</b> If a person or animal faces sideways, leave more space in front of them than behind.</li>
+      <li><b>Mind the pixels.</b> Cropping throws pixels away. If the result is going to be printed or shown large, keep the selection big. A warning appears when a ready-made size would have to enlarge your selection.</li>
+      <li><b>Straighten first, then crop.</b> Even 1–2° of tilt in a horizon or a building is noticeable.</li>
+      <li><b>Profile pictures</b> are shown round on most sites, but upload the square: pick 1:1 and keep the face in the middle. Use the Circle shape when you need a round PNG, for example for slides or a website.</li>
+    </ul>
+    <h3>Good to know</h3>
+    <ul>
+      <li>Photos are turned the right way up using their rotation info. Hidden metadata such as camera details and GPS location is removed from the result.</li>
+      <li>Circle and rounded shapes need transparency, so "Same as original" saves a JPG as PNG in that case, unless you choose a background colour.</li>
+      <li>Animated GIFs keep only their first frame.</li>
+      <li>Colours are saved in standard sRGB.</li>
+    </ul>
+  </section>
+  <footer>Crop Images · static page, works offline once saved</footer>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fmtB=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const FMT={
+  jpeg:{label:'JPG',mime:'image/jpeg',ext:'jpg'},
+  png:{label:'PNG',mime:'image/png',ext:'png'},
+  webp:{label:'WebP',mime:'image/webp',ext:'webp'}
+};
+function canEncode(m){
+  try{const c=document.createElement('canvas');c.width=c.height=1;return c.toDataURL(m).startsWith('data:'+m);}catch(e){return false;}
+}
+const CAN_WEBP=canEncode('image/webp');
+const KIND_BY_EXT={jpg:'jpeg',jpeg:'jpeg',jfif:'jpeg',png:'png',webp:'webp',avif:'avif',gif:'gif',bmp:'bmp'};
+function kindOf(f){
+  const t=(f.type||'').toLowerCase();
+  if(t==='image/jpeg'||t==='image/jpg'||t==='image/pjpeg')return 'jpeg';
+  for(const k of ['png','webp','avif','gif','bmp'])if(t==='image/'+k)return k;
+  if(t==='image/x-ms-bmp')return 'bmp';
+  const m=/\.([a-z0-9]+)$/i.exec(f.name||'');
+  return m&&KIND_BY_EXT[m[1].toLowerCase()]||null;
+}
+const KIND_LABEL={jpeg:'JPG',png:'PNG',webp:'WebP',avif:'AVIF',gif:'GIF',bmp:'BMP'};
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function ctx2d(c){const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';return g;}
+const free=c=>{if(c&&c.close)c.close();else if(c&&c.getContext)c.width=c.height=0;};
+async function decode(f){
+  try{return await createImageBitmap(f,{imageOrientation:'from-image'});}
+  catch(e){
+    const url=URL.createObjectURL(f),img=new Image();
+    img.src=url;
+    try{await img.decode();return img;}
+    finally{URL.revokeObjectURL(url);}
+  }
+}
+// Downscale in halving steps so browsers without high-quality smoothing still produce a clean result
+function drawScaled(src,w,h,tw,th){
+  let cur=src,cw=w,ch=h;
+  while(cw/2>=tw&&ch/2>=th&&cw>tw){
+    const nw=Math.max(tw,Math.round(cw/2)),nh=Math.max(th,Math.round(ch/2)),c=canvas(nw,nh);
+    ctx2d(c).drawImage(cur,0,0,cw,ch,0,0,nw,nh);
+    if(cur!==src)free(cur);
+    cur=c;cw=nw;ch=nh;
+  }
+  const out=canvas(tw,th);
+  ctx2d(out).drawImage(cur,0,0,cw,ch,0,0,tw,th);
+  if(cur!==src)free(cur);
+  return out;
+}
+function blob(c,mime,q){return new Promise(r=>c.toBlob(b=>r(b&&b.type===mime?b:null),mime,q));}
+function roundRectPath(g,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
+}
+
+// ---- state ----
+const RATIOS={'1:1':1,'4:3':4/3,'3:2':3/2,'16:9':16/9,'5:4':5/4,'21:9':21/9};
+const GUIDES={thirds:[1/3,2/3],golden:[.382,.618],grid:[.25,.5,.75],center:[.5],none:[]};
+let src=null,proxy=null,sw=0,sh=0,kind=null,baseName='image',thumbUrl=null;
+let rot=0,fx=1,fy=1,ang=0,W=1,H=1,kx=1,ky=1;
+let crop={x:0,y:0,w:1,h:1};
+let rKey='free',swap=false,custA=4,custB=3,preset=null;
+let shape='rect',radius=15;
+let fmtSel='auto',bgSel='transparent',quality=.92;
+let rsOn=false,rsW=1080,rsFromPreset=false;
+let drag=null,ver=0,timer=0,lastOut=null,outUrl=null,straightT=0;
+const cvEl=$('cv'),canv=$('canv'),boxEl=$('box'),holeEl=$('hole');
+
+const baseDims=()=>rot%180?[sh,sw]:[sw,sh];
+function updateView(){
+  const [bw,bh]=baseDims(),t=Math.abs(ang)*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+  W=ang?bw*c+bh*s:bw;H=ang?bw*s+bh*c:bh;
+}
+// Draws the rotated / flipped / straightened image into a context whose units are view pixels
+function paint(g,img){
+  g.translate(W/2,H/2);g.rotate(ang*Math.PI/180);g.scale(fx,fy);g.rotate(rot*Math.PI/180);
+  g.drawImage(img,-sw/2,-sh/2,sw,sh);
+}
+function getR(){
+  if(preset)return preset.w/preset.h;
+  let r=0;
+  if(rKey==='orig'){const [bw,bh]=baseDims();r=bw/bh;}
+  else if(rKey==='custom')r=custA>0&&custB>0?custA/custB:0;
+  else r=RATIOS[rKey]||0;
+  return r&&swap?1/r:r;
+}
+function ratioLabel(){
+  if(preset){const g=gcd(preset.w,preset.h);return preset.w/g+':'+preset.h/g;}
+  if(rKey==='free')return null;
+  let a,b;
+  if(rKey==='orig'){[a,b]=baseDims();const g=gcd(a,b);a/=g;b/=g;if(a>50||b>50)return 'original';}
+  else if(rKey==='custom'){a=custA;b=custB;}
+  else [a,b]=rKey.split(':');
+  return swap?b+':'+a:a+':'+b;
+}
+function gcd(a,b){a=Math.round(a);b=Math.round(b);while(b){[a,b]=[b,a%b];}return a||1;}
+// Largest upright rectangle (same shape as the image) that fits inside the straightened image
+function baseRect(){
+  if(!ang)return {x:0,y:0,w:W,h:H};
+  const [bw,bh]=baseDims(),t=Math.abs(ang)*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+  const a=Math.min(bw/(bw*c+bh*s),bh/(bw*s+bh*c)),w=a*bw,h=a*bh;
+  return {x:(W-w)/2,y:(H-h)/2,w,h};
+}
+function resetCrop(){
+  const b=baseRect(),R=getR();
+  let w=b.w,h=b.h;
+  if(R){if(w/h>R)w=h*R;else h=w/R;}
+  crop={x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2,w,h};
+}
+// Apply the chosen ratio, keeping the box centre and roughly its area
+function applyRatio(){
+  const R=getR();if(!R){place();return;}
+  const b=baseRect(),cx=crop.x+crop.w/2,cy=crop.y+crop.h/2;
+  let w=Math.sqrt(crop.w*crop.h*R),h=w/R;
+  if(w>b.w){w=b.w;h=w/R;}
+  if(h>b.h){h=b.h;w=h*R;}
+  crop={x:clamp(cx-w/2,0,W-w),y:clamp(cy-h/2,0,H-h),w,h};
+  place();
+}
+// Does the crop reach into the empty corners created by straightening?
+function cropOutside(){
+  if(!ang)return false;
+  const [bw,bh]=baseDims(),t=ang*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+  for(const [px,py] of [[crop.x,crop.y],[crop.x+crop.w,crop.y],[crop.x,crop.y+crop.h],[crop.x+crop.w,crop.y+crop.h]]){
+    const dx=px-W/2,dy=py-H/2,u=dx*c+dy*s,v=-dx*s+dy*c;
+    if(Math.abs(u)>bw/2+.5||Math.abs(v)>bh/2+.5)return true;
+  }
+  return false;
+}
+
+// ---- display ----
+function layout(){
+  if(!src)return;
+  const stage=$('stage'),cs=getComputedStyle(stage);
+  const availW=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;
+  const availH=Math.max(260,Math.min(620,window.innerHeight*.68));
+  const k=Math.min(availW/W,availH/H,4);
+  const cw=Math.max(1,Math.round(W*k)),ch=Math.max(1,Math.round(H*k));
+  kx=cw/W;ky=ch/H;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  canv.width=Math.round(cw*dpr);canv.height=Math.round(ch*dpr);
+  canv.style.width=cw+'px';canv.style.height=ch+'px';
+  cvEl.style.width=cw+'px';cvEl.style.height=ch+'px';
+  const g=ctx2d(canv);
+  g.setTransform(canv.width/W,0,0,canv.height/H,0,0);
+  paint(g,proxy);
+  place();
+}
+function place(){
+  const {x,y,w,h}=crop,L=x*kx,T=y*ky,Wd=w*kx,Hd=h*ky;
+  for(const el of [boxEl,holeEl]){el.style.left=L+'px';el.style.top=T+'px';el.style.width=Wd+'px';el.style.height=Hd+'px';}
+  const rad=shape==='circle'?'50%':shape==='round'?(radius/100*Math.min(Wd,Hd))+'px':'0';
+  holeEl.style.borderRadius=rad;$('shapeLine').style.borderRadius=rad;
+  $('shapeLine').classList.toggle('hidden',shape==='rect');
+  $('dim').textContent=Math.round(w)+' × '+Math.round(h);
+  $('dim').classList.toggle('hidden',Wd<80||Hd<34);
+  for(const [id,v] of [['fx',x],['fy',y],['fw',w],['fh',h]])if(document.activeElement!==$(id))$(id).value=Math.round(v);
+  const rl=ratioLabel(),g=gcd(w,h),a=Math.round(w)/g,b=Math.round(h)/g;
+  $('cropInfo').textContent=`Selection ${Math.round(w)} × ${Math.round(h)} px · ratio ${rl||(a<=50&&b<=50?a+':'+b:(w/h).toFixed(2)+':1')} · whole image ${Math.round(W)} × ${Math.round(H)} px`;
+  updateResizeText();
+  if(!drag)schedule();
+}
+function renderGuides(){
+  const box=$('guides'),fr=GUIDES[$('guide').value]||[];box.innerHTML='';
+  for(const f of fr){
+    const v=document.createElement('span');v.className='v';v.style.left=f*100+'%';box.appendChild(v);
+    const h=document.createElement('span');h.className='h';h.style.top=f*100+'%';box.appendChild(h);
+  }
+}
+
+// ---- pointer editing ----
+function pt(e){const r=cvEl.getBoundingClientRect();return {x:(e.clientX-r.left)/kx,y:(e.clientY-r.top)/ky};}
+cvEl.addEventListener('pointerdown',e=>{
+  if(!src||e.button!==0)return;
+  const p=pt(e),hd=e.target.dataset&&e.target.dataset.h;
+  const h=hd||(boxEl.contains(e.target)?'move':'new');
+  const r0={...crop};
+  drag={h,p0:p,r0,prev:{...crop}};
+  if(h==='new'){drag.ax=clamp(p.x,0,W);drag.ay=clamp(p.y,0,H);}
+  else if(h.length===2){
+    drag.ax=h.includes('w')?r0.x+r0.w:r0.x;
+    drag.ay=h.includes('n')?r0.y+r0.h:r0.y;
+  }
+  try{cvEl.setPointerCapture(e.pointerId);}catch(_){}
+  cvEl.classList.add('dragging');
+  if(h==='move')boxEl.focus({preventScroll:true});
+  e.preventDefault();
+});
+cvEl.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const p=pt(e),R=getR(),MIN=Math.max(1,12/kx),r0=drag.r0,h=drag.h;
+  if(h==='move')crop={...r0,x:clamp(r0.x+p.x-drag.p0.x,0,W-r0.w),y:clamp(r0.y+p.y-drag.p0.y,0,H-r0.h)};
+  else if(h==='new'||h.length===2)corner(drag.ax,drag.ay,p,R,h==='new'?0:MIN);
+  else edge(h,p,R,MIN);
+  place();
+});
+function endDrag(){
+  if(!drag)return;
+  if(drag.h==='new'&&(crop.w*kx<4||crop.h*ky<4))crop=drag.prev;
+  drag=null;cvEl.classList.remove('dragging');place();
+}
+cvEl.addEventListener('pointerup',endDrag);
+cvEl.addEventListener('pointercancel',endDrag);
+function corner(ax,ay,p,R,MIN){
+  const px=clamp(p.x,0,W),py=clamp(p.y,0,H),sx=px>=ax?1:-1,sy=py>=ay?1:-1;
+  const maxW=sx>0?W-ax:ax,maxH=sy>0?H-ay:ay;
+  let w=Math.abs(px-ax),h=Math.abs(py-ay);
+  if(R){
+    const lim=Math.min(maxW,maxH*R);
+    w=clamp(Math.max(w,h*R),Math.min(MIN,lim),lim);h=w/R;
+  }else{w=clamp(w,Math.min(MIN,maxW),maxW);h=clamp(h,Math.min(MIN,maxH),maxH);}
+  crop={x:sx>0?ax:ax-w,y:sy>0?ay:ay-h,w,h};
+}
+function edge(hd,p,R,MIN){
+  const r=drag.r0;let {x,y,w,h}=r;
+  if(hd==='e'||hd==='w'){
+    const s=hd==='e'?1:-1,ax=s>0?r.x:r.x+r.w;
+    let lim=s>0?W-ax:ax;
+    const cy=r.y+r.h/2;
+    if(R)lim=Math.min(lim,2*Math.min(cy,H-cy)*R);
+    w=clamp(s*(p.x-ax),Math.min(MIN,lim),lim);
+    if(R){h=w/R;y=cy-h/2;}
+    x=s>0?ax:ax-w;
+  }else{
+    const s=hd==='s'?1:-1,ay=s>0?r.y:r.y+r.h;
+    let lim=s>0?H-ay:ay;
+    const cx=r.x+r.w/2;
+    if(R)lim=Math.min(lim,2*Math.min(cx,W-cx)/R);
+    h=clamp(s*(p.y-ay),Math.min(MIN,lim),lim);
+    if(R){w=h*R;x=cx-w/2;}
+    y=s>0?ay:ay-h;
+  }
+  crop={x,y,w,h};
+}
+boxEl.addEventListener('keydown',e=>{
+  const d=e.shiftKey?10:1;let dx=0,dy=0;
+  if(e.key==='ArrowLeft')dx=-d;else if(e.key==='ArrowRight')dx=d;
+  else if(e.key==='ArrowUp')dy=-d;else if(e.key==='ArrowDown')dy=d;else return;
+  e.preventDefault();
+  crop.x=clamp(crop.x+dx,0,W-crop.w);crop.y=clamp(crop.y+dy,0,H-crop.h);place();
+});
+
+// ---- output ----
+function outDims(){
+  const {w,h}=crop;
+  if(rsOn&&rsW>0){const ow=Math.round(rsW);return [ow,Math.max(1,Math.round(ow*h/w))];}
+  return [Math.max(1,Math.round(w)),Math.max(1,Math.round(h))];
+}
+const needsAlpha=()=>bgSel==='transparent'&&(shape!=='rect'||cropOutside());
+function chosenFmt(){
+  if(fmtSel!=='auto')return fmtSel;
+  const k=kind==='jpeg'?'jpeg':kind==='webp'&&CAN_WEBP?'webp':'png';
+  return k==='jpeg'&&needsAlpha()?'png':k;
+}
+const bgColor=()=>bgSel==='custom'?$('bgC').value:bgSel;
+async function render(force){
+  let fm=force||chosenFmt();
+  const [ow,oh]=outDims(),{x,y,w,h}=crop,notes=[];
+  const rw=Math.max(1,Math.round(w)),rh=Math.max(1,Math.round(h)),direct=ow*2>=rw&&oh*2>=rh;
+  const bw=direct?ow:rw,bh=direct?oh:rh,base=canvas(bw,bh),g=ctx2d(base);
+  g.scale(bw/w,bh/h);g.translate(-x,-y);paint(g,src);
+  let img=base;
+  if(!direct){img=drawScaled(base,rw,rh,ow,oh);free(base);}
+  const out=canvas(ow,oh),o=ctx2d(out);
+  if(fm==='jpeg'||bgSel!=='transparent'){
+    o.fillStyle=bgSel==='transparent'?'#ffffff':bgColor();o.fillRect(0,0,ow,oh);
+  }
+  if(shape!=='rect'){
+    o.save();o.beginPath();
+    if(shape==='circle')o.ellipse(ow/2,oh/2,ow/2,oh/2,0,0,Math.PI*2);
+    else roundRectPath(o,0,0,ow,oh,radius/100*Math.min(ow,oh));
+    o.clip();
+  }
+  o.drawImage(img,0,0);
+  if(shape!=='rect')o.restore();
+  free(img);
+  let b=await blob(out,FMT[fm].mime,fm==='png'?undefined:quality);
+  if(!b&&fm!=='png'){notes.push(`Your browser can't save ${FMT[fm].label}, so it was saved as PNG.`);fm='png';b=await blob(out,'image/png');}
+  free(out);
+  if(!b)throw new Error('encode');
+  if(!force){
+    if(rsOn&&ow>w*1.01)notes.push(`Your selection is only ${Math.round(w)} px wide, so it is enlarged to ${ow} px and may look soft. Select a bigger area or use a larger original for a sharper result.`);
+    if(fmtSel==='auto'&&kind==='jpeg'&&fm==='png')notes.push('Saved as PNG to keep the transparent corners. Pick a background colour, or JPG, for a much smaller file.');
+    if(fm==='jpeg'&&bgSel==='transparent'&&(shape!=='rect'||cropOutside()))notes.push('JPG has no transparency, so the empty areas are filled with white.');
+    if(kind==='gif')notes.push('Only the first frame is kept if the GIF was animated.');
+    const short=Math.min(ow,oh);
+    if(short<200&&!rsOn)notes.push(`The result is only ${ow} × ${oh} px. That can look blurry when shown large.`);
+  }
+  return {blob:b,fmt:fm,w:ow,h:oh,notes};
+}
+function schedule(){
+  if(!src)return;
+  clearTimeout(timer);ver++;
+  $('oSt').className='status';$('oSt').textContent='Updating…';
+  $('fExt').textContent='.'+FMT[chosenFmt()].ext;syncQ();
+  timer=setTimeout(refresh,300);
+}
+async function refresh(){
+  const v=ver;
+  try{
+    const r=await render();
+    if(v!==ver)return;
+    lastOut={...r,ver:v};
+    if(outUrl)URL.revokeObjectURL(outUrl);
+    outUrl=URL.createObjectURL(r.blob);$('outImg').src=outUrl;
+    $('oDim').textContent=r.w+' × '+r.h+' px';$('oFmt').textContent=FMT[r.fmt].label;$('oSize').textContent=fmtB(r.blob.size);
+    $('fExt').textContent='.'+FMT[r.fmt].ext;
+    $('oSt').textContent='';
+    const ul=$('notesList');ul.innerHTML='';
+    for(const t of r.notes){const li=document.createElement('li');li.textContent=t;ul.appendChild(li);}
+    $('notes').classList.toggle('hidden',!r.notes.length);
+  }catch(e){
+    if(v!==ver)return;
+    $('oSt').className='status err';$('oSt').textContent='Could not create the image. It may be too large for this browser.';
+  }
+}
+async function current(){
+  if(lastOut&&lastOut.ver===ver)return lastOut;
+  clearTimeout(timer);const v=ver,r=await render();lastOut={...r,ver:v};return lastOut;
+}
+const fileName=ext=>(($('fName').value.trim()||baseName+'-cropped').replace(/[\\/:*?"<>|]+/g,'-'))+'.'+ext;
+$('btnDl').addEventListener('click',async()=>{
+  const st=$('saveSt');st.className='status';st.textContent='Preparing…';
+  try{
+    const r=await current(),a=document.createElement('a'),url=URL.createObjectURL(r.blob);
+    a.href=url;a.download=fileName(FMT[r.fmt].ext);document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    st.className='status ok';st.textContent='Downloaded '+a.download+' ('+fmtB(r.blob.size)+')';
+  }catch(e){st.className='status err';st.textContent='Could not create the image.';}
+});
+if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+  $('btnCopy').classList.remove('hidden');
+  $('btnCopy').addEventListener('click',async()=>{
+    const st=$('saveSt');
+    const p=(async()=>{const r=await current();return r.fmt==='png'?r.blob:(await render('png')).blob;})();
+    try{
+      await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);
+      st.className='status ok';st.textContent='Copied as PNG. Paste it into a chat, document or email.';
+    }catch(e){st.className='status err';st.textContent='Your browser blocked copying. Use Download instead.';}
+  });
+}
+
+// ---- auto-trim ----
+$('btnTrim').addEventListener('click',()=>{
+  const st=$('trimSt'),s=Math.min(1,1600/Math.max(W,H)),tw=Math.max(1,Math.round(W*s)),th=Math.max(1,Math.round(H*s));
+  const c=canvas(tw,th),g=ctx2d(c);g.scale(tw/W,th/H);paint(g,proxy);
+  const d=g.getImageData(0,0,tw,th).data;free(c);
+  const tol=+$('trimTol').value;
+  // background = the colour most corners agree on
+  const cs=[0,tw-1,(th-1)*tw,th*tw-1].map(i=>[d[i*4],d[i*4+1],d[i*4+2],d[i*4+3]]);
+  const same=(a,b)=>(a[3]<20&&b[3]<20)||(Math.abs(a[3]-b[3])<40&&Math.abs(a[0]-b[0])<=tol&&Math.abs(a[1]-b[1])<=tol&&Math.abs(a[2]-b[2])<=tol);
+  let ref=cs[0],best=-1;
+  for(const a of cs){const n=cs.filter(b=>same(a,b)).length;if(n>best){best=n;ref=a;}}
+  const isBg=i=>{const o=i*4;return d[o+3]<20||same(ref,[d[o],d[o+1],d[o+2],d[o+3]]);};
+  const lim=Math.floor(Math.max(tw,th)*.002);
+  const rowHas=y=>{let n=0;for(let x=0;x<tw;x++)if(!isBg(y*tw+x)&&++n>lim)return true;return false;};
+  let top=0,bot=th-1;
+  while(top<=bot&&!rowHas(top))top++;
+  while(bot>=top&&!rowHas(bot))bot--;
+  if(top>bot){st.className='status warn';st.textContent='The image looks completely plain, nothing to trim.';return;}
+  const colHas=x=>{let n=0;for(let y=top;y<=bot;y++)if(!isBg(y*tw+x)&&++n>lim)return true;return false;};
+  let lft=0,rgt=tw-1;
+  while(lft<rgt&&!colHas(lft))lft++;
+  while(rgt>lft&&!colHas(rgt))rgt--;
+  const x0=Math.max(0,lft/s),y0=Math.max(0,top/s),x1=Math.min(W,(rgt+1)/s),y1=Math.min(H,(bot+1)/s);
+  if(x0<1&&y0<1&&W-x1<1&&H-y1<1){st.className='status warn';st.textContent='No plain border found.';return;}
+  preset=null;$('preset').value='';if(rsFromPreset){rsOn=false;rsFromPreset=false;syncResize();}
+  setRatioKey('free');
+  crop={x:x0,y:y0,w:x1-x0,h:y1-y0};
+  st.className='status ok';st.textContent=`Trimmed to ${Math.round(crop.w)} × ${Math.round(crop.h)} px.`;
+  place();
+});
+
+// ---- loading ----
+async function load(f){
+  const st=$('inSt'),kd=kindOf(f);
+  if(!kd){st.className='status err';st.textContent=`"${f.name}" is not a supported image.`;return;}
+  st.className='status';st.textContent='Opening…';
+  let img;
+  try{img=await decode(f);}catch(e){st.className='status err';st.textContent=`Could not open "${f.name}". The file may be damaged${kd==='avif'?' or your browser cannot read AVIF':''}.`;return;}
+  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+  if(!w||!h){st.className='status err';st.textContent='This image is empty.';return;}
+  if(proxy&&proxy!==src)free(proxy);
+  if(src)free(src);
+  src=img;sw=w;sh=h;kind=kd;
+  baseName=(f.name||'image').replace(/\.[^.]+$/,'')||'image';
+  const s=Math.min(1,2400/Math.max(w,h));
+  proxy=s<1?drawScaled(img,w,h,Math.round(w*s),Math.round(h*s)):img;
+  rot=0;fx=fy=1;ang=0;syncAng();
+  updateView();resetCrop();
+  $('fName').value=baseName+'-cropped';
+  if(thumbUrl)URL.revokeObjectURL(thumbUrl);
+  thumbUrl=URL.createObjectURL(f);
+  const list=$('inList');list.innerHTML='';
+  const it=document.createElement('div');it.className='item';
+  const th=document.createElement('img');th.src=thumbUrl;th.alt='';
+  const info=document.createElement('div');info.className='info';
+  const nm=document.createElement('div');nm.className='name';nm.textContent=f.name||'Pasted image';
+  const mt=document.createElement('div');mt.className='meta';mt.textContent=`${KIND_LABEL[kd]} · ${w} × ${h} px · ${fmtB(f.size)}`;
+  info.append(nm,mt);
+  const b=document.createElement('button');b.className='ghost mini';b.textContent='Choose another';b.onclick=()=>$('file').click();
+  it.append(th,info,b);list.appendChild(it);
+  st.textContent='';
+  $('s2').classList.remove('off');$('s3').classList.remove('off');
+  $('saveSt').textContent='';$('trimSt').textContent='';
+  layout();
+}
+const drop=$('drop'),file=$('file');
+drop.addEventListener('click',()=>file.click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click();}});
+file.addEventListener('change',()=>{if(file.files[0])load(file.files[0]);file.value='';});
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f);});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>kindOf(f));if(f)load(f);});
+document.addEventListener('paste',e=>{
+  const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(f=>f.type.startsWith('image/'));
+  if(f){e.preventDefault();load(f);}
+});
+let rz=0;
+window.addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(layout);});
+
+// ---- controls ----
+function pressed(group,attr,val){for(const b of $(group).querySelectorAll('button[data-'+attr+']'))b.setAttribute('aria-pressed',b.dataset[attr]===val);}
+function setRatioKey(k){
+  rKey=k;pressed('ratios','r',preset?'':k);
+  $('customR').classList.toggle('hidden',k!=='custom'||!!preset);
+  const canSwap=!preset&&k!=='free'&&k!=='1:1'&&!(k==='custom'&&custA===custB);
+  $('btnSwap').disabled=!canSwap;
+}
+$('ratios').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-r]');if(!b)return;
+  if(preset){preset=null;$('preset').value='';$('presetHint').textContent='Picking a size locks the box to its shape and resizes the result to exactly that many pixels.';if(rsFromPreset){rsOn=false;rsFromPreset=false;syncResize();}}
+  setRatioKey(b.dataset.r);applyRatio();
+});
+$('btnSwap').addEventListener('click',()=>{swap=!swap;$('btnSwap').setAttribute('aria-pressed',swap);setRatioKey(rKey);applyRatio();});
+for(const id of ['ca','cb'])$(id).addEventListener('input',()=>{
+  custA=+$('ca').value;custB=+$('cb').value;setRatioKey('custom');if(getR())applyRatio();
+});
+$('preset').addEventListener('change',()=>{
+  const v=$('preset').value;
+  if(!v){preset=null;if(rsFromPreset){rsOn=false;rsFromPreset=false;syncResize();}setRatioKey('free');
+    $('presetHint').textContent='Picking a size locks the box to its shape and resizes the result to exactly that many pixels.';place();return;}
+  const [w,h]=v.split('x').map(Number);
+  preset={w,h};setRatioKey(rKey);
+  rsOn=true;rsW=w;rsFromPreset=true;syncResize();
+  applyRatio();
+  $('presetHint').textContent=`The box is locked to this shape and the result will be exactly ${w} × ${h} px.`;
+});
+$('guide').addEventListener('change',renderGuides);
+// rotate / flip / straighten
+function rotate(d){
+  rot=(rot+(fx*fy<0?-d:d)+360)%360;
+  updateView();resetCrop();layout();
+}
+$('rotL').addEventListener('click',()=>rotate(-90));
+$('rotR').addEventListener('click',()=>rotate(90));
+$('flipH').addEventListener('click',()=>{fx*=-1;ang=-ang;syncAng();crop.x=W-crop.x-crop.w;layout();});
+$('flipV').addEventListener('click',()=>{fy*=-1;ang=-ang;syncAng();crop.y=H-crop.y-crop.h;layout();});
+function syncAng(){$('ang').value=ang;$('angV').textContent=(ang>0?'+':'')+ang.toFixed(1)+'°';}
+function setAng(a){
+  ang=Math.round(clamp(a,-45,45)*10)/10;syncAng();
+  updateView();resetCrop();
+  cvEl.classList.add('straight');clearTimeout(straightT);
+  straightT=setTimeout(()=>cvEl.classList.remove('straight'),900);
+  layout();
+}
+$('ang').addEventListener('input',()=>setAng(+$('ang').value));
+$('angM').addEventListener('click',()=>setAng(ang-.1));
+$('angP').addEventListener('click',()=>setAng(ang+.1));
+$('angR').addEventListener('click',()=>setAng(0));
+// exact fields
+for(const f of ['fx','fy','fw','fh'])$(f).addEventListener('change',()=>{
+  const v=+$(f).value;if(!isFinite(v))return place();
+  const R=getR();let {x,y,w,h}=crop;
+  if(f==='fx')x=v;if(f==='fy')y=v;
+  if(f==='fw'){w=v;if(R)h=w/R;}
+  if(f==='fh'){h=v;if(R)w=h*R;}
+  w=clamp(w,1,W);h=clamp(h,1,H);
+  if(R){if(w/h>R)w=h*R;else h=w/R;}
+  crop={x:clamp(x,0,W-w),y:clamp(y,0,H-h),w,h};
+  place();
+});
+$('btnCenter').addEventListener('click',()=>{crop.x=(W-crop.w)/2;crop.y=(H-crop.h)/2;place();});
+$('btnAll').addEventListener('click',()=>{resetCrop();place();});
+// shape
+$('shapes').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-s]');if(!b)return;
+  shape=b.dataset.s;pressed('shapes','s',shape);
+  $('radBox').classList.toggle('hidden',shape!=='round');
+  $('shapeHint').textContent=shape==='circle'?(Math.abs(crop.w-crop.h)>1?'Tip: pick the 1:1 ratio for a perfect circle. Otherwise you get an oval.':'The corners outside the circle become transparent, or the background colour you pick in step 3.'):
+    shape==='round'?'Handy for app icons, thumbnails and slides. The corners become transparent or the background colour.':'Circle is ideal for profile pictures: combine it with the 1:1 ratio.';
+  place();
+});
+$('rad').addEventListener('input',()=>{radius=+$('rad').value;$('radV').textContent=radius+'%';place();});
+// resize
+function syncResize(){$('rsOn').checked=rsOn;$('rsW').disabled=!rsOn;$('rsW').value=rsW;updateResizeText();}
+function updateResizeText(){
+  if(!src)return;
+  const [ow,oh]=outDims();
+  $('rsH').textContent=rsOn?`px wide × ${oh} px tall`:`px wide (now ${ow} × ${oh} px)`;
+}
+$('rsOn').addEventListener('change',()=>{rsOn=$('rsOn').checked;rsFromPreset=false;if(rsOn&&!(rsW>0))rsW=Math.round(crop.w);syncResize();schedule();});
+$('rsW').addEventListener('input',()=>{const v=Math.round(+$('rsW').value);if(v>=1&&v<=16384){rsW=v;rsFromPreset=false;updateResizeText();schedule();}});
+// format / quality / background
+if(!CAN_WEBP)$('fmts').querySelector('[data-f=webp]').disabled=true;
+$('fmts').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-f]');if(!b||b.disabled)return;
+  fmtSel=b.dataset.f;pressed('fmts','f',fmtSel);schedule();
+});
+function syncQ(){$('qBox').classList.toggle('hidden',chosenFmt()==='png');}
+$('q').addEventListener('input',()=>{quality=+$('q').value/100;$('qV').textContent=$('q').value+'%';schedule();});
+$('bgs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-b]');if(!b)return;
+  bgSel=b.dataset.b;pressed('bgs','b',bgSel);schedule();
+});
+$('bgC').addEventListener('input',()=>{bgSel='custom';pressed('bgs','b','custom');schedule();});
+renderGuides();
+})();
+</script>
+</body>
+</html>

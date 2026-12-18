@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compress Images</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+section.card.off{opacity:.45;pointer-events:none}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.drop{border:2px dashed var(--border);border-radius:12px;padding:30px 20px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{color:var(--accent)}
+.drop small{display:block;color:var(--muted);margin-top:6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.big{padding:12px 24px;font-size:1rem}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],select{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input:focus,select:focus,button:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.item.sel{border-color:var(--accent)}
+.info{flex:1;min-width:0}
+.name{font-weight:600;color:var(--heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:12px;color:var(--muted)}
+.meta.w{color:var(--warn)} .meta.e{color:var(--err)}
+.acts{display:flex;gap:6px;flex:none;align-items:center}
+.hidden{display:none!important}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+/* levels */
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;border:0;margin:0;padding:0}
+.lvl{position:relative;display:flex;flex-direction:column;gap:4px;margin:0;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--field);color:var(--text);font-size:inherit;font-weight:400;cursor:pointer;transition:border-color .15s,background .15s}
+.lvl:hover{border-color:var(--accent)}
+.lvl input{position:absolute;opacity:0;pointer-events:none}
+.lvl:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.lvl:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.lvl .t{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;font-weight:700;font-size:.98rem;color:var(--heading)}
+.lvl .tag{padding:1px 8px;border-radius:99px;font:600 11px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.lvl .tag.w{background:var(--warn-soft);color:var(--warn)}
+.lvl .d{font-size:12.5px;color:var(--muted)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.bar{display:flex;gap:3px}
+.bar i{flex:1;height:5px;border-radius:3px;background:var(--border)}
+.bar i.on{background:var(--accent)}
+.bar.q i.on{background:var(--ok)}
+.custom{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:12px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.custom select{background:var(--card)}
+.custom output{float:right;font:700 12.5px "Courier New",monospace;color:var(--accent)}
+.sub{margin:22px 0 6px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice ul{margin:0;padding:0;list-style:none;font-size:13.5px}
+.notice li{position:relative;padding-left:22px;margin-top:4px}
+.notice li::before{position:absolute;left:2px;top:0;font-weight:700}
+.notice li.keep::before{content:"✓";color:var(--ok)}
+.notice li.chg::before{content:"!";left:6px;color:var(--warn)}
+.notice li.lose::before{content:"✕";color:var(--err)}
+/* result */
+.sizes{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;padding:14px 18px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.sizes .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.sizes b{font-size:1.35rem;color:var(--heading)}
+.sizes .arrow{color:var(--muted);font-size:1.3rem}
+.pct{margin-left:auto;padding:4px 12px;border-radius:99px;font:700 14px/1.6 "Courier New",monospace;background:var(--ok-soft);color:var(--ok);white-space:nowrap}
+.pct.none{background:var(--warn-soft);color:var(--warn)}
+.pct.sm{margin-left:0;padding:1px 9px;font-size:12px}
+.stage{position:relative;height:460px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/20px 20px}
+.stage .in{position:relative;margin:0 auto}
+.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.stage .line{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent);pointer-events:none}
+.stage .cap{position:sticky;top:8px;z-index:2;display:flex;justify-content:space-between;padding:0 8px;height:0;pointer-events:none}
+.stage .cap span{padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:600 11.5px/1.6 system-ui,sans-serif}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ol,.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fmts div{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13px}
+.fmts b{display:block;color:var(--heading);font-size:.95rem;margin-bottom:2px}
+@media(max-width:640px){.stage{height:340px}.pct{margin-left:0}.item{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <header>
+    <h1>Compress Images</h1>
+    <p>Make photos, screenshots and graphics smaller for websites, email and chat. Supports JPG, PNG, WebP, AVIF, GIF and BMP, many files at once. Pick how hard to squeeze them and compare before and after.</p>
+    <span class="badge-local">runs 100% in your browser · nothing is uploaded</span>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Add your images</h2>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose image files">
+      <div><b>Click to choose images</b> or drag them here</div>
+      <small id="dropHint">JPG, PNG, WebP, AVIF, GIF, BMP · add as many as you like</small>
+    </div>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp" multiple class="hidden">
+    <div class="list" id="inList"></div>
+    <div class="row hidden" id="inBar">
+      <span class="status" id="inSum"></span>
+      <span style="flex:1"></span>
+      <button class="ghost mini" id="btnClear">Remove all</button>
+    </div>
+  </section>
+
+  <section class="card off" id="s2">
+    <h2><span class="n">2</span> Choose how much to compress</h2>
+    <fieldset class="levels" id="levels">
+      <legend class="hidden">Compression level</legend>
+      <label class="lvl"><input type="radio" name="lvl" value="light">
+        <span class="t">Light <span class="tag">near-lossless</span></span>
+        <span class="d">Same size in pixels. Looks identical.</span>
+        <span class="bars"><span>Size cut</span><span class="bar"><i class="on"></i><i></i><i></i><i></i></span><span>Quality</span><span class="bar q"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+      </label>
+      <label class="lvl"><input type="radio" name="lvl" value="medium" checked>
+        <span class="t">Medium <span class="tag">recommended</span></span>
+        <span class="d">Much smaller. Looks the same on screen.</span>
+        <span class="bars"><span>Size cut</span><span class="bar"><i class="on"></i><i class="on"></i><i></i><i></i></span><span>Quality</span><span class="bar q"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>
+      </label>
+      <label class="lvl"><input type="radio" name="lvl" value="strong">
+        <span class="t">Strong <span class="tag">smaller</span></span>
+        <span class="d">Full HD at most. Slightly soft up close.</span>
+        <span class="bars"><span>Size cut</span><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span>Quality</span><span class="bar q"><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
+      </label>
+      <label class="lvl"><input type="radio" name="lvl" value="extreme">
+        <span class="t">Extreme <span class="tag w">last resort</span></span>
+        <span class="d">Tiny files. Visible quality loss.</span>
+        <span class="bars"><span>Size cut</span><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span>Quality</span><span class="bar q"><i class="on"></i><i></i><i></i><i></i></span></span>
+      </label>
+      <label class="lvl"><input type="radio" name="lvl" value="custom">
+        <span class="t">Custom <span class="tag">you choose</span></span>
+        <span class="d">Set quality, size and PNG colours yourself.</span>
+      </label>
+    </fieldset>
+
+    <div class="custom hidden" id="custom">
+      <div>
+        <label for="cQ">Quality (JPG, WebP, AVIF) <output id="cQv">70%</output></label>
+        <input type="range" id="cQ" min="10" max="95" step="5" value="70">
+      </div>
+      <div>
+        <label for="cMax">Maximum width or height</label>
+        <select id="cMax">
+          <option value="0">Keep original size</option>
+          <option value="3840">3840 px (4K)</option>
+          <option value="2560">2560 px</option>
+          <option value="1920" selected>1920 px (Full HD)</option>
+          <option value="1280">1280 px</option>
+          <option value="1024">1024 px</option>
+          <option value="800">800 px</option>
+          <option value="512">512 px</option>
+        </select>
+      </div>
+      <div>
+        <label for="cCol">PNG colours</label>
+        <select id="cCol">
+          <option value="0">All colours (lossless)</option>
+          <option value="256" selected>256 colours</option>
+          <option value="128">128 colours</option>
+          <option value="64">64 colours</option>
+          <option value="32">32 colours</option>
+          <option value="16">16 colours</option>
+        </select>
+      </div>
+    </div>
+
+    <h3 class="sub">Save as</h3>
+    <div class="seg" id="fmts" role="group" aria-label="Output format">
+      <button class="ghost mini" data-f="auto" aria-pressed="true">Same as original</button>
+      <button class="ghost mini" data-f="jpeg" aria-pressed="false">JPG</button>
+      <button class="ghost mini" data-f="webp" aria-pressed="false">WebP</button>
+      <button class="ghost mini" data-f="avif" aria-pressed="false">AVIF</button>
+      <button class="ghost mini" data-f="png" aria-pressed="false">PNG</button>
+    </div>
+    <p class="hint" id="fmtHint"></p>
+
+    <div class="notice" id="notice" aria-live="polite"></div>
+
+    <div class="row">
+      <button class="big" id="btnGo">Compress images</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <p class="hint">Your original files are never changed. You get new, separate copies to download.</p>
+  </section>
+
+  <section class="card off" id="s3">
+    <h2><span class="n">3</span> Check the result &amp; download</h2>
+    <div class="sizes">
+      <div><span class="lab" id="rOrigL">Original</span><b id="rOrig">–</b></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div><span class="lab">Compressed</span><b id="rNew">–</b></div>
+      <span class="pct" id="rPct"></span>
+    </div>
+    <div class="list" id="outList"></div>
+
+    <h3 class="sub">Compare before and after</h3>
+    <div class="row" style="margin-top:4px">
+      <span class="status" id="cmpName" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      <span class="status">Zoom</span>
+      <button class="ghost mini" data-z="fit" aria-pressed="true">Fit</button>
+      <button class="ghost mini" data-z="1" aria-pressed="false">100%</button>
+      <button class="ghost mini" data-z="2" aria-pressed="false">200%</button>
+    </div>
+    <div class="stage" id="stage" style="margin-top:8px">
+      <div class="cap" aria-hidden="true"><span>Original</span><span>Compressed</span></div>
+      <div class="in" id="stIn">
+        <img id="imA" alt="Original image">
+        <img id="imB" alt="Compressed image">
+        <div class="line" id="stLine"></div>
+      </div>
+    </div>
+    <label for="wipe" style="margin-top:10px">Drag to move the divider: original on the left, compressed on the right</label>
+    <input type="range" id="wipe" min="0" max="100" value="50" step="0.5">
+    <p class="hint">Zoom to 100% or 200% and look at edges, small text and smooth areas like sky to judge the quality.</p>
+
+    <h3 class="sub">Download</h3>
+    <label for="fName">ZIP file name</label>
+    <input type="text" id="fName" value="compressed-images" spellcheck="false">
+    <div class="row">
+      <button class="big" id="btnZip">Download all as ZIP</button>
+      <span class="status" id="saveSt"></span>
+    </div>
+    <p class="hint">Or use the Download button next to each image to save it on its own. Inside the ZIP the images keep their original names.</p>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> How image compression works</h2>
+    <p>Your images are opened by your own browser, then saved again with the settings you picked. Nothing leaves your device. Three things make an image file smaller:</p>
+    <ol>
+      <li><b>Lower quality (lossy formats).</b> JPG, WebP and AVIF throw away fine detail the eye hardly notices. The lower the quality, the smaller the file, but go too low and you see blocky patches, smudged edges and colour bleeding.</li>
+      <li><b>Fewer pixels.</b> A phone photo is often 4000 px wide, while most screens show at most 1920–2560 px. Halving the width and height leaves a quarter of the pixels, so the file shrinks by about 4×.</li>
+      <li><b>Fewer colours (PNG).</b> PNG is lossless, so its quality can't be "turned down". Instead, the tool picks the best 16–256 colours for each picture and blends them with fine dithering. For logos, icons and screenshots this often cuts 60–80% with no visible difference.</li>
+    </ol>
+    <p style="margin-top:10px">Hidden metadata (camera model, date, <b>GPS location</b>, editing history) is removed too, which also protects your privacy.</p>
+
+    <h3>Which format should I use?</h3>
+    <div class="fmts">
+      <div><b>JPG</b>Best for photos. Opens everywhere. No transparency: transparent areas become white.</div>
+      <div><b>PNG</b>Best for screenshots, logos, text and anything with transparency. Too big for photos.</div>
+      <div><b>WebP</b>About 25–35% smaller than JPG at the same quality and keeps transparency. Works in all modern browsers and apps.</div>
+      <div><b>AVIF</b>Smallest of all, especially for photos, but slower to save and not yet supported everywhere. Only offered if your browser can create it.</div>
+    </div>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li>If an image can't be made smaller in the same format, you get the original back unchanged and it is marked "already optimised".</li>
+      <li>Images are never enlarged. A maximum size only shrinks images that are bigger than it; proportions are always kept.</li>
+      <li>Photos are turned the right way up using their rotation info before the metadata is removed.</li>
+      <li>Colours are saved in standard sRGB. Photos shot in a wide colour space (e.g. Display P3 on iPhone) may look very slightly less vivid on wide-gamut screens.</li>
+      <li>Animated GIFs keep only their first frame. GIFs and BMPs are saved as PNG or JPG unless you pick a format.</li>
+      <li>Big batches are processed one image at a time, so a long list can take a while on older phones.</li>
+    </ul>
+  </section>
+
+  <footer>Compress Images · static page, works offline once saved</footer>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fmt=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
+const tick=()=>new Promise(r=>setTimeout(r,0));
+
+//<core>
+const FMT={
+  jpeg:{label:'JPG',mime:'image/jpeg',ext:'jpg'},
+  png:{label:'PNG',mime:'image/png',ext:'png'},
+  webp:{label:'WebP',mime:'image/webp',ext:'webp'},
+  avif:{label:'AVIF',mime:'image/avif',ext:'avif'}
+};
+function canEncode(m){
+  try{const c=document.createElement('canvas');c.width=c.height=1;return c.toDataURL(m).startsWith('data:'+m);}catch(e){return false;}
+}
+const CAN={jpeg:true,png:true,webp:canEncode('image/webp'),avif:canEncode('image/avif')};
+
+const LEVELS={
+  light:{q:.88,max:0,colors:0},
+  medium:{q:.75,max:2560,colors:256},
+  strong:{q:.58,max:1920,colors:128},
+  extreme:{q:.4,max:1280,colors:48}
+};
+
+const KIND_BY_EXT={jpg:'jpeg',jpeg:'jpeg',jfif:'jpeg',png:'png',webp:'webp',avif:'avif',gif:'gif',bmp:'bmp'};
+function kindOf(f){
+  const t=(f.type||'').toLowerCase();
+  if(t==='image/jpeg'||t==='image/jpg'||t==='image/pjpeg')return 'jpeg';
+  for(const k of ['png','webp','avif','gif','bmp'])if(t==='image/'+k)return k;
+  if(t==='image/x-ms-bmp')return 'bmp';
+  const m=/\.([a-z0-9]+)$/i.exec(f.name);
+  return m&&KIND_BY_EXT[m[1].toLowerCase()]||null;
+}
+const KIND_LABEL={jpeg:'JPG',png:'PNG',webp:'WebP',avif:'AVIF',gif:'GIF',bmp:'BMP'};
+
+// Which format to write when "Same as original" is chosen
+function autoFormat(kind,alpha){
+  if(kind==='jpeg'||kind==='png')return kind;
+  if(kind==='webp'&&CAN.webp)return 'webp';
+  if(kind==='avif'){if(CAN.avif)return 'avif';if(CAN.webp)return 'webp';}
+  if(kind==='gif')return 'png';
+  return alpha?'png':'jpeg';
+}
+
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function ctx2d(c){const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';return g;}
+const free=c=>{if(c&&c.close)c.close();else if(c&&c.getContext)c.width=c.height=0;};
+
+async function decode(f){
+  try{return await createImageBitmap(f,{imageOrientation:'from-image'});}
+  catch(e){
+    const url=URL.createObjectURL(f),img=new Image();
+    img.src=url;
+    try{await img.decode();return img;}
+    finally{URL.revokeObjectURL(url);}
+  }
+}
+const dims=s=>[s.naturalWidth||s.width,s.naturalHeight||s.height];
+
+// Downscale in halving steps so browsers without high-quality smoothing still produce a clean result
+function drawScaled(src,w,h,tw,th){
+  let cur=src,cw=w,ch=h;
+  while(cw/2>=tw&&ch/2>=th&&cw>tw){
+    const nw=Math.max(tw,Math.round(cw/2)),nh=Math.max(th,Math.round(ch/2)),c=canvas(nw,nh);
+    ctx2d(c).drawImage(cur,0,0,cw,ch,0,0,nw,nh);
+    if(cur!==src)free(cur);
+    cur=c;cw=nw;ch=nh;
+  }
+  const out=canvas(tw,th);
+  ctx2d(out).drawImage(cur,0,0,cw,ch,0,0,tw,th);
+  if(cur!==src)free(cur);
+  return out;
+}
+function hasAlpha(d){for(let i=3;i<d.length;i+=4)if(d[i]<255)return true;return false;}
+function blob(c,mime,q){return new Promise(r=>c.toBlob(b=>r(b&&b.type===mime?b:null),mime,q));}
+
+// ---- PNG (indexed) encoder ----
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(parts){let c=0xFFFFFFFF;for(const p of parts)for(let i=0;i<p.length;i++)c=CRC[(c^p[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+async function zlib(bytes){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());}
+function u32(n){return new Uint8Array([n>>>24,(n>>>16)&255,(n>>>8)&255,n&255]);}
+function chunk(type,data){
+  const t=new TextEncoder().encode(type);
+  return [u32(data.length),t,data,u32(crc32([t,data]))];
+}
+async function pngIndexed(w,h,pal,idx){
+  const n=pal.length/4,bits=n<=2?1:n<=4?2:n<=16?4:8,per=8/bits,stride=Math.ceil(w/per);
+  const raw=new Uint8Array((stride+1)*h);
+  for(let y=0;y<h;y++){
+    const o=y*(stride+1)+1,row=idx.subarray(y*w,(y+1)*w);
+    if(bits===8)raw.set(row,o);
+    else for(let x=0;x<w;x++)raw[o+((x/per)|0)]|=row[x]<<(8-bits*(x%per+1));
+  }
+  const ihdr=new Uint8Array(13);ihdr.set(u32(w),0);ihdr.set(u32(h),4);ihdr[8]=bits;ihdr[9]=3;
+  const plte=new Uint8Array(n*3);let tr=0;
+  for(let i=0;i<n;i++){plte[i*3]=pal[i*4];plte[i*3+1]=pal[i*4+1];plte[i*3+2]=pal[i*4+2];if(pal[i*4+3]<255)tr=i+1;}
+  const trns=new Uint8Array(tr);for(let i=0;i<tr;i++)trns[i]=pal[i*4+3];
+  const parts=[new Uint8Array([137,80,78,71,13,10,26,10]),...chunk('IHDR',ihdr),...chunk('PLTE',plte)];
+  if(tr)parts.push(...chunk('tRNS',trns));
+  parts.push(...chunk('IDAT',await zlib(raw)),...chunk('IEND',new Uint8Array(0)));
+  return new Blob(parts,{type:'image/png'});
+}
+// Put translucent colours first so the tRNS chunk stays short
+function sortPalette(pal,idx){
+  const n=pal.length/4,order=[...Array(n).keys()].sort((a,b)=>pal[a*4+3]-pal[b*4+3]);
+  const map=new Uint8Array(n),out=new Uint8Array(n*4);
+  order.forEach((o,i)=>{map[o]=i;out.set(pal.subarray(o*4,o*4+4),i*4);});
+  for(let i=0;i<idx.length;i++)idx[i]=map[idx[i]];
+  return out;
+}
+// Lossless: if the picture has 256 colours or fewer, store it as a palette PNG
+function exactPalette(px){
+  const n=px.length>>2,map=new Map(),idx=new Uint8Array(n),v=new Uint32Array(px.buffer,px.byteOffset,n);
+  let last=-1,li=0;
+  for(let i=0;i<n;i++){
+    let c=v[i];
+    if(px[i*4+3]===0)c=0;
+    if(c===last){idx[i]=li;continue;}
+    let k=map.get(c);
+    if(k===undefined){if(map.size>=256)return null;k=map.size;map.set(c,k);}
+    idx[i]=li=k;last=c;
+  }
+  const pal=new Uint8Array(map.size*4);
+  for(const [c,k] of map){
+    pal.set(new Uint8Array(new Uint32Array([c]).buffer),k*4); // c===0 is fully transparent
+  }
+  return {pal:sortPalette(pal,idx),idx};
+}
+// Lossy: median-cut colour reduction with Floyd–Steinberg dithering
+function quantize(px,w,h,maxColors){
+  const n=w*h;
+  let transparent=false;
+  for(let i=3;i<px.length;i+=4)if(px[i]===0){transparent=true;break;}
+  const target=Math.max(2,maxColors-(transparent?1:0));
+  const step=Math.max(1,Math.floor(n/250000)),list=[];
+  for(let i=0;i<n;i+=step)if(px[i*4+3]!==0)list.push(i*4);
+  const s=Int32Array.from(list);
+  const W=[1,1.2,.8,1]; // channel weights (r,g,b,a) for choosing where to cut
+  function stats(lo,hi){
+    const mn=[255,255,255,255],mx=[0,0,0,0];
+    for(let i=lo;i<hi;i++){const o=s[i];for(let c=0;c<4;c++){const v=px[o+c];if(v<mn[c])mn[c]=v;if(v>mx[c])mx[c]=v;}}
+    let ch=0,r=-1;for(let c=0;c<4;c++){const d=(mx[c]-mn[c])*W[c];if(d>r){r=d;ch=c;}}
+    return {lo,hi,ch,score:r>0?r*Math.sqrt(hi-lo):0};
+  }
+  const boxes=s.length?[stats(0,s.length)]:[];
+  while(boxes.length&&boxes.length<target){
+    let bi=0;for(let i=1;i<boxes.length;i++)if(boxes[i].score>boxes[bi].score)bi=i;
+    const b=boxes[bi];if(b.score<=0||b.hi-b.lo<2)break;
+    const ch=b.ch;s.subarray(b.lo,b.hi).sort((x,y)=>px[x+ch]-px[y+ch]);
+    const mid=(b.lo+b.hi)>>1;
+    boxes.splice(bi,1,stats(b.lo,mid),stats(mid,b.hi));
+  }
+  const off=transparent?1:0,np=boxes.length+off,pal=new Uint8Array(np*4);
+  boxes.forEach((b,k)=>{
+    const sum=[0,0,0,0];for(let i=b.lo;i<b.hi;i++)for(let c=0;c<4;c++)sum[c]+=px[s[i]+c];
+    for(let c=0;c<4;c++)pal[(k+off)*4+c]=Math.round(sum[c]/(b.hi-b.lo));
+  });
+  // nearest-colour lookup, cached on a 6-bit-per-channel grid
+  const cache=new Int16Array(1<<22).fill(-1);
+  function nearest(r,g,b,a){
+    let best=off,bd=Infinity;
+    for(let k=off;k<np;k++){
+      const o=k*4,dr=r-pal[o],dg=g-pal[o+1],db=b-pal[o+2],da=a-pal[o+3];
+      const d=dr*dr*3+dg*dg*4+db*db*2+da*da*3;
+      if(d<bd){bd=d;best=k;}
+    }
+    return best;
+  }
+  const idx=new Uint8Array(n),S=.85;
+  let cur=new Float32Array((w+2)*4),nxt=new Float32Array((w+2)*4);
+  const cl=v=>v<0?0:v>255?255:v;
+  for(let y=0;y<h;y++){
+    nxt.fill(0);
+    for(let x=0;x<w;x++){
+      const p=y*w+x,o=p*4;
+      if(px[o+3]===0){idx[p]=0;continue;}
+      const e=(x+1)*4;
+      const r=cl(px[o]+cur[e]*S),g=cl(px[o+1]+cur[e+1]*S),b=cl(px[o+2]+cur[e+2]*S),a=cl(px[o+3]+cur[e+3]*S);
+      const key=((r>>2)<<16)|((g>>2)<<10)|((b>>2)<<4)|(a>>4);
+      let k=cache[key];if(k<0)k=cache[key]=nearest(r,g,b,a);
+      idx[p]=k;
+      const q=k*4,er=r-pal[q],eg=g-pal[q+1],eb=b-pal[q+2],ea=a-pal[q+3];
+      cur[e+4]+=er*.4375;nxt[e-4]+=er*.1875;nxt[e]+=er*.3125;nxt[e+4]+=er*.0625;
+      cur[e+5]+=eg*.4375;nxt[e-3]+=eg*.1875;nxt[e+1]+=eg*.3125;nxt[e+5]+=eg*.0625;
+      cur[e+6]+=eb*.4375;nxt[e-2]+=eb*.1875;nxt[e+2]+=eb*.3125;nxt[e+6]+=eb*.0625;
+      cur[e+7]+=ea*.4375;nxt[e-1]+=ea*.1875;nxt[e+3]+=ea*.3125;nxt[e+7]+=ea*.0625;
+    }
+    const t=cur;cur=nxt;nxt=t;
+  }
+  return {pal:sortPalette(pal,idx),idx};
+}
+async function encodePng(c,colors){
+  const w=c.width,h=c.height,px=ctx2d(c).getImageData(0,0,w,h).data;
+  const ex=exactPalette(px);
+  if(ex)return pngIndexed(w,h,ex.pal,ex.idx);
+  if(!colors)return blob(c,'image/png');
+  const q=quantize(px,w,h,colors);
+  return pngIndexed(w,h,q.pal,q.idx);
+}
+
+// Compress one file. Returns {out, fmt, kept, w, h, tw, th, notes}
+async function compressImage(f,kind,lv,want){
+  const src=await decode(f);
+  try{
+    const [w,h]=dims(src);
+    if(!w||!h)throw new Error('empty image');
+    const s=lv.max?Math.min(1,lv.max/Math.max(w,h)):1;
+    const tw=Math.max(1,Math.round(w*s)),th=Math.max(1,Math.round(h*s));
+    let c=drawScaled(src,w,h,tw,th);
+    const alpha=kind!=='jpeg'&&hasAlpha(ctx2d(c).getImageData(0,0,tw,th).data);
+    let fm=want==='auto'?autoFormat(kind,alpha):want;
+    const notes=[];
+    if(kind==='gif')notes.push('Only the first frame is kept if the GIF was animated.');
+    if(fm==='jpeg'&&alpha){
+      const flat=canvas(tw,th),g=ctx2d(flat);
+      g.fillStyle='#fff';g.fillRect(0,0,tw,th);g.drawImage(c,0,0);
+      free(c);c=flat;
+      notes.push('JPG has no transparency, so the transparent background was filled with white.');
+    }
+    let out=fm==='png'?await encodePng(c,lv.colors):await blob(c,FMT[fm].mime,lv.q);
+    if(!out&&fm!=='jpeg'){ // browser can't write that format after all
+      notes.push(`Your browser can't save ${FMT[fm].label}, so it was saved as ${alpha?'PNG':'JPG'}.`);
+      fm=alpha?'png':'jpeg';
+      out=fm==='png'?await encodePng(c,lv.colors):await blob(c,FMT.jpeg.mime,lv.q);
+    }
+    free(c);
+    if(!out)throw new Error('could not encode');
+    let kept=false;
+    if(fm===kind&&out.size>=f.size){out=f;kept=true;}
+    else if(out.size>=f.size)notes.push(`This is bigger than the original. ${KIND_LABEL[kind]||'The original'} may already be the better format for this image.`);
+    return {out,fmt:fm,kept,w,h,tw:kept?w:tw,th:kept?h:th,notes};
+  }finally{free(src);}
+}
+
+// ---- ZIP (stored, no extra compression: images are already compressed) ----
+async function makeZip(entries){
+  const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+  const d=new Date(),time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const e of entries){
+    const name=enc.encode(e.name),data=new Uint8Array(await e.blob.arrayBuffer()),crc=crc32([data]);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
+    lh.setUint16(10,time,true);lh.setUint16(12,date,true);lh.setUint32(14,crc,true);
+    lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);
+    parts.push(lh.buffer,name,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);
+    ch.setUint16(12,time,true);ch.setUint16(14,date,true);ch.setUint32(16,crc,true);
+    ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,name.length,true);
+    ch.setUint32(42,offset,true);
+    central.push(ch.buffer,name);
+    offset+=30+name.length+data.length;
+  }
+  const size=central.reduce((n,p)=>n+p.byteLength,0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+  end.setUint32(12,size,true);end.setUint32(16,offset,true);
+  return new Blob([...parts,...central,end.buffer],{type:'application/zip'});
+}
+//</core>
+
+// ---- UI ----
+const ALL='Applies to every image';
+const NOTES={
+  light:{t:'What Light does to your images',warn:false,items:[
+    ['keep','Width and height stay exactly the same.'],
+    ['chg','JPG, WebP and AVIF are saved again at high quality (88%). The difference is very hard to see, even zoomed in.'],
+    ['keep','PNG stays lossless: every pixel is kept exactly. The saving comes from tighter packing and dropping metadata.'],
+    ['chg','Hidden metadata such as camera details and GPS location is removed.'],
+    ['chg','Typical saving: 10–40% for photos, 0–30% for PNG. Images that are already well compressed are returned unchanged.']]},
+  medium:{t:'What Medium does to your images',warn:false,items:[
+    ['chg','Images wider or taller than 2560 px are scaled down to 2560 px. That is still sharper than most screens.'],
+    ['chg','JPG, WebP and AVIF are saved at 75% quality. On screen they look the same as the original.'],
+    ['chg','PNG is reduced to the best 256 colours with fine dithering. Logos, icons and screenshots look the same and transparency is kept.'],
+    ['keep','Best choice for websites, email and chat. Typical saving: 50–80%.']]},
+  strong:{t:'What Strong does to your images',warn:true,items:[
+    ['chg','Scaled down to at most 1920 px (Full HD) on the longest side.'],
+    ['chg','JPG, WebP and AVIF at 58% quality: photos look a little soft when zoomed in, with faint blocky patches in smooth areas such as sky.'],
+    ['chg','PNG is reduced to 128 colours. Gradients and photos inside a PNG can show banding or grain.'],
+    ['keep','Fine for viewing on phones and laptops. Not recommended for printing.']]},
+  extreme:{t:'What Extreme does to your images',warn:true,items:[
+    ['lose','Scaled down to at most 1280 px. Fine details and small text get blurry.'],
+    ['lose','JPG, WebP and AVIF at 40% quality: visible blocks, smudged edges and colour bleeding.'],
+    ['lose','PNG is reduced to 48 colours: clear banding and grain.'],
+    ['chg','Use this only when the file has to be tiny, for example for strict upload limits or thumbnails.']]}
+};
+function customLevel(){
+  return {q:+$('cQ').value/100,max:+$('cMax').value,colors:+$('cCol').value};
+}
+function customNotes(){
+  const l=customLevel(),q=Math.round(l.q*100),items=[];
+  items.push(l.max?['chg',`Images bigger than ${l.max} px on their longest side are scaled down to ${l.max} px. Smaller ones keep their size.`]:['keep','Width and height stay exactly the same.']);
+  items.push([q>=80?'keep':q>=55?'chg':'lose',`JPG, WebP and AVIF are saved at ${q}% quality. `+(q>=80?'Practically indistinguishable from the original.':q>=60?'Looks the same on screen; slight softness when zoomed in.':q>=40?'Visible softness and blocky patches when zoomed in.':'Clearly visible blocks and smudging.')]);
+  items.push(l.colors?[l.colors>=128?'chg':'lose',`PNG is reduced to ${l.colors} colours. `+(l.colors>=256?'Logos and screenshots look the same.':l.colors>=64?'Gradients may show banding.':'Expect clear banding and grain, except in very simple graphics.')]:['keep','PNG stays lossless: every pixel is kept exactly.']);
+  items.push(['chg','Hidden metadata such as camera details and GPS location is removed.']);
+  return {t:'What your custom settings do',warn:q<55||(l.colors&&l.colors<64),items};
+}
+const FMT_HINT={
+  auto:'Each image keeps its format. GIF becomes PNG; BMP becomes JPG (or PNG if it has transparency).',
+  jpeg:'Smallest choice for photos that every app can open. Transparent areas become white.',
+  webp:'Usually 25–35% smaller than JPG and keeps transparency. Supported by all modern browsers and apps.',
+  avif:'The smallest files, especially for photos. Saving is slower and some older apps can\'t open AVIF yet.',
+  png:'Lossless format for screenshots, logos and transparency. Photos as PNG stay large: pick JPG or WebP for those.'
+};
+
+let items=[],results=null,resultKey=null,busy=false,fmtSel='auto',cmpIdx=-1,zoom='fit',urlA=null,urlB=null,uid=0;
+const lvlName=()=>document.querySelector('input[name=lvl]:checked').value;
+const level=()=>lvlName()==='custom'?customLevel():LEVELS[lvlName()];
+const settingsKey=()=>JSON.stringify([lvlName(),level(),fmtSel]);
+
+function showNotice(){
+  const n=lvlName()==='custom'?customNotes():NOTES[lvlName()],box=$('notice');
+  $('custom').classList.toggle('hidden',lvlName()!=='custom');
+  box.className='notice'+(n.warn?' warn':'');
+  box.innerHTML='';
+  const h=document.createElement('h3');h.textContent=n.t;box.appendChild(h);
+  const ul=document.createElement('ul');
+  for(const [k,t] of n.items){const li=document.createElement('li');li.className=k;li.textContent=t;ul.appendChild(li);}
+  box.appendChild(ul);
+  $('fmtHint').textContent=FMT_HINT[fmtSel];
+}
+function settingsChanged(){
+  showNotice();
+  if(results&&settingsKey()!==resultKey){
+    clearResult();
+    $('status').className='status';$('status').textContent='Settings changed. Compress again to see the new result.';
+  }
+}
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function renderInputs(){
+  const list=$('inList');list.innerHTML='';
+  let total=0;
+  items.forEach((it,i)=>{
+    total+=it.file.size;
+    const row=el('div','item'),info=el('div','info');
+    info.append(el('div','name',it.file.name),el('div','meta',`${KIND_LABEL[it.kind]} · ${fmt(it.file.size)}`));
+    const acts=el('div','acts'),rm=el('button','ghost mini','✕');
+    rm.setAttribute('aria-label','Remove '+it.file.name);
+    rm.onclick=()=>{if(busy)return;items.splice(i,1);clearResult();renderInputs();};
+    acts.append(rm);row.append(info,acts);list.append(row);
+  });
+  const n=items.length;
+  $('inBar').classList.toggle('hidden',!n);
+  $('inSum').textContent=`${n} image${n===1?'':'s'} · ${fmt(total)}`;
+  $('s2').classList.toggle('off',!n);
+  $('btnGo').textContent=n>1?`Compress ${n} images`:'Compress image';
+  if(!n){$('status').textContent='';$('status').className='status';}
+}
+function addFiles(files){
+  if(busy)return;
+  let skipped=0;
+  for(const f of files){
+    const kind=kindOf(f);
+    if(!kind){skipped++;continue;}
+    items.push({id:++uid,file:f,kind});
+  }
+  $('dropHint').textContent=skipped?`${skipped} file${skipped>1?'s were':' was'} skipped: only JPG, PNG, WebP, AVIF, GIF and BMP are supported.`:'JPG, PNG, WebP, AVIF, GIF, BMP · add as many as you like';
+  clearResult();renderInputs();
+  if(items.length)$('btnGo').focus();
+}
+function clearResult(){
+  results=null;resultKey=null;cmpIdx=-1;
+  $('s3').classList.add('off');$('outList').innerHTML='';$('saveSt').textContent='';
+  if(urlA){URL.revokeObjectURL(urlA);urlA=null;}
+  if(urlB){URL.revokeObjectURL(urlB);urlB=null;}
+  $('imA').removeAttribute('src');$('imB').removeAttribute('src');$('cmpName').textContent='';
+}
+const base=n=>n.replace(/\.[^.]+$/,'')||'image';
+const outName=(r,suffix)=>r.kept?r.file.name:base(r.file.name)+suffix+'.'+FMT[r.fmt].ext;
+
+async function run(){
+  if(!items.length||busy)return;
+  busy=true;clearResult();
+  const st=$('status'),btn=$('btnGo'),lv=level(),key=settingsKey();
+  btn.disabled=true;$('btnClear').disabled=true;st.className='status';
+  const out=[];
+  try{
+    for(let i=0;i<items.length;i++){
+      const it=items[i];
+      st.innerHTML='<span class="spin"></span>';
+      st.append(`Compressing ${items.length>1?`${i+1} / ${items.length}: `:''}${it.file.name}…`);
+      await tick();
+      try{out.push(Object.assign({file:it.file,kind:it.kind},await compressImage(it.file,it.kind,lv,fmtSel)));}
+      catch(e){console.error(e);out.push({file:it.file,kind:it.kind,error:/decod|load|source|state/i.test(e&&e.message||'')||e instanceof Event?'Your browser could not open this image.':'Could not compress this image: '+(e&&e.message||e)});}
+    }
+    results=out;resultKey=key;
+    renderResults();
+    const ok=out.filter(r=>!r.error),bad=out.length-ok.length;
+    if(!ok.length){st.className='status err';st.textContent=bad>1?'None of the images could be compressed.':out[0].error;}
+    else{
+      st.className=bad?'status warn':'status ok';
+      st.textContent=bad?`Done, but ${bad} image${bad>1?'s':''} could not be compressed. See below.`:'Done. Check the result below.';
+      $('s3').classList.remove('off');
+      compare(out.indexOf(ok[0]));
+    }
+    btn.textContent='Compress again';
+  }finally{busy=false;btn.disabled=false;$('btnClear').disabled=false;}
+}
+function renderResults(){
+  const list=$('outList');list.innerHTML='';
+  let a=0,b=0;
+  results.forEach((r,i)=>{
+    const row=el('div','item'),info=el('div','info');
+    info.append(el('div','name',r.file.name));
+    if(r.error){info.append(el('div','meta e',r.error));row.append(info);list.append(row);return;}
+    a+=r.file.size;b+=r.out.size;
+    const dim=r.w===r.tw?`${r.w}×${r.h}`:`${r.w}×${r.h} → ${r.tw}×${r.th}`;
+    info.append(el('div','meta',r.kept?`${fmt(r.file.size)} · ${KIND_LABEL[r.kind]} · ${dim} · already optimised, original kept`:`${fmt(r.file.size)} → ${fmt(r.out.size)} · ${KIND_LABEL[r.kind]===FMT[r.fmt].label?FMT[r.fmt].label:KIND_LABEL[r.kind]+' → '+FMT[r.fmt].label} · ${dim}`));
+    for(const n of r.notes)info.append(el('div','meta w',n));
+    const saved=1-r.out.size/r.file.size,acts=el('div','acts');
+    const p=el('span','pct sm'+(saved>=.01?'':' none'),r.kept?'kept':saved>=.01?`−${Math.round(saved*100)}%`:saved>-.01?'±0%':`+${Math.round(-saved*100)}%`);
+    const cb=el('button','ghost mini','Compare');cb.dataset.cmp=i;cb.setAttribute('aria-pressed','false');cb.onclick=()=>compare(i);
+    const db=el('button','mini','Download');db.onclick=()=>download(r.out,outName(r,'-compressed'));
+    acts.append(p,cb,db);row.append(info,acts);row.dataset.i=i;list.append(row);
+  });
+  const n=results.filter(r=>!r.error).length;
+  $('rOrigL').textContent=n>1?`Original (${n} images)`:'Original';
+  $('rOrig').textContent=fmt(a);$('rNew').textContent=fmt(b);
+  const saved=a?1-b/a:0,p=$('rPct');
+  p.className='pct'+(saved>=.01?'':' none');
+  p.textContent=saved>=.01?`${Math.round(saved*100)}% smaller`:'no change';
+  $('btnZip').textContent=n>1?`Download all ${n} as ZIP`:'Download as ZIP';
+}
+
+// ---- before / after ----
+function compare(i){
+  const r=results&&results[i];if(!r||r.error)return;
+  cmpIdx=i;
+  document.querySelectorAll('#outList .item').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i));
+  document.querySelectorAll('[data-cmp]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.cmp===i));
+  if(urlA)URL.revokeObjectURL(urlA);if(urlB)URL.revokeObjectURL(urlB);
+  urlA=URL.createObjectURL(r.file);urlB=URL.createObjectURL(r.out);
+  $('imA').src=urlA;$('imB').src=urlB;
+  $('cmpName').textContent=`${r.file.name}${r.kept?' (unchanged)':''}`;
+  layout();
+}
+function layout(){
+  const r=results&&results[cmpIdx];if(!r)return;
+  const box=$('stage'),inn=$('stIn'),bw=box.clientWidth-2,bh=box.clientHeight-2;
+  let w,h;
+  if(zoom==='fit'){const s=Math.min(1,bw/r.w,bh/r.h);w=r.w*s;h=r.h*s;}
+  else{const z=+zoom/(window.devicePixelRatio||1);w=r.w*z;h=r.h*z;}
+  inn.style.width=w+'px';inn.style.height=h+'px';
+  inn.style.marginTop=h<bh?(bh-h)/2+'px':'0';
+  wipe();
+}
+function wipe(){
+  const v=+$('wipe').value;
+  $('imB').style.clipPath=`inset(0 0 0 ${v}%)`;
+  $('stLine').style.left=v+'%';
+}
+$('wipe').oninput=wipe;
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{
+  zoom=b.dataset.z;
+  document.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  layout();
+});
+// click / drag on the image to move the divider
+(function(){
+  const inn=$('stIn');let down=false;
+  const move=e=>{const r=inn.getBoundingClientRect();$('wipe').value=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));wipe();};
+  inn.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;down=true;move(e);});
+  window.addEventListener('pointermove',e=>{if(down)move(e);});
+  window.addEventListener('pointerup',()=>down=false);
+})();
+
+// ---- download ----
+function download(b,name){
+  const url=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  $('saveSt').className='status ok';$('saveSt').textContent=`Downloaded ${name} (${fmt(b.size)})`;
+}
+async function saveZip(){
+  if(!results)return;
+  const ok=results.filter(r=>!r.error),used=new Set(),entries=[];
+  for(const r of ok){
+    let n=outName(r,''),k=1;
+    const b=n.replace(/\.[^.]+$/,''),e=n.slice(b.length);
+    while(used.has(n.toLowerCase()))n=`${b} (${++k})${e}`;
+    used.add(n.toLowerCase());entries.push({name:n,blob:r.out});
+  }
+  const st=$('saveSt');st.className='status';st.innerHTML='<span class="spin"></span>Building ZIP…';
+  try{
+    const z=await makeZip(entries);
+    const name=($('fName').value.trim().replace(/\.zip$/i,'').replace(/[\\/:*?"<>|]/g,'_')||'compressed-images')+'.zip';
+    download(z,name);
+  }catch(e){console.error(e);st.className='status err';st.textContent='Could not build the ZIP: '+(e&&e.message||e);}
+}
+
+// ---- wiring ----
+const drop=$('drop'),inp=$('file');
+drop.onclick=()=>inp.click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}};
+inp.onchange=()=>{addFiles([...inp.files]);inp.value='';};
+['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])];if(f.length)addFiles(f);});
+$('btnClear').onclick=()=>{if(busy)return;items=[];clearResult();renderInputs();};
+$('btnGo').onclick=run;
+$('btnZip').onclick=saveZip;
+document.querySelectorAll('input[name=lvl]').forEach(r=>r.onchange=settingsChanged);
+$('cQ').oninput=()=>{$('cQv').textContent=$('cQ').value+'%';settingsChanged();};
+$('cMax').onchange=settingsChanged;$('cCol').onchange=settingsChanged;
+document.querySelectorAll('[data-f]').forEach(b=>{
+  if(!CAN[b.dataset.f]&&b.dataset.f!=='auto'){b.disabled=true;b.title="Your browser can't save this format";}
+  b.onclick=()=>{
+    fmtSel=b.dataset.f;
+    document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    settingsChanged();
+  };
+});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,150);});
+showNotice();
+renderInputs();
+})();
+</script>
+</body>
+</html>

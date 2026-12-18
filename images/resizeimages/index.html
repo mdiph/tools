@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resize Images</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+section.card.off{opacity:.45;pointer-events:none}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.drop{border:2px dashed var(--border);border-radius:12px;padding:30px 20px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{color:var(--accent)}
+.drop small{display:block;color:var(--muted);margin-top:6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.big{padding:12px 24px;font-size:1rem}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],input[type=number],select{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0;flex:none}
+input[type=color]{width:34px;height:28px;padding:0 2px;border:1px solid var(--border);border-radius:6px;background:var(--field);cursor:pointer}
+input:focus,select:focus,button:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+label output{float:right;font:700 12.5px "Courier New",monospace;color:var(--accent)}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.item.sel{border-color:var(--accent)}
+.item img{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none;background:var(--chk)}
+.info{flex:1;min-width:0}
+.name{font-weight:600;color:var(--heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:12px;color:var(--muted)}
+.meta b{color:var(--accent);font-weight:700}
+.meta.w{color:var(--warn)} .meta.e{color:var(--err)}
+.acts{display:flex;gap:6px;flex:none;align-items:center}
+.hidden{display:none!important}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);font-weight:600;margin:0;cursor:pointer}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.inline input[type=number]{width:120px}
+.inline select{width:auto}
+.inline span{color:var(--muted);font-size:14px}
+/* mode cards */
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;border:0;margin:0;padding:0}
+.lvl{position:relative;display:flex;flex-direction:column;gap:4px;margin:0;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--field);color:var(--text);font-size:inherit;font-weight:400;cursor:pointer;transition:border-color .15s,background .15s}
+.lvl:hover{border-color:var(--accent)}
+.lvl input{position:absolute;opacity:0;pointer-events:none}
+.lvl:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.lvl:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.lvl .t{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;font-weight:700;font-size:.98rem;color:var(--heading)}
+.lvl .tag{padding:1px 8px;border-radius:99px;font:600 11px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.lvl .d{font-size:12.5px;color:var(--muted)}
+.panel{margin-top:12px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.panel input[type=number],.panel input[type=text],.panel select{background:var(--card)}
+.panel .sub:first-child{margin-top:0}
+.sizebox{display:grid;grid-template-columns:1fr auto 1fr 110px;gap:10px;align-items:end}
+.sizebox .x{padding-bottom:9px;color:var(--muted);font-weight:700}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice ul{margin:0;padding:0;list-style:none;font-size:13.5px}
+.notice li{position:relative;padding-left:22px;margin-top:4px}
+.notice li::before{position:absolute;left:2px;top:0;font-weight:700}
+.notice li.keep::before{content:"✓";color:var(--ok)}
+.notice li.chg::before{content:"!";left:6px;color:var(--warn)}
+.notice li.lose::before{content:"✕";color:var(--err)}
+.fitdesc{font-size:13px;color:var(--muted);margin:8px 0 0}
+.fitpic{display:inline-block;width:22px;height:16px;margin-right:6px;vertical-align:-3px;border:1.5px solid currentColor;border-radius:2px;position:relative;overflow:hidden}
+.fitpic i{position:absolute;background:currentColor;opacity:.45}
+/* result */
+.sizes{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;padding:14px 18px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.sizes .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.sizes b{font-size:1.35rem;color:var(--heading)}
+.sizes .arrow{color:var(--muted);font-size:1.3rem}
+.pct{margin-left:auto;padding:4px 12px;border-radius:99px;font:700 14px/1.6 "Courier New",monospace;background:var(--ok-soft);color:var(--ok);white-space:nowrap}
+.pct.none{background:var(--warn-soft);color:var(--warn)}
+.pct.sm{margin-left:0;padding:1px 9px;font-size:12px}
+.stage{position:relative;height:460px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/20px 20px}
+.stage .in{position:relative;margin:0 auto}
+.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.stage .cap{position:sticky;top:8px;left:8px;z-index:2;display:flex;padding:0 8px;height:0;pointer-events:none}
+.stage .cap span{padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:600 11.5px/1.6 system-ui,sans-serif;white-space:nowrap}
+.stage .cap span:empty,.pct:empty{display:none}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ol,.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fmts div{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13px}
+.fmts b{display:block;color:var(--heading);font-size:.95rem;margin-bottom:2px}
+code{font:600 12.5px "Courier New",monospace;padding:1px 5px;border-radius:4px;background:var(--field);border:1px solid var(--border)}
+kbd{font:600 12px "Courier New",monospace;padding:1px 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:var(--field)}
+@media(max-width:640px){.stage{height:340px}.pct{margin-left:0}.item{flex-wrap:wrap}section.card{padding:18px 16px}.sizebox{grid-template-columns:1fr auto 1fr}.sizebox .u{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <header>
+    <h1>Resize Images</h1>
+    <p>Change the width and height of photos, screenshots and graphics, many at once. Scale by percentage, set exact pixels or print sizes in cm and inches, or pick a ready-made size for social media. Need to get under an upload limit? Set a maximum file size and the tool does the rest.</p>
+    <span class="badge-local">runs 100% in your browser · nothing is uploaded</span>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Add your images</h2>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose image files">
+      <div><b>Click to choose images</b> or drag them here</div>
+      <small id="dropHint">JPG, PNG, WebP, AVIF, GIF, BMP · add as many as you like · or paste with <kbd>Ctrl</kbd>+<kbd>V</kbd></small>
+    </div>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp" multiple class="hidden">
+    <div class="list" id="inList"></div>
+    <div class="row hidden" id="inBar">
+      <span class="status" id="inSum"></span>
+      <span style="flex:1"></span>
+      <button class="ghost mini" id="btnClear">Remove all</button>
+    </div>
+  </section>
+
+  <section class="card off" id="s2">
+    <h2><span class="n">2</span> Choose the new size</h2>
+    <fieldset class="levels" id="modes">
+      <legend class="hidden">Resize by</legend>
+      <label class="lvl"><input type="radio" name="mode" value="pct" checked>
+        <span class="t">Percentage <span class="tag">simplest</span></span>
+        <span class="d">Make every image e.g. 50% of its size.</span>
+      </label>
+      <label class="lvl"><input type="radio" name="mode" value="size">
+        <span class="t">Width &amp; height <span class="tag">px · cm · in</span></span>
+        <span class="d">Exact pixels, or a print size.</span>
+      </label>
+      <label class="lvl"><input type="radio" name="mode" value="long">
+        <span class="t">Longest side <span class="tag">for batches</span></span>
+        <span class="d">Cap the long edge, portrait or landscape.</span>
+      </label>
+      <label class="lvl"><input type="radio" name="mode" value="preset">
+        <span class="t">Ready-made <span class="tag">social · print</span></span>
+        <span class="d">Instagram, YouTube, A4 and more.</span>
+      </label>
+    </fieldset>
+
+    <!-- percentage -->
+    <div class="panel" id="pPct">
+      <label for="pct">Scale <output id="pctV">50%</output></label>
+      <input type="range" id="pct" min="5" max="400" step="5" value="50">
+      <div class="seg" id="pctQuick" style="margin-top:10px">
+        <button class="ghost mini" data-p="25">25%</button>
+        <button class="ghost mini" data-p="50" aria-pressed="true">50%</button>
+        <button class="ghost mini" data-p="75">75%</button>
+        <button class="ghost mini" data-p="150">150%</button>
+        <button class="ghost mini" data-p="200">200%</button>
+        <span class="inline"><input type="number" id="pctN" min="1" max="1000" step="1" value="50" aria-label="Exact percentage"><span>%</span></span>
+      </div>
+    </div>
+
+    <!-- width & height -->
+    <div class="panel hidden" id="pSize">
+      <div class="sizebox">
+        <div><label for="w">Width</label><input type="number" id="w" min="0" step="any" placeholder="auto"></div>
+        <button class="ghost mini x" id="btnSwap" title="Swap width and height" aria-label="Swap width and height" style="padding:6px 9px;margin-bottom:3px">⇄</button>
+        <div><label for="h">Height</label><input type="number" id="h" min="0" step="any" placeholder="auto"></div>
+        <div class="u"><label for="unit">Unit</label>
+          <select id="unit"><option value="px">pixels</option><option value="cm">cm</option><option value="mm">mm</option><option value="in">inches</option></select>
+        </div>
+      </div>
+      <p class="hint" id="sizeHint">Leave one box empty to keep the original proportions. Fill in both to get an exact size.</p>
+      <div class="inline hidden" id="dpiRow" style="margin-top:10px">
+        <label for="dpi" style="margin:0">Print resolution</label>
+        <input type="number" id="dpi" min="30" max="2400" step="1" value="300">
+        <span>DPI</span>
+        <span class="seg"><button class="ghost mini" data-dpi="150">150</button><button class="ghost mini" data-dpi="300" aria-pressed="true">300</button><button class="ghost mini" data-dpi="600">600</button></span>
+      </div>
+    </div>
+
+    <!-- longest side -->
+    <div class="panel hidden" id="pLong">
+      <div class="inline">
+        <input type="number" id="long" min="1" max="16384" step="1" value="1920" aria-label="Longest side in pixels"><span>px on the longest side</span>
+      </div>
+      <div class="seg" id="longQuick" style="margin-top:10px">
+        <button class="ghost mini" data-l="3840">3840 (4K)</button>
+        <button class="ghost mini" data-l="2560">2560</button>
+        <button class="ghost mini" data-l="1920" aria-pressed="true">1920 (Full HD)</button>
+        <button class="ghost mini" data-l="1280">1280</button>
+        <button class="ghost mini" data-l="1024">1024</button>
+        <button class="ghost mini" data-l="800">800</button>
+        <button class="ghost mini" data-l="512">512</button>
+      </div>
+      <p class="hint">A landscape photo gets this width, a portrait photo gets this height. Proportions are always kept.</p>
+    </div>
+
+    <!-- presets -->
+    <div class="panel hidden" id="pPreset">
+      <select id="preset" aria-label="Ready-made size">
+        <optgroup label="Social media">
+          <option value="1080x1080">Instagram post, square · 1080 × 1080</option>
+          <option value="1080x1350">Instagram post, portrait · 1080 × 1350</option>
+          <option value="1080x566">Instagram post, landscape · 1080 × 566</option>
+          <option value="1080x1920">Story / Reels / TikTok · 1080 × 1920</option>
+          <option value="1200x630">Link preview (Facebook, LinkedIn, WhatsApp) · 1200 × 630</option>
+          <option value="851x315">Facebook cover · 851 × 315</option>
+          <option value="1500x500">X (Twitter) header · 1500 × 500</option>
+          <option value="1600x900">X (Twitter) post image · 1600 × 900</option>
+          <option value="1584x396">LinkedIn banner · 1584 × 396</option>
+          <option value="1280x720">YouTube thumbnail · 1280 × 720</option>
+          <option value="2560x1440">YouTube channel banner · 2560 × 1440</option>
+          <option value="1000x1500">Pinterest pin · 1000 × 1500</option>
+          <option value="400x400">Profile picture · 400 × 400</option>
+        </optgroup>
+        <optgroup label="Screens">
+          <option value="1280x720">HD · 1280 × 720</option>
+          <option value="1920x1080">Full HD wallpaper · 1920 × 1080</option>
+          <option value="2560x1440">QHD wallpaper · 2560 × 1440</option>
+          <option value="3840x2160">4K wallpaper · 3840 × 2160</option>
+          <option value="1179x2556">Phone wallpaper · 1179 × 2556</option>
+        </optgroup>
+        <optgroup label="Web &amp; email (width only)">
+          <option value="600x0">Email newsletter image · 600 wide</option>
+          <option value="1200x0">Blog / article image · 1200 wide</option>
+          <option value="2400x0">Full-width website hero · 2400 wide</option>
+        </optgroup>
+        <optgroup label="Icons">
+          <option value="512x512">App icon · 512 × 512</option>
+          <option value="192x192">Android / PWA icon · 192 × 192</option>
+          <option value="180x180">Apple touch icon · 180 × 180</option>
+          <option value="32x32">Favicon · 32 × 32</option>
+        </optgroup>
+        <optgroup label="Print (300 dpi)">
+          <option value="1800x1200@300">Photo 10 × 15 cm / 4 × 6 in · 1800 × 1200</option>
+          <option value="2100x1500@300">Photo 13 × 18 cm / 5 × 7 in · 2100 × 1500</option>
+          <option value="2480x3508@300">A4 portrait · 2480 × 3508</option>
+          <option value="1748x2480@300">A5 portrait · 1748 × 2480</option>
+          <option value="2550x3300@300">US Letter portrait · 2550 × 3300</option>
+          <option value="413x531@300">Passport photo 35 × 45 mm · 413 × 531</option>
+          <option value="600x600@300">US passport photo 2 × 2 in · 600 × 600</option>
+        </optgroup>
+      </select>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost mini" id="btnRot" title="Switch between landscape and portrait">⇄ Swap to portrait</button>
+        <span class="status" id="presetInfo"></span>
+      </div>
+    </div>
+
+    <!-- how to fit -->
+    <div id="fitBox" class="hidden">
+      <h3 class="sub">When the shape doesn't match</h3>
+      <div class="seg" id="fits" role="group" aria-label="How to fit">
+        <button class="ghost mini" data-fit="fit"><span class="fitpic" aria-hidden="true"><i style="left:25%;right:25%;top:0;bottom:0"></i></span>Fit inside</button>
+        <button class="ghost mini" data-fit="pad"><span class="fitpic" aria-hidden="true"><i style="left:25%;right:25%;top:0;bottom:0;opacity:.8"></i></span>Pad to exact size</button>
+        <button class="ghost mini" data-fit="crop"><span class="fitpic" aria-hidden="true"><i style="inset:0"></i></span>Crop to fill</button>
+        <button class="ghost mini" data-fit="stretch"><span class="fitpic" aria-hidden="true"><i style="inset:0;opacity:.25"></i></span>Stretch</button>
+      </div>
+      <p class="fitdesc" id="fitDesc"></p>
+      <div class="grid2" id="fitOpts" style="margin-top:12px">
+        <div id="anchorBox">
+          <label for="anchor">Keep this part in view</label>
+          <select id="anchor">
+            <option value="c">Centre</option>
+            <option value="t">Top (good for portraits and faces)</option>
+            <option value="b">Bottom</option>
+            <option value="l">Left</option>
+            <option value="r">Right</option>
+          </select>
+        </div>
+        <div id="bgBox">
+          <label for="bg">Padding colour</label>
+          <div class="inline" style="min-height:38px">
+            <input type="color" id="bg" value="#ffffff" aria-label="Padding colour">
+            <button class="ghost mini" data-bg="#ffffff">White</button>
+            <button class="ghost mini" data-bg="#000000">Black</button>
+            <label class="chk" style="font-size:13px"><input type="checkbox" id="bgT"> Transparent</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" id="noUpRow" style="margin-top:16px">
+      <label class="chk"><input type="checkbox" id="noUp" checked> Never make images bigger than they are</label>
+    </div>
+
+    <div class="notice" id="notice" aria-live="polite"></div>
+    <p class="hint">The planned new size of every image is shown in the list above as you change settings.</p>
+  </section>
+
+  <section class="card off" id="s3">
+    <h2><span class="n">3</span> Save options</h2>
+    <h3 class="sub" style="margin-top:0">Save as</h3>
+    <div class="seg" id="fmts" role="group" aria-label="Output format">
+      <button class="ghost mini" data-f="auto" aria-pressed="true">Same as original</button>
+      <button class="ghost mini" data-f="jpeg" aria-pressed="false">JPG</button>
+      <button class="ghost mini" data-f="webp" aria-pressed="false">WebP</button>
+      <button class="ghost mini" data-f="avif" aria-pressed="false">AVIF</button>
+      <button class="ghost mini" data-f="png" aria-pressed="false">PNG</button>
+    </div>
+    <p class="hint" id="fmtHint"></p>
+
+    <div class="grid2" style="margin-top:16px">
+      <div>
+        <label for="q">Quality (JPG, WebP, AVIF) <output id="qV">90%</output></label>
+        <input type="range" id="q" min="40" max="100" step="1" value="90">
+      </div>
+      <div>
+        <label for="pattern">File names</label>
+        <input type="text" id="pattern" value="{name}-{w}x{h}" spellcheck="false">
+        <p class="hint" style="margin-top:4px">Use <code>{name}</code> <code>{w}</code> <code>{h}</code> <code>{n}</code> (number in the list).</p>
+      </div>
+    </div>
+
+    <h3 class="sub">Keep under a file size</h3>
+    <label class="chk"><input type="checkbox" id="lim"> Make sure every file is no bigger than</label>
+    <div class="inline" id="limRow" style="margin-top:10px">
+      <input type="number" id="limN" min="1" step="any" value="500" aria-label="Maximum file size">
+      <select id="limU" aria-label="Size unit"><option value="1024" selected>KB</option><option value="1048576">MB</option></select>
+      <span class="seg">
+        <button class="ghost mini" data-lim="100x1024">100 KB</button>
+        <button class="ghost mini" data-lim="200x1024">200 KB</button>
+        <button class="ghost mini" data-lim="500x1024">500 KB</button>
+        <button class="ghost mini" data-lim="1x1048576">1 MB</button>
+        <button class="ghost mini" data-lim="2x1048576">2 MB</button>
+        <button class="ghost mini" data-lim="5x1048576">5 MB</button>
+      </span>
+    </div>
+    <label class="chk" id="shrinkRow" style="margin-top:10px;font-weight:400"><input type="checkbox" id="shrink" checked> If lowering the quality isn't enough, also make the image smaller in pixels</label>
+    <p class="hint" id="limHint">Handy for upload limits on job portals, government forms, email and chat apps.</p>
+
+    <div class="row" style="margin-top:20px">
+      <button class="big" id="btnGo">Resize images</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <p class="hint">Your original files are never changed. You get new, separate copies to download.</p>
+  </section>
+
+  <section class="card off" id="s4">
+    <h2><span class="n">4</span> Check the result &amp; download</h2>
+    <div class="sizes">
+      <div><span class="lab" id="rOrigL">Original</span><b id="rOrig">–</b></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div><span class="lab">Resized</span><b id="rNew">–</b></div>
+      <span class="pct" id="rPct"></span>
+    </div>
+    <div class="list" id="outList"></div>
+
+    <h3 class="sub">Preview</h3>
+    <div class="row" style="margin-top:4px">
+      <span class="status" id="pvName" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      <span class="status">Zoom</span>
+      <button class="ghost mini" data-z="fit" aria-pressed="true">Fit</button>
+      <button class="ghost mini" data-z="1" aria-pressed="false">Actual pixels</button>
+    </div>
+    <div class="stage" id="stage" style="margin-top:8px">
+      <div class="cap" aria-hidden="true"><span id="pvCap"></span></div>
+      <div class="in" id="stIn"><img id="pvImg" alt="Resized image preview"></div>
+    </div>
+    <p class="hint">"Actual pixels" shows one image pixel per screen pixel, so you can judge sharpness the way the file really is.</p>
+
+    <h3 class="sub">Download</h3>
+    <label for="fName">ZIP file name</label>
+    <input type="text" id="fName" value="resized-images" spellcheck="false">
+    <div class="row">
+      <button class="big" id="btnZip">Download all as ZIP</button>
+      <span class="status" id="saveSt"></span>
+    </div>
+    <p class="hint">Or use the Download button next to each image to save it on its own.</p>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> How image resizing works</h2>
+    <p>Your images are opened by your own browser, redrawn at the new size and saved again. Nothing leaves your device.</p>
+    <ol>
+      <li><b>Making images smaller</b> works great. Big reductions are done in several halving steps, which keeps edges clean and avoids the jagged, shimmering look of a single big jump.</li>
+      <li><b>Making images bigger</b> can't invent detail that was never captured. The picture gets more pixels, but it also gets softer. Up to about 150% usually looks fine; beyond 200% the blur becomes obvious.</li>
+      <li><b>Changing the shape</b> (e.g. a 4:3 photo to a 1:1 square) needs a decision: fit the whole picture inside and leave space, pad that space with a colour, crop off the edges, or stretch the picture (which squashes faces and circles).</li>
+    </ol>
+
+    <h3>Pixels, cm and DPI</h3>
+    <p>A digital image only has pixels. Its print size depends on how many pixels go into each inch, the <b>DPI</b>. At 300 DPI (photo quality) a 10 × 15 cm print needs 1181 × 1772 pixels. When you choose cm, mm or inches, the tool works out the pixels for you and stores the DPI in JPG and PNG files, so Word, Photoshop and print shops show the right size.</p>
+    <div class="fmts">
+      <div><b>72–96 DPI</b>Screens and the web. DPI doesn't matter on screen, only pixels do.</div>
+      <div><b>150 DPI</b>Posters and large prints viewed from a distance.</div>
+      <div><b>300 DPI</b>Photo prints, flyers, documents and passport photos.</div>
+      <div><b>600 DPI</b>Very fine line art and scanned text.</div>
+    </div>
+
+    <h3>Keeping under a file size</h3>
+    <p>Many websites refuse uploads above a limit such as 200 KB or 2 MB. With the limit turned on, each image is first saved normally. If it's too big, the tool searches for the highest quality that still fits. If even 50% quality is not enough, it scales the image down step by step until it fits. PNG has no quality setting, so only the scaling step applies; choose JPG or WebP for the smallest photos.</p>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li>Photos are turned the right way up using their rotation info. Hidden metadata (camera model, <b>GPS location</b>) is removed.</li>
+      <li>JPG has no transparency: transparent areas become white, or your padding colour.</li>
+      <li>Animated GIFs keep only their first frame. GIFs and BMPs are saved as PNG or JPG unless you pick a format.</li>
+      <li>Colours are saved in standard sRGB. Wide-gamut photos (e.g. Display P3 from iPhones) may look very slightly less vivid on wide-gamut screens.</li>
+      <li>Images are limited to 16384 pixels on a side, the most browsers can draw.</li>
+    </ul>
+  </section>
+
+  <footer>Resize Images · static page, works offline once saved</footer>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fmt=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
+const tick=()=>new Promise(r=>setTimeout(r,0));
+const MAXSIDE=16384,MAXAREA=200e6;
+
+//<core>
+const FMT={
+  jpeg:{label:'JPG',mime:'image/jpeg',ext:'jpg'},
+  png:{label:'PNG',mime:'image/png',ext:'png'},
+  webp:{label:'WebP',mime:'image/webp',ext:'webp'},
+  avif:{label:'AVIF',mime:'image/avif',ext:'avif'}
+};
+function canEncode(m){
+  try{const c=document.createElement('canvas');c.width=c.height=1;return c.toDataURL(m).startsWith('data:'+m);}catch(e){return false;}
+}
+const CAN={jpeg:true,png:true,webp:canEncode('image/webp'),avif:canEncode('image/avif')};
+
+const KIND_BY_EXT={jpg:'jpeg',jpeg:'jpeg',jfif:'jpeg',png:'png',webp:'webp',avif:'avif',gif:'gif',bmp:'bmp'};
+function kindOf(f){
+  const t=(f.type||'').toLowerCase();
+  if(t==='image/jpeg'||t==='image/jpg'||t==='image/pjpeg')return 'jpeg';
+  for(const k of ['png','webp','avif','gif','bmp'])if(t==='image/'+k)return k;
+  if(t==='image/x-ms-bmp')return 'bmp';
+  const m=/\.([a-z0-9]+)$/i.exec(f.name);
+  return m&&KIND_BY_EXT[m[1].toLowerCase()]||null;
+}
+const KIND_LABEL={jpeg:'JPG',png:'PNG',webp:'WebP',avif:'AVIF',gif:'GIF',bmp:'BMP'};
+
+function autoFormat(kind,alpha){
+  if(kind==='jpeg'||kind==='png')return kind;
+  if(kind==='webp'&&CAN.webp)return 'webp';
+  if(kind==='avif'){if(CAN.avif)return 'avif';if(CAN.webp)return 'webp';}
+  if(kind==='gif')return 'png';
+  return alpha?'png':'jpeg';
+}
+
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function ctx2d(c){const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';return g;}
+const free=c=>{if(c&&c.close)c.close();else if(c&&c.getContext)c.width=c.height=0;};
+
+async function decode(f){
+  try{return await createImageBitmap(f,{imageOrientation:'from-image'});}
+  catch(e){
+    const url=URL.createObjectURL(f),img=new Image();
+    img.src=url;
+    try{await img.decode();return img;}
+    finally{URL.revokeObjectURL(url);}
+  }
+}
+const dims=s=>[s.naturalWidth||s.width,s.naturalHeight||s.height];
+
+// Draw a region of src at tw×th. Big reductions go in halving steps for a clean result.
+function resample(src,sx,sy,sw,sh,tw,th){
+  let cur=src,cx=sx,cy=sy,cw=sw,ch=sh;
+  while(cw/2>=tw&&ch/2>=th){
+    const nw=Math.max(tw,Math.round(cw/2)),nh=Math.max(th,Math.round(ch/2)),c=canvas(nw,nh);
+    ctx2d(c).drawImage(cur,cx,cy,cw,ch,0,0,nw,nh);
+    if(cur!==src)free(cur);
+    cur=c;cx=cy=0;cw=nw;ch=nh;
+  }
+  const out=canvas(tw,th);
+  ctx2d(out).drawImage(cur,cx,cy,cw,ch,0,0,tw,th);
+  if(cur!==src)free(cur);
+  return out;
+}
+function hasAlpha(d){for(let i=3;i<d.length;i+=4)if(d[i]<255)return true;return false;}
+function blob(c,mime,q){return new Promise(r=>c.toBlob(b=>r(b&&b.type===mime?b:null),mime,q));}
+
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(parts){let c=0xFFFFFFFF;for(const p of parts)for(let i=0;i<p.length;i++)c=CRC[(c^p[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function u32(n){return new Uint8Array([n>>>24,(n>>>16)&255,(n>>>8)&255,n&255]);}
+
+// Write the print resolution into the file (JPG: JFIF header, PNG: pHYs chunk)
+async function stampDpi(b,fm,dpi){
+  if(!dpi||(fm!=='jpeg'&&fm!=='png'))return b;
+  const u=new Uint8Array(await b.arrayBuffer());
+  if(fm==='jpeg'){
+    if(u[0]!==0xFF||u[1]!==0xD8)return b;
+    const hi=dpi>>8&255,lo=dpi&255;
+    if(u[2]===0xFF&&u[3]===0xE0&&u[6]===0x4A&&u[7]===0x46&&u[8]===0x49&&u[9]===0x46&&u[10]===0){
+      u[13]=1;u[14]=hi;u[15]=lo;u[16]=hi;u[17]=lo;
+      return new Blob([u],{type:b.type});
+    }
+    const app0=new Uint8Array([0xFF,0xE0,0,16,0x4A,0x46,0x49,0x46,0,1,1,1,hi,lo,hi,lo,0,0]);
+    return new Blob([u.subarray(0,2),app0,u.subarray(2)],{type:b.type});
+  }
+  // PNG
+  const ppm=Math.round(dpi/0.0254),data=new Uint8Array(9);
+  data.set(u32(ppm),0);data.set(u32(ppm),4);data[8]=1;
+  const dv=new DataView(u.buffer);
+  let p=8;
+  while(p+8<=u.length){
+    const len=dv.getUint32(p),type=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);
+    if(type==='pHYs'&&len===9){
+      u.set(data,p+8);
+      dv.setUint32(p+17,crc32([u.subarray(p+4,p+17)]));
+      return new Blob([u],{type:b.type});
+    }
+    if(type==='IDAT'||type==='IEND')break;
+    p+=12+len;
+  }
+  const t=new TextEncoder().encode('pHYs'),at=33; // right after IHDR
+  return new Blob([u.subarray(0,at),u32(9),t,data,u32(crc32([t,data])),u.subarray(at)],{type:b.type});
+}
+
+const ANCHOR={c:[.5,.5],t:[.5,0],b:[.5,1],l:[0,.5],r:[1,.5]};
+// Work out the geometry for one image. Returns canvas size, source region and where to draw it.
+function plan(w,h,S){
+  const P={cw:0,ch:0,sx:0,sy:0,sw:w,sh:h,dx:0,dy:0,dw:0,dh:0,pad:false,crop:false,stretch:false};
+  const simple=s=>{P.cw=P.dw=Math.max(1,Math.round(w*s));P.ch=P.dh=Math.max(1,Math.round(h*s));return P;};
+  if(S.mode==='pct')return simple(S.pct);
+  if(S.mode==='long'){let s=S.long/Math.max(w,h);if(S.noUp)s=Math.min(1,s);return simple(s);}
+  const W=S.W,H=S.H;
+  if(!W&&!H)return null;
+  if(!W||!H){let s=W?W/w:H/h;if(S.noUp)s=Math.min(1,s);return simple(s);}
+  const [ax,ay]=ANCHOR[S.anchor]||ANCHOR.c;
+  if(S.fit==='fit'){let s=Math.min(W/w,H/h);if(S.noUp)s=Math.min(1,s);return simple(s);}
+  if(S.fit==='stretch'){
+    P.cw=P.dw=S.noUp?Math.min(W,w):W;P.ch=P.dh=S.noUp?Math.min(H,h):H;
+    P.stretch=Math.abs(P.cw/P.ch-w/h)>.01;return P;
+  }
+  if(S.fit==='pad'){
+    let s=Math.min(W/w,H/h);if(S.noUp)s=Math.min(1,s);
+    P.cw=W;P.ch=H;P.dw=Math.max(1,Math.round(w*s));P.dh=Math.max(1,Math.round(h*s));
+    P.dx=Math.round((W-P.dw)*ax);P.dy=Math.round((H-P.dh)*ay);
+    P.pad=P.dw<W||P.dh<H;return P;
+  }
+  // crop to fill
+  let s=Math.max(W/w,H/h),cw=W,ch=H;
+  if(S.noUp&&s>1){cw=Math.max(1,Math.round(W/s));ch=Math.max(1,Math.round(H/s));s=1;}
+  P.cw=P.dw=cw;P.ch=P.dh=ch;
+  P.sw=Math.min(w,cw/s);P.sh=Math.min(h,ch/s);
+  P.sx=(w-P.sw)*ax;P.sy=(h-P.sh)*ay;
+  P.crop=P.sw<w-.5||P.sh<h-.5;
+  return P;
+}
+
+async function encode(c,fm,q){return blob(c,FMT[fm].mime,fm==='png'?undefined:q);}
+
+// Find the best quality (then, if allowed, the largest size) that fits under the limit
+async function fitUnder(c,fm,q,limit,shrink){
+  const floor=shrink?.5:.1;
+  let cur=c,b=null,usedQ=q;
+  for(let round=0;round<10;round++){
+    b=await encode(cur,fm,q);usedQ=q;
+    if(!b)return {b:null};
+    if(b.size<=limit)return {b,q:usedQ,c:cur};
+    if(fm!=='png'&&q>floor){
+      const bl=await encode(cur,fm,floor);
+      if(bl&&bl.size<=limit){
+        let lo=floor,hi=q,best=bl,bq=floor;
+        for(let i=0;i<6;i++){
+          const mid=(lo+hi)/2,bm=await encode(cur,fm,mid);
+          if(bm&&bm.size<=limit){best=bm;bq=mid;lo=mid;}else hi=mid;
+        }
+        return {b:best,q:bq,c:cur};
+      }
+      b=bl;usedQ=floor;
+    }
+    if(!shrink||(cur.width<=16&&cur.height<=16))return {b,q:usedQ,c:cur,miss:true};
+    const f=Math.min(.9,Math.sqrt(limit/b.size)*.97);
+    const nw=Math.max(1,Math.round(cur.width*f)),nh=Math.max(1,Math.round(cur.height*f));
+    const next=resample(cur,0,0,cur.width,cur.height,nw,nh);
+    if(cur!==c)free(cur);
+    cur=next;
+  }
+  return {b,q:usedQ,c:cur,miss:true};
+}
+
+// Resize one file. Returns {out, fmt, w, h, tw, th, notes}
+async function resizeImage(f,kind,S){
+  const src=await decode(f);
+  try{
+    const [w,h]=dims(src);
+    if(!w||!h)throw new Error('empty image');
+    const P=plan(w,h,S);
+    if(!P)throw new Error('no size set');
+    if(P.cw>MAXSIDE||P.ch>MAXSIDE||P.cw*P.ch>MAXAREA)throw new Error(`${P.cw}×${P.ch} is larger than your browser can draw`);
+    let c=canvas(P.cw,P.ch);
+    const g=ctx2d(c);
+    const r=resample(src,P.sx,P.sy,P.sw,P.sh,P.dw,P.dh);
+    g.drawImage(r,P.dx,P.dy);free(r);
+    const alpha=(kind!=='jpeg'||P.pad&&S.bgT)&&hasAlpha(g.getImageData(0,0,P.cw,P.ch).data);
+    let fm=S.fmt==='auto'?autoFormat(kind,alpha):S.fmt;
+    if(!CAN[fm])fm=alpha?'png':'jpeg';
+    const notes=[];
+    if(kind==='gif')notes.push('Only the first frame is kept if the GIF was animated.');
+    if(P.pad&&!S.bgT||fm==='jpeg'&&alpha){
+      const fill=P.pad?S.bg:'#ffffff';
+      const flat=canvas(P.cw,P.ch),fg=ctx2d(flat);
+      fg.fillStyle=fill;fg.fillRect(0,0,P.cw,P.ch);fg.drawImage(c,0,0);
+      free(c);c=flat;
+      if(fm==='jpeg'&&alpha)notes.push(P.pad&&S.bgT?'JPG has no transparency, so the padding was filled with your padding colour.':'JPG has no transparency, so transparent areas were filled with white.');
+    }
+    let out,cur=c;
+    if(S.limit){
+      const res=await fitUnder(c,fm,S.q,S.limitBytes-64,S.shrink);
+      out=res.b;cur=res.c||c;
+      if(out){
+        if(cur!==c)notes.push(`Made smaller in pixels to fit under ${fmt(S.limitBytes)}.`);
+        if(fm!=='png'&&res.q<S.q-.005)notes.push(`Quality lowered to ${Math.round(res.q*100)}% to fit under ${fmt(S.limitBytes)}.`);
+        if(res.miss)notes.push(`Could not get under ${fmt(S.limitBytes)}${S.shrink?'':' without making it smaller in pixels'}.`);
+      }
+    }else out=await encode(c,fm,S.q);
+    if(!out)throw new Error('could not encode');
+    out=await stampDpi(out,fm,S.dpi);
+    if(S.dpi&&(fm==='webp'||fm==='avif'))notes.push(`${FMT[fm].label} can't store DPI. Pick JPG or PNG if the print size matters.`);
+    const tw=cur.width,th=cur.height;
+    if(cur!==c)free(cur);
+    free(c);
+    return {out,fmt:fm,w,h,tw,th,notes,P};
+  }finally{free(src);}
+}
+
+// ---- ZIP (stored: images are already compressed) ----
+async function makeZip(entries){
+  const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+  const d=new Date(),time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const e of entries){
+    const name=enc.encode(e.name),data=new Uint8Array(await e.blob.arrayBuffer()),crc=crc32([data]);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
+    lh.setUint16(10,time,true);lh.setUint16(12,date,true);lh.setUint32(14,crc,true);
+    lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);
+    parts.push(lh.buffer,name,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);
+    ch.setUint16(12,time,true);ch.setUint16(14,date,true);ch.setUint32(16,crc,true);
+    ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,name.length,true);
+    ch.setUint32(42,offset,true);
+    central.push(ch.buffer,name);
+    offset+=30+name.length+data.length;
+  }
+  const size=central.reduce((n,p)=>n+p.byteLength,0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+  end.setUint32(12,size,true);end.setUint32(16,offset,true);
+  return new Blob([...parts,...central,end.buffer],{type:'application/zip'});
+}
+//</core>
+
+// ---- UI state ----
+let items=[],results=null,resultKey=null,busy=false,fmtSel='auto',pvIdx=-1,zoom='fit',pvUrl=null,uid=0;
+const fitBy={size:'fit',preset:'crop'};
+let presetRot=false;
+const modeName=()=>document.querySelector('input[name=mode]:checked').value;
+const UNIT_PER_IN={px:0,cm:2.54,mm:25.4,in:1};
+
+function presetDims(){
+  const m=/^(\d+)x(\d+)(?:@(\d+))?$/.exec($('preset').value);
+  let W=+m[1],H=+m[2];
+  if(presetRot&&W&&H)[W,H]=[H,W];
+  return {W,H,dpi:m[3]?+m[3]:0};
+}
+function toPx(v,unit,dpi){
+  if(!(v>0))return 0;
+  return unit==='px'?Math.round(v):Math.max(1,Math.round(v/UNIT_PER_IN[unit]*dpi));
+}
+function settings(){
+  const mode=modeName(),unit=$('unit').value,dpi=Math.max(30,Math.min(2400,+$('dpi').value||300));
+  const S={mode,pct:Math.max(1,+$('pctN').value||100)/100,long:Math.max(1,Math.round(+$('long').value||0)),W:0,H:0,
+    fit:fitBy[mode]||'fit',anchor:$('anchor').value,bg:$('bg').value,bgT:$('bgT').checked,noUp:$('noUp').checked,
+    dpi:0,fmt:fmtSel,q:+$('q').value/100,limit:$('lim').checked,limitBytes:Math.round((+$('limN').value||0)*+$('limU').value),shrink:$('shrink').checked};
+  if(mode==='size'){S.W=toPx(+$('w').value,unit,dpi);S.H=toPx(+$('h').value,unit,dpi);if(unit!=='px')S.dpi=dpi;}
+  if(mode==='preset'){const p=presetDims();S.W=p.W;S.H=p.H;S.dpi=p.dpi;}
+  if(mode==='pct'||mode==='long'||!(S.W&&S.H)){S.fit='fit';}
+  if(S.limit&&S.limitBytes<1024)S.limitBytes=1024;
+  return S;
+}
+const settingsKey=()=>JSON.stringify(settings());
+
+const FIT_DESC={
+  fit:'The whole picture is kept and fits inside the box. One side may end up shorter than you asked for.',
+  pad:'The whole picture is kept, and the leftover space is filled with a colour so the file is exactly the size you asked for.',
+  crop:'The picture fills the whole box. Whatever sticks out at the edges is cut off.',
+  stretch:'The picture is squeezed to exactly this size. If the shape differs, people and objects look too wide or too thin.'
+};
+const FMT_HINT={
+  auto:'Each image keeps its format. GIF becomes PNG; BMP becomes JPG (or PNG if it has transparency).',
+  jpeg:'Opens everywhere. Best for photos. Transparent areas become white (or your padding colour).',
+  webp:'Usually 25–35% smaller than JPG and keeps transparency. Supported by all modern browsers and apps.',
+  avif:'The smallest files, especially for photos. Saving is slower and some older apps can\'t open AVIF yet.',
+  png:'Lossless: perfect for screenshots, logos and transparency. Photos as PNG stay large.'
+};
+
+function showSettings(){
+  const mode=modeName(),S=settings();
+  $('pPct').classList.toggle('hidden',mode!=='pct');
+  $('pSize').classList.toggle('hidden',mode!=='size');
+  $('pLong').classList.toggle('hidden',mode!=='long');
+  $('pPreset').classList.toggle('hidden',mode!=='preset');
+  $('dpiRow').classList.toggle('hidden',$('unit').value==='px');
+  $('noUpRow').classList.toggle('hidden',mode==='pct');
+  const both=(mode==='size'||mode==='preset')&&S.W&&S.H;
+  $('fitBox').classList.toggle('hidden',!both);
+  const fit=fitBy[mode]||'fit';
+  document.querySelectorAll('[data-fit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fit===fit));
+  $('fitDesc').textContent=FIT_DESC[fit];
+  $('anchorBox').classList.toggle('hidden',fit!=='crop'&&fit!=='pad');
+  $('bgBox').classList.toggle('hidden',fit!=='pad');
+  $('fitOpts').classList.toggle('hidden',fit!=='crop'&&fit!=='pad');
+  if(mode==='size'){
+    const u=$('unit').value;
+    $('sizeHint').textContent=(u==='px'?'':`At ${S.dpi} DPI that is ${S.W||'auto'} × ${S.H||'auto'} pixels. `)+'Leave one box empty to keep the original proportions. Fill in both to get an exact size.';
+  }
+  if(mode==='preset'){
+    const p=presetDims();
+    $('btnRot').disabled=!p.H||p.W===p.H;
+    $('btnRot').textContent=presetRot?'⇄ Swap to landscape':(p.W<p.H?'⇄ Swap to landscape':'⇄ Swap to portrait');
+    $('presetInfo').textContent=p.H?`${p.W} × ${p.H} px${p.dpi?` · saved at ${p.dpi} DPI`:''}`:`${p.W} px wide, height follows the proportions`;
+  }
+  $('fmtHint').textContent=FMT_HINT[fmtSel];
+  $('qV').textContent=$('q').value+'%';
+  $('limRow').classList.toggle('hidden',!$('lim').checked);
+  $('shrinkRow').classList.toggle('hidden',!$('lim').checked);
+  $('limHint').textContent=$('lim').checked
+    ?(fmtSel==='png'?'PNG has no quality setting, so images that are too big are scaled down until they fit. JPG or WebP will keep more pixels.':`Each image is saved at ${$('q').value}% first. If it's too big, the quality is lowered${$('shrink').checked?' to no less than 50%, then the image is scaled down until it fits.':' until it fits (pixel size stays as set above).'}`)
+    :'Handy for upload limits on job portals, government forms, email and chat apps.';
+  showNotice(S);
+  updatePlans(S);
+}
+
+function showNotice(S){
+  const box=$('notice'),li=[];let warn=false,err=false,title='What will happen';
+  const ex=items.find(i=>i.w);
+  if(S.mode==='pct'){
+    const p=Math.round(S.pct*100);
+    li.push([p<=100?'keep':p<=150?'chg':'lose',`Width and height become ${p}% of the original`+(p>100?(p<=150?'. Enlarging adds no detail, so the result is a little softer.':'. Enlarging this much makes images visibly blurry.'):'. Proportions are kept.')]);
+    if(p>150)warn=true;
+  }else if(S.mode==='long'){
+    li.push(['keep',`The longest side becomes ${S.long} px. Proportions are kept.`]);
+    li.push(S.noUp?['keep',`Images already smaller than ${S.long} px are left at their size.`]:['chg','Smaller images are enlarged to reach this size, which makes them softer.']);
+  }else if(!S.W&&!S.H){
+    li.push(['lose','Enter a width, a height, or both.']);err=true;title='No size set yet';
+  }else if(!S.W||!S.H){
+    li.push(['keep',S.W?`Width becomes ${S.W} px; the height follows to keep the proportions.`:`Height becomes ${S.H} px; the width follows to keep the proportions.`]);
+    if(S.noUp)li.push(['keep','Images that are already smaller keep their size.']);
+  }else{
+    const f=S.fit;
+    if(f==='fit')li.push(['keep',`Every image fits inside ${S.W} × ${S.H} px. Nothing is cut off and nothing is distorted.`]);
+    if(f==='pad')li.push(['chg',`Every file becomes exactly ${S.W} × ${S.H} px. Spare space is filled with ${S.bgT?'transparency':'your padding colour'}.`]);
+    if(f==='crop'){li.push(['chg',`Every file becomes ${S.noUp?'up to ':'exactly '}${S.W} × ${S.H} px. Edges that don't fit the shape are cut off.`]);}
+    if(f==='stretch'){li.push(['lose',`Every file becomes exactly ${S.W} × ${S.H} px. Images with a different shape will look squashed or stretched.`]);warn=true;}
+    if(S.noUp&&f!=='stretch')li.push(['keep','Images are never enlarged'+(f==='pad'?'; small images are centred on the padding.':f==='crop'?'; small images are cropped to the shape at their own size.':'.')]);
+  }
+  if(S.dpi)li.push(['keep',`Print resolution ${S.dpi} DPI is stored in JPG and PNG files.`]);
+  if(ex&&!err){
+    const P=plan(ex.w,ex.h,S);
+    if(P){
+      if(P.cw>MAXSIDE||P.ch>MAXSIDE||P.cw*P.ch>MAXAREA){li.push(['lose',`${P.cw} × ${P.ch} px is too large for the browser to draw. Choose a smaller size.`]);err=true;}
+      else li.push(['keep',`Example: ${ex.file.name} ${ex.w} × ${ex.h} → ${P.cw} × ${P.ch} px.`]);
+    }
+  }
+  if(S.limit)li.push(['chg',`Files are kept under ${fmt(S.limitBytes)}.`]);
+  box.className='notice'+(err?' err':warn?' warn':'');
+  box.innerHTML='';
+  box.append(el('h3',null,title));
+  const ul=el('ul');for(const [k,t] of li)ul.append(el('li',k,t));
+  box.append(ul);
+  $('btnGo').disabled=err||!items.length;
+}
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function planMeta(it,S){
+  const m=el('span');
+  if(!it.w){m.textContent=it.bad?'could not read this image':'reading…';return m;}
+  const P=plan(it.w,it.h,S);
+  m.append(`${KIND_LABEL[it.kind]} · ${fmt(it.file.size)} · ${it.w}×${it.h}`);
+  if(!P)return m;
+  m.append(' → ');m.append(el('b',null,`${P.cw}×${P.ch}`));
+  const tags=[];
+  if(P.dw>P.sw*1.001||P.dh>P.sh*1.001)tags.push('enlarged');
+  if(P.crop)tags.push('edges cropped');
+  if(P.pad)tags.push('padded');
+  if(P.stretch)tags.push('stretched');
+  if(P.cw===it.w&&P.ch===it.h&&!P.crop)tags.push('same size');
+  if(tags.length)m.append(' · '+tags.join(', '));
+  return m;
+}
+function updatePlans(S){
+  items.forEach(it=>{
+    const m=document.querySelector(`[data-meta="${it.id}"]`);
+    if(m){m.innerHTML='';m.append(planMeta(it,S));}
+  });
+}
+function renderInputs(){
+  const list=$('inList');list.innerHTML='';
+  let total=0;
+  items.forEach((it,i)=>{
+    total+=it.file.size;
+    const row=el('div','item'),info=el('div','info'),img=el('img');
+    img.alt='';img.src=it.url;
+    const meta=el('div','meta');meta.dataset.meta=it.id;
+    info.append(el('div','name',it.file.name),meta);
+    const acts=el('div','acts'),rm=el('button','ghost mini','✕');
+    rm.setAttribute('aria-label','Remove '+it.file.name);
+    rm.onclick=()=>{if(busy)return;URL.revokeObjectURL(it.url);items.splice(i,1);clearResult();renderInputs();};
+    acts.append(rm);row.append(img,info,acts);list.append(row);
+  });
+  const n=items.length;
+  $('inBar').classList.toggle('hidden',!n);
+  $('inSum').textContent=`${n} image${n===1?'':'s'} · ${fmt(total)}`;
+  $('s2').classList.toggle('off',!n);$('s3').classList.toggle('off',!n);
+  $('btnGo').textContent=n>1?`Resize ${n} images`:'Resize image';
+  if(!n){$('status').textContent='';$('status').className='status';}
+  showSettings();
+}
+function addFiles(files){
+  if(busy)return;
+  let skipped=0;
+  for(const f of files){
+    const kind=kindOf(f);
+    if(!kind){skipped++;continue;}
+    const it={id:++uid,file:f,kind,url:URL.createObjectURL(f),w:0,h:0};
+    items.push(it);
+    const img=new Image();
+    img.onload=()=>{it.w=img.naturalWidth;it.h=img.naturalHeight;showSettings();};
+    img.onerror=()=>{it.bad=true;showSettings();};
+    img.src=it.url;
+  }
+  $('dropHint').textContent=skipped?`${skipped} file${skipped>1?'s were':' was'} skipped: only JPG, PNG, WebP, AVIF, GIF and BMP are supported.`:'JPG, PNG, WebP, AVIF, GIF, BMP · add as many as you like · or paste with Ctrl+V';
+  clearResult();renderInputs();
+}
+function clearResult(){
+  results=null;resultKey=null;pvIdx=-1;
+  $('s4').classList.add('off');$('outList').innerHTML='';$('saveSt').textContent='';
+  if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null;}
+  $('pvImg').removeAttribute('src');$('pvName').textContent='';$('pvCap').textContent='';
+}
+function settingsChanged(){
+  showSettings();
+  if(results&&settingsKey()!==resultKey){
+    clearResult();
+    $('status').className='status';$('status').textContent='Settings changed. Resize again to see the new result.';
+  }
+}
+
+const base=n=>n.replace(/\.[^.]+$/,'')||'image';
+function outName(r,i){
+  let n=($('pattern').value||'{name}').replace(/\{name\}/g,base(r.file.name)).replace(/\{w\}/g,r.tw).replace(/\{h\}/g,r.th).replace(/\{n\}/g,i+1);
+  n=n.replace(/[\\/:*?"<>|]/g,'_').trim()||base(r.file.name);
+  return n+'.'+FMT[r.fmt].ext;
+}
+
+async function run(){
+  if(!items.length||busy)return;
+  busy=true;clearResult();
+  const st=$('status'),btn=$('btnGo'),S=settings(),key=settingsKey();
+  btn.disabled=true;$('btnClear').disabled=true;st.className='status';
+  const out=[];
+  try{
+    for(let i=0;i<items.length;i++){
+      const it=items[i];
+      st.innerHTML='<span class="spin"></span>';
+      st.append(`Resizing ${items.length>1?`${i+1} / ${items.length}: `:''}${it.file.name}…`);
+      await tick();
+      try{out.push(Object.assign({file:it.file,kind:it.kind},await resizeImage(it.file,it.kind,S)));}
+      catch(e){
+        console.error(e);
+        const msg=e&&e.message||String(e);
+        out.push({file:it.file,kind:it.kind,error:/decod|load|source|state/i.test(msg)||e instanceof Event?'Your browser could not open this image.':'Could not resize this image: '+msg});
+      }
+    }
+    results=out;resultKey=key;
+    renderResults();
+    const ok=out.filter(r=>!r.error),bad=out.length-ok.length;
+    if(!ok.length){st.className='status err';st.textContent=bad>1?'None of the images could be resized.':out[0].error;}
+    else{
+      st.className=bad?'status warn':'status ok';
+      st.textContent=bad?`Done, but ${bad} image${bad>1?'s':''} could not be resized. See below.`:'Done. Check the result below.';
+      $('s4').classList.remove('off');
+      preview(out.indexOf(ok[0]));
+      $('s4').scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    btn.textContent='Resize again';
+  }finally{busy=false;btn.disabled=false;$('btnClear').disabled=false;}
+}
+function renderResults(){
+  const list=$('outList');list.innerHTML='';
+  let a=0,b=0;
+  results.forEach((r,i)=>{
+    const row=el('div','item'),info=el('div','info');
+    info.append(el('div','name',r.error?r.file.name:outName(r,i)));
+    if(r.error){info.append(el('div','meta e',r.error));row.append(info);list.append(row);return;}
+    a+=r.file.size;b+=r.out.size;
+    const conv=KIND_LABEL[r.kind]===FMT[r.fmt].label?FMT[r.fmt].label:KIND_LABEL[r.kind]+' → '+FMT[r.fmt].label;
+    const m=el('div','meta');
+    m.append(`${r.w}×${r.h} → `,el('b',null,`${r.tw}×${r.th}`),` · ${fmt(r.file.size)} → ${fmt(r.out.size)} · ${conv}`);
+    info.append(m);
+    for(const n of r.notes)info.append(el('div','meta w',n));
+    const ch=r.out.size/r.file.size-1,acts=el('div','acts');
+    const p=el('span','pct sm'+(ch<=-.01?'':' none'),ch<=-.01?`−${Math.round(-ch*100)}%`:ch<.01?'±0%':`+${Math.round(ch*100)}%`);
+    const pb=el('button','ghost mini','Preview');pb.dataset.pv=i;pb.setAttribute('aria-pressed','false');pb.onclick=()=>preview(i);
+    const db=el('button','mini','Download');db.onclick=()=>download(r.out,outName(r,i));
+    acts.append(p,pb,db);row.append(info,acts);row.dataset.i=i;list.append(row);
+  });
+  const n=results.filter(r=>!r.error).length;
+  $('rOrigL').textContent=n>1?`Original (${n} images)`:'Original';
+  $('rOrig').textContent=fmt(a);$('rNew').textContent=fmt(b);
+  const ch=a?b/a-1:0,p=$('rPct');
+  p.className='pct'+(ch<=-.01?'':' none');
+  p.textContent=ch<=-.01?`${Math.round(-ch*100)}% smaller`:ch<.01?'same size':`${Math.round(ch*100)}% bigger`;
+  $('btnZip').textContent=n>1?`Download all ${n} as ZIP`:'Download as ZIP';
+}
+
+// ---- preview ----
+function preview(i){
+  const r=results&&results[i];if(!r||r.error)return;
+  pvIdx=i;
+  document.querySelectorAll('#outList .item').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i));
+  document.querySelectorAll('[data-pv]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.pv===i));
+  if(pvUrl)URL.revokeObjectURL(pvUrl);
+  pvUrl=URL.createObjectURL(r.out);
+  $('pvImg').src=pvUrl;
+  $('pvName').textContent=outName(r,i);
+  $('pvCap').textContent=`${r.tw} × ${r.th} px · ${fmt(r.out.size)}`;
+  layout();
+}
+function layout(){
+  const r=results&&results[pvIdx];if(!r)return;
+  const box=$('stage'),inn=$('stIn'),bw=box.clientWidth-2,bh=box.clientHeight-2;
+  let w,h;
+  if(zoom==='fit'){const s=Math.min(1,(bw-24)/r.tw,(bh-24)/r.th);w=r.tw*s;h=r.th*s;}
+  else{const z=1/(window.devicePixelRatio||1);w=r.tw*z;h=r.th*z;}
+  inn.style.width=w+'px';inn.style.height=h+'px';
+  inn.style.marginTop=h<bh?(bh-h)/2+'px':'0';
+}
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{
+  zoom=b.dataset.z;
+  document.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  layout();
+});
+
+// ---- download ----
+function download(b,name){
+  const url=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  $('saveSt').className='status ok';$('saveSt').textContent=`Downloaded ${name} (${fmt(b.size)})`;
+}
+async function saveZip(){
+  if(!results)return;
+  const used=new Set(),entries=[];
+  results.forEach((r,i)=>{
+    if(r.error)return;
+    let n=outName(r,i),k=1;
+    const b=n.replace(/\.[^.]+$/,''),e=n.slice(b.length);
+    while(used.has(n.toLowerCase()))n=`${b} (${++k})${e}`;
+    used.add(n.toLowerCase());entries.push({name:n,blob:r.out});
+  });
+  const st=$('saveSt');st.className='status';st.innerHTML='<span class="spin"></span>Building ZIP…';
+  try{
+    const z=await makeZip(entries);
+    const name=($('fName').value.trim().replace(/\.zip$/i,'').replace(/[\\/:*?"<>|]/g,'_')||'resized-images')+'.zip';
+    download(z,name);
+  }catch(e){console.error(e);st.className='status err';st.textContent='Could not build the ZIP: '+(e&&e.message||e);}
+}
+
+// ---- wiring ----
+const drop=$('drop'),inp=$('file');
+drop.onclick=()=>inp.click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}};
+inp.onchange=()=>{addFiles([...inp.files]);inp.value='';};
+['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])];if(f.length)addFiles(f);});
+$('btnClear').onclick=()=>{if(busy)return;items.forEach(i=>URL.revokeObjectURL(i.url));items=[];clearResult();renderInputs();};
+$('btnGo').onclick=run;
+$('btnZip').onclick=saveZip;
+document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=settingsChanged);
+
+// percentage
+const setPct=v=>{
+  v=Math.max(1,Math.min(1000,Math.round(+v||0)));
+  $('pctN').value=v;$('pct').value=Math.min(400,Math.max(5,v));$('pctV').textContent=v+'%';
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===v));
+  settingsChanged();
+};
+$('pct').oninput=()=>setPct($('pct').value);
+$('pctN').oninput=()=>{if($('pctN').value!=='')setPct($('pctN').value);};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setPct(b.dataset.p));
+
+// width & height
+$('w').oninput=$('h').oninput=settingsChanged;
+$('btnSwap').onclick=()=>{const a=$('w').value;$('w').value=$('h').value;$('h').value=a;settingsChanged();};
+let lastUnit='px';
+$('unit').onchange=()=>{
+  const u=$('unit').value,dpi=+$('dpi').value||300;
+  for(const id of ['w','h']){
+    const v=+$(id).value;if(!(v>0))continue;
+    const inch=lastUnit==='px'?v/dpi:v/UNIT_PER_IN[lastUnit];
+    $(id).value=u==='px'?Math.round(inch*dpi):+(inch*UNIT_PER_IN[u]).toFixed(u==='mm'?0:2);
+  }
+  lastUnit=u;settingsChanged();
+};
+const setDpi=v=>{$('dpi').value=v;document.querySelectorAll('[data-dpi]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dpi===String(v)));settingsChanged();};
+$('dpi').oninput=()=>setDpi($('dpi').value);
+document.querySelectorAll('[data-dpi]').forEach(b=>b.onclick=()=>setDpi(b.dataset.dpi));
+
+// longest side
+const setLong=v=>{$('long').value=v;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===String(v)));settingsChanged();};
+$('long').oninput=()=>setLong($('long').value);
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLong(b.dataset.l));
+
+// presets
+$('preset').onchange=()=>{presetRot=false;settingsChanged();};
+$('btnRot').onclick=()=>{presetRot=!presetRot;settingsChanged();};
+
+// fit
+document.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{fitBy[modeName()]=b.dataset.fit;settingsChanged();});
+$('anchor').onchange=settingsChanged;
+$('bg').oninput=()=>{$('bgT').checked=false;settingsChanged();};
+$('bgT').onchange=settingsChanged;
+document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{$('bg').value=b.dataset.bg;$('bgT').checked=false;settingsChanged();});
+$('noUp').onchange=settingsChanged;
+
+// output
+document.querySelectorAll('[data-f]').forEach(b=>{
+  if(!CAN[b.dataset.f]&&b.dataset.f!=='auto'){b.disabled=true;b.title="Your browser can't save this format";}
+  b.onclick=()=>{
+    fmtSel=b.dataset.f;
+    document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    settingsChanged();
+  };
+});
+$('q').oninput=settingsChanged;
+$('pattern').oninput=()=>{if(results)renderResults();};
+$('lim').onchange=$('shrink').onchange=$('limU').onchange=settingsChanged;
+$('limN').oninput=settingsChanged;
+document.querySelectorAll('[data-lim]').forEach(b=>b.onclick=()=>{
+  const [n,u]=b.dataset.lim.split('x');
+  $('limN').value=n;$('limU').value=u;$('lim').checked=true;settingsChanged();
+});
+
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,150);});
+renderInputs();
+})();
+</script>
+</body>
+</html>

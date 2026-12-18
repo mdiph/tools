@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microphone Test</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+section.card.off{opacity:.45;pointer-events:none}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button.danger{background:var(--err);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.big{padding:12px 24px;font-size:1rem}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],select{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+label output{float:right;font:700 12.5px "Courier New",monospace;color:var(--accent)}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--field);border:1px solid var(--border);border-radius:10px;flex-wrap:wrap}
+.info{flex:1;min-width:160px}
+.name{font-weight:600;color:var(--heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:12px;color:var(--muted)}
+.acts{display:flex;gap:6px;flex:none;align-items:center;flex-wrap:wrap}
+.item audio{height:36px;max-width:100%}
+.hidden{display:none!important}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice p{margin:0;font-size:13.5px}
+.notice ul{margin:0;padding:0;list-style:none;font-size:13.5px}
+.notice li{position:relative;padding-left:22px;margin-top:4px}
+.notice li::before{position:absolute;left:2px;top:0;font-weight:700}
+.notice li.keep::before{content:"✓";color:var(--ok)}
+.notice li.chg::before{content:"!";left:6px;color:var(--warn)}
+.notice li.lose::before{content:"✕";color:var(--err)}
+.notice li.tip::before{content:"→";color:var(--accent)}
+/* meter */
+.meter{position:relative;height:34px;border-radius:8px;background:var(--field);border:1px solid var(--border);overflow:hidden}
+.meter .fill{position:absolute;inset:0;background:linear-gradient(to right,var(--ok) 0 80%,var(--warn) 80% 95%,var(--err) 95%);clip-path:inset(0 100% 0 0)}
+.meter .pk{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--heading);left:0;opacity:0}
+.meter .zone{position:absolute;top:0;bottom:0;border-left:1px dashed var(--border);pointer-events:none}
+.meter.ch{height:12px;border-radius:5px;margin-top:4px}
+.scale{position:relative;height:18px;font:11px "Courier New",monospace;color:var(--muted)}
+.scale span{position:absolute;transform:translateX(-50%);top:2px}
+.scale span:first-child{transform:none} .scale span:last-child{transform:translateX(-100%)}
+.chrow{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:center;font:700 12px "Courier New",monospace;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.stat{padding:12px 14px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.stat .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{font-size:1.25rem;color:var(--heading);font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font:700 12px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.err{background:var(--err-soft);color:var(--err)}
+.pill.big{font-size:14px;padding:4px 12px}
+.clip{display:inline-flex;align-items:center;gap:6px;font:700 12px "Courier New",monospace;color:var(--muted)}
+.clip i{width:12px;height:12px;border-radius:50%;background:var(--border)}
+.clip.on{color:var(--err)} .clip.on i{background:var(--err);box-shadow:0 0 0 4px var(--err-soft)}
+.viz{position:relative;height:220px;border:1px solid var(--border);border-radius:8px;background:var(--field);overflow:hidden}
+.viz canvas{display:block;width:100%;height:100%}
+.viz .cap{position:absolute;top:8px;left:8px;padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:600 11.5px/1.6 system-ui,sans-serif;pointer-events:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;color:var(--heading);overflow-wrap:anywhere}
+.prog{height:8px;border-radius:99px;background:var(--field);border:1px solid var(--border);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+.phase{margin-top:14px;padding:16px 18px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft)}
+.phase b{display:block;color:var(--heading);font-size:1.05rem}
+.phase q{display:block;margin-top:6px;font-style:italic;color:var(--heading)}
+.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--err);margin-right:8px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.2}}
+.timer{font:700 1.1rem "Courier New",monospace;color:var(--heading);font-variant-numeric:tabular-nums}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ol,.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fmts div{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13px}
+.fmts b{display:block;color:var(--heading);font-size:.95rem;margin-bottom:2px}
+@media(max-width:640px){.viz{height:170px}section.card{padding:18px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <header>
+    <h1>Microphone Test</h1>
+    <p>Check that the microphone on your laptop, headset, webcam or USB mic works before a call or recording. See live levels, hear yourself, run a quick quality check and record a sample to play back.</p>
+    <span class="badge-local">runs 100% in your browser · no audio is uploaded</span>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Turn on your microphone</h2>
+    <div class="row" style="margin-top:0">
+      <button class="big" id="btnStart">Start microphone test</button>
+      <button class="ghost hidden" id="btnStop">Stop</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <div class="notice hidden" id="errBox" aria-live="polite"></div>
+
+    <div class="grid2" style="margin-top:16px">
+      <div>
+        <label for="dev">Microphone</label>
+        <select id="dev" disabled><option>Start the test to see your microphones</option></select>
+        <p class="hint" id="devHint">Your browser will ask for permission first.</p>
+      </div>
+      <div>
+        <label>Sound processing</label>
+        <div class="seg" role="group" aria-label="Sound processing">
+          <button class="ghost mini" id="pEC" aria-pressed="false" title="Removes sound from your speakers that the mic picks up again">Echo cancellation</button>
+          <button class="ghost mini" id="pNS" aria-pressed="false" title="Filters out steady background noise like fans">Noise suppression</button>
+          <button class="ghost mini" id="pAGC" aria-pressed="false" title="Automatically turns the volume up or down">Auto volume</button>
+        </div>
+        <p class="hint">All off = the raw sound of your mic. Video call apps usually turn these on: switch them on to hear roughly what others hear.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card off" id="s2">
+    <h2><span class="n">2</span> Speak and watch the level</h2>
+    <div class="row" style="margin:0 0 8px;justify-content:space-between">
+      <span><span class="pill big" id="verdict">–</span></span>
+      <span class="clip" id="clip" title="Lights up when the sound is so loud it gets cut off (distorted)"><i></i>CLIP <span id="clipN">0</span></span>
+    </div>
+    <div class="meter" id="meter" role="meter" aria-label="Microphone level" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60">
+      <div class="fill" id="mFill"></div>
+      <div class="pk" id="mPk"></div>
+    </div>
+    <div class="scale" aria-hidden="true">
+      <span style="left:0">-60</span><span style="left:20%">-48</span><span style="left:40%">-36</span><span style="left:60%">-24</span><span style="left:80%">-12</span><span style="left:90%">-6</span><span style="left:100%">0 dB</span>
+    </div>
+    <div id="chWrap" class="hidden">
+      <div class="chrow"><span>L</span><div class="meter ch"><div class="fill" id="mL"></div></div></div>
+      <div class="chrow"><span>R</span><div class="meter ch"><div class="fill" id="mR"></div></div></div>
+      <p class="hint" id="chHint">Your mic sends two channels (stereo). Both bars should move together.</p>
+    </div>
+    <p class="hint">Aim for the <b style="color:var(--ok)">green</b> area when talking normally, peaks reaching into <b style="color:var(--warn)">yellow</b>. <b style="color:var(--err)">Red</b> means it's too loud and will sound distorted.</p>
+
+    <div class="stats">
+      <div class="stat"><span class="lab">Level now</span><b id="vNow">–</b><small>dBFS, average</small></div>
+      <div class="stat"><span class="lab">Peak</span><b id="vPk">–</b><small>loudest moment, held</small></div>
+      <div class="stat"><span class="lab">Pitch</span><b id="vHz">–</b><small id="vNote">strongest tone</small></div>
+      <div class="stat"><span class="lab">Session max</span><b id="vMax">–</b><small><button class="ghost mini" id="btnReset" style="margin-top:2px">Reset</button></small></div>
+    </div>
+
+    <h3 class="sub">See the sound</h3>
+    <div class="seg" role="group" aria-label="Visualisation">
+      <button class="ghost mini" data-v="wave" aria-pressed="true">Waveform</button>
+      <button class="ghost mini" data-v="spec" aria-pressed="false">Frequencies</button>
+      <button class="ghost mini" data-v="gram" aria-pressed="false">Spectrogram</button>
+      <button class="ghost mini" id="btnFreeze" aria-pressed="false">Pause</button>
+    </div>
+    <div class="viz" style="margin-top:8px"><canvas id="cv" aria-label="Live sound visualisation" role="img"></canvas><span class="cap" id="vizCap">Waveform</span></div>
+    <p class="hint" id="vizHint"></p>
+
+    <h3 class="sub">Hear yourself</h3>
+    <div class="notice warn" style="margin-top:0"><p><b>Use headphones.</b> With speakers the mic picks up its own sound and you get a loud squeal (feedback).</p></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <label for="monVol">Volume <output id="monVolV">80%</output></label>
+        <input type="range" id="monVol" min="0" max="200" step="5" value="80">
+      </div>
+      <div>
+        <label for="monDelay">Delay <output id="monDelayV">none</output></label>
+        <input type="range" id="monDelay" min="0" max="2" step="0.25" value="0">
+      </div>
+    </div>
+    <div class="row">
+      <button class="ghost" id="btnMon" aria-pressed="false">Listen to my microphone</button>
+      <span class="hint" style="margin:0">A delay of about 1 second makes it easier to hear yourself like others hear you.</span>
+    </div>
+
+    <h3 class="sub">Microphone details</h3>
+    <dl class="kv" id="details"></dl>
+  </section>
+
+  <section class="card off" id="s3">
+    <h2><span class="n">3</span> Run a quality check</h2>
+    <p class="hint" style="margin-top:0">Takes 10 seconds. First stay quiet so the background noise can be measured, then read a sentence out loud at your normal speaking volume, sitting where you usually do during calls.</p>
+    <div class="row">
+      <button class="big" id="btnTest">Start quality check</button>
+      <button class="ghost hidden" id="btnTestCancel">Cancel</button>
+    </div>
+    <div class="phase hidden" id="phase" aria-live="polite">
+      <b id="phaseT"></b>
+      <span id="phaseD" class="status"></span>
+      <q id="phaseQ" class="hidden"></q>
+      <div class="prog"><i id="phaseP"></i></div>
+    </div>
+    <div id="testRes" class="hidden">
+      <div class="row" style="margin-top:16px"><span class="status">Overall</span><span class="pill big" id="tAll"></span></div>
+      <div class="stats">
+        <div class="stat"><span class="lab">Background noise</span><b id="tNoise"></b><small id="tNoiseS"></small></div>
+        <div class="stat"><span class="lab">Voice level</span><b id="tVoice"></b><small id="tVoiceS"></small></div>
+        <div class="stat"><span class="lab">Voice vs. noise</span><b id="tSnr"></b><small id="tSnrS"></small></div>
+        <div class="stat"><span class="lab">Loudest peak</span><b id="tPeak"></b><small id="tPeakS"></small></div>
+      </div>
+      <div class="notice" id="tNotes"></div>
+    </div>
+  </section>
+
+  <section class="card off" id="s4">
+    <h2><span class="n">4</span> Record and play back</h2>
+    <p class="hint" style="margin-top:0">Record a short sample, then listen to it with headphones. This is the most honest test: it's exactly what your mic captures with the current settings.</p>
+    <div class="row">
+      <button class="big" id="btnRec">● Start recording</button>
+      <span class="timer hidden" id="recTime"><span class="rec-dot"></span><span id="recT">0:00</span></span>
+      <span class="status" id="recSt"></span>
+    </div>
+    <p class="hint">Recordings stop automatically after 10 minutes. They only exist in this tab until you download them.</p>
+    <div class="list" id="recList"></div>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> How the microphone test works</h2>
+    <p>Your browser hands the sound from your microphone straight to this page. Everything (the meter, the graphs, the quality check and recordings) is calculated on your device. Nothing is sent anywhere, and the microphone turns off when you press Stop or close the tab.</p>
+    <h3>What the numbers mean</h3>
+    <div class="fmts">
+      <div><b>dBFS</b>Decibels below the loudest sound the mic can record. 0 dB is the maximum; -20 dB is a healthy talking level; -60 dB is close to silence.</div>
+      <div><b>Peak &amp; clipping</b>The loudest short moment. If it hits 0 dB the sound is cut off ("clipped") and sounds harsh. Move back or lower the input volume.</div>
+      <div><b>Background noise</b>How loud the room and the mic itself are when you say nothing. Lower is better: below -60 dB is excellent, above -40 dB is noisy.</div>
+      <div><b>Voice vs. noise</b>The gap between your voice and the background (signal-to-noise ratio). Above 30 dB sounds clean, under 15 dB sounds noisy.</div>
+    </div>
+
+    <h3>Microphone not working?</h3>
+    <ul>
+      <li><b>Nothing moves at all:</b> check for a mute switch or key on your laptop, headset cable or USB mic (often a key with a crossed-out mic, like F4 or Fn+F4). Some headsets mute when the boom arm is raised.</li>
+      <li><b>Permission blocked:</b> click the lock or settings icon next to the address bar, allow the microphone, and reload the page.</li>
+      <li><b>Windows:</b> Settings → Privacy &amp; security → Microphone: turn on "Microphone access" and "Let desktop apps access your microphone". Under Settings → System → Sound → Input, pick the right device and check its volume.</li>
+      <li><b>macOS:</b> System Settings → Privacy &amp; Security → Microphone: enable your browser, then restart it. Pick the input under System Settings → Sound → Input.</li>
+      <li><b>Linux:</b> open your sound settings or <code>pavucontrol</code>, choose the input device and make sure it isn't muted.</li>
+      <li><b>"Microphone is in use":</b> close other apps that may be holding it (Zoom, Teams, Discord, OBS, another browser tab), then try again.</li>
+      <li><b>Wrong microphone:</b> pick another one from the list above. Laptops often show the built-in mic, a webcam mic and a headset mic separately.</li>
+      <li><b>Very quiet:</b> raise the input volume in your system settings, move closer (a hand's width to an arm's length), or turn on Auto volume to see if that helps.</li>
+      <li><b>Only one stereo side works:</b> often normal for a mono mic plugged into a stereo input. Video calls use mono, so it usually doesn't matter.</li>
+    </ul>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li>The microphone list only shows names after you allow access. That's a browser privacy rule.</li>
+      <li>Noise suppression makes background noise look very low in the quality check. Run the check with it off to see the real noise of your mic and room.</li>
+      <li>Bluetooth headsets often switch to a lower-quality "headset" mode while the microphone is on. That's why music can sound worse during the test.</li>
+      <li>Recordings are saved as WebM/Ogg (Opus) or MP4, depending on your browser. Use "WAV" for a file every app can open.</li>
+    </ul>
+  </section>
+
+  <footer>Microphone Test · static page, works offline once saved</footer>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const toDb=v=>v>0?Math.max(-100,20*Math.log10(v)):-100;
+const fmtDb=d=>d<=-99?'−∞':(d<0?'−':'')+Math.abs(d).toFixed(1);
+const fmtT=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const fmtB=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
+const NOTES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const noteOf=f=>{const n=Math.round(12*Math.log2(f/440)+69);return NOTES[(n%12+12)%12]+(Math.floor(n/12)-1);};
+const AC=window.AudioContext||window.webkitAudioContext;
+
+let stream=null,track=null,ctx=null,src=null,an=null,anL=null,anR=null,split=null,monGain=null,monDelay=null;
+let raf=0,tbuf,fbuf,tbufL,tbufR,stereo=false,starting=false,devId='',lastT=0,lastText=0;
+let disp=-100,pkHold=-100,pkTime=0,sesMax=-100,clipN=0,clipOn=false,clipT=0,wasClip=false;
+let viz='wave',frozen=false,monOn=false,test=null,rec=null,recs=[],recN=0;
+const proc={ec:false,ns:false,agc:false};
+
+// ---------- start / stop ----------
+function showErr(title,body,cls){
+  const b=$('errBox');b.className='notice '+(cls||'err');b.innerHTML='';
+  b.append(el('h3',null,title));
+  if(Array.isArray(body)){const ul=el('ul');for(const t of body)ul.append(el('li','tip',t));b.append(ul);}
+  else b.append(el('p',null,body));
+}
+const hideErr=()=>$('errBox').className='notice hidden';
+
+async function start(){
+  if(starting)return;
+  hideErr();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    showErr('Your browser can\'t use the microphone here','Microphone access only works on secure pages (https:// or localhost) in a modern browser such as Chrome, Edge, Firefox or Safari. Open this page over https or from localhost and try again.');
+    return;
+  }
+  starting=true;
+  const st=$('status');st.className='status';st.innerHTML='<span class="spin"></span>Waiting for permission…';
+  $('btnStart').disabled=true;
+  if(rec)await stopRec();
+  cancelTest();
+  stopStream();
+  const c={echoCancellation:proc.ec,noiseSuppression:proc.ns,autoGainControl:proc.agc,channelCount:{ideal:2}};
+  if(devId)c.deviceId={exact:devId};
+  try{
+    let s;
+    try{s=await navigator.mediaDevices.getUserMedia({audio:c});}
+    catch(e){
+      if(e.name==='OverconstrainedError'&&devId){devId='';delete c.deviceId;s=await navigator.mediaDevices.getUserMedia({audio:c});}
+      else if(e.name==='OverconstrainedError'){s=await navigator.mediaDevices.getUserMedia({audio:true});}
+      else throw e;
+    }
+    stream=s;track=s.getAudioTracks()[0];
+    if(!track)throw Object.assign(new Error('no audio track'),{name:'NotFoundError'});
+    await setupAudio();
+    track.onended=()=>{if(stream&&stream.getAudioTracks()[0]===track){stopAll();showErr('The microphone stopped','It was unplugged, turned off, or taken over by another app. Plug it back in or choose another microphone, then press Start again.','warn');}};
+    track.onmute=()=>{st.className='status warn';st.textContent='The system has paused the microphone (muted or in use elsewhere).';};
+    track.onunmute=()=>{st.className='status ok';st.textContent='Microphone is on. Say something!';};
+    devId=track.getSettings().deviceId||devId;
+    showDetails();
+    {const sel=$('dev');sel.innerHTML='';const o=el('option',null,track.label||'Current microphone');o.value=devId;sel.append(o);}
+    listDevices();
+    st.className='status ok';st.textContent=track.muted?'Microphone connected but muted by the system.':'Microphone is on. Say something!';
+    $('btnStart').textContent='Restart';$('btnStop').classList.remove('hidden');
+    ['s2','s3','s4'].forEach(id=>$(id).classList.remove('off'));
+    resetStats();
+  }catch(e){
+    console.error(e);stopAll();
+    st.className='status err';st.textContent='Could not start the microphone.';
+    const n=e&&e.name;
+    if(n==='NotAllowedError'||n==='SecurityError')showErr('Microphone access was blocked',[
+      'Click the lock or settings icon next to the address bar, set Microphone to "Allow", then press Start again (you may need to reload the page).',
+      'If you never saw a permission prompt, your operating system may be blocking the browser: see "Microphone not working?" below.']);
+    else if(n==='NotFoundError'||n==='DevicesNotFoundError')showErr('No microphone found',[
+      'Plug in a headset or USB mic, or check that the built-in microphone isn\'t disabled in your system settings.',
+      'Desktop PCs often have no built-in microphone at all.']);
+    else if(n==='NotReadableError'||n==='TrackStartError'||n==='AbortError')showErr('The microphone couldn\'t be opened',[
+      'Another app may be using it exclusively: close Zoom, Teams, Discord, OBS or other tabs and try again.',
+      'Unplug and replug the mic, or restart the browser.']);
+    else showErr('Something went wrong',`Your browser reported: ${e&&e.message||e}. Try another microphone or reload the page.`);
+  }finally{starting=false;$('btnStart').disabled=false;}
+}
+
+async function setupAudio(){
+  ctx=new AC();
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{}); // don't block: some browsers only resolve after another click
+  src=ctx.createMediaStreamSource(stream);
+  an=ctx.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.6;an.minDecibels=-100;an.maxDecibels=-10;
+  src.connect(an);
+  const set=track.getSettings();
+  stereo=(set.channelCount||1)>=2;
+  if(stereo){
+    split=ctx.createChannelSplitter(2);src.connect(split);
+    anL=ctx.createAnalyser();anR=ctx.createAnalyser();anL.fftSize=anR.fftSize=2048;
+    split.connect(anL,0);split.connect(anR,1);
+    tbufL=new Float32Array(anL.fftSize);tbufR=new Float32Array(anR.fftSize);
+  }
+  $('chWrap').classList.toggle('hidden',!stereo);
+  monDelay=ctx.createDelay(3);monDelay.delayTime.value=+$('monDelay').value;
+  monGain=ctx.createGain();monGain.gain.value=0;
+  src.connect(monDelay);monDelay.connect(monGain);monGain.connect(ctx.destination);
+  if(monOn)monGain.gain.value=+$('monVol').value/100;
+  tbuf=new Float32Array(an.fftSize);fbuf=new Float32Array(an.frequencyBinCount);
+  sizeCanvas();
+  lastT=performance.now();
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+}
+
+function stopStream(){
+  cancelAnimationFrame(raf);raf=0;
+  if(stream){stream.getTracks().forEach(t=>{t.onended=null;t.stop();});}
+  stream=track=null;
+  if(ctx){ctx.close().catch(()=>{});}
+  ctx=src=an=anL=anR=split=monGain=monDelay=null;
+}
+async function stopAll(){
+  if(rec)await stopRec();
+  cancelTest();stopStream();
+  ['s2','s3','s4'].forEach(id=>$(id).classList.add('off'));
+  $('btnStop').classList.add('hidden');$('btnStart').textContent='Start microphone test';
+  $('status').className='status';$('status').textContent='Microphone is off.';
+  $('mFill').style.clipPath='inset(0 100% 0 0)';$('mPk').style.opacity=0;
+}
+
+// ---------- devices ----------
+async function listDevices(){
+  let list=[];
+  try{list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');}catch(e){}
+  const sel=$('dev');sel.innerHTML='';
+  // Chrome lists a "default" and "communications" alias in addition to the real devices
+  const real=list.filter(d=>d.deviceId!=='default'&&d.deviceId!=='communications');
+  const shown=real.length?real:list;
+  const def=list.find(d=>d.deviceId==='default');
+  shown.forEach((d,i)=>{
+    const o=el('option',null,d.label||`Microphone ${i+1}`);o.value=d.deviceId;
+    if(def&&def.groupId===d.groupId&&def.label.includes(d.label))o.textContent+=' (system default)';
+    sel.append(o);
+  });
+  const cur=shown.find(d=>d.deviceId===devId)||(def&&shown.find(d=>d.groupId===def.groupId))||shown[0];
+  if(cur){sel.value=cur.deviceId;}
+  sel.disabled=!stream||!shown.length;
+  $('devHint').textContent=shown.length?`${shown.length} microphone${shown.length>1?'s':''} found. Switching restarts the test.`:'No microphones found.';
+}
+$('dev').onchange=()=>{devId=$('dev').value;start();};
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)
+  navigator.mediaDevices.addEventListener('devicechange',()=>{if(stream)listDevices();});
+
+function showDetails(){
+  const s=track.getSettings(),dl=$('details');dl.innerHTML='';
+  const on=v=>v===true?'on':v===false?'off':'not reported';
+  const rows=[
+    ['Device',track.label||'Unknown'],
+    ['Sample rate',s.sampleRate?`${(s.sampleRate/1000).toFixed(s.sampleRate%1000?1:0)} kHz`:`${(ctx.sampleRate/1000).toFixed(1)} kHz (processing)`],
+    ['Channels',s.channelCount?(s.channelCount>=2?`${s.channelCount} (stereo)`:'1 (mono)'):'not reported'],
+    ['Bit depth',s.sampleSize?`${s.sampleSize}-bit`:'not reported'],
+    ['Latency',s.latency!=null?`${Math.round(s.latency*1000)} ms`:ctx.baseLatency?`~${Math.round(ctx.baseLatency*1000)} ms (audio engine)`:'not reported'],
+    ['Echo cancellation',on(s.echoCancellation)],
+    ['Noise suppression',on(s.noiseSuppression)],
+    ['Auto volume',on(s.autoGainControl)]
+  ];
+  for(const [k,v] of rows){dl.append(el('dt',null,k),el('dd',null,v));}
+  const ign=[];
+  if(s.echoCancellation!=null&&s.echoCancellation!==proc.ec)ign.push('echo cancellation');
+  if(s.noiseSuppression!=null&&s.noiseSuppression!==proc.ns)ign.push('noise suppression');
+  if(s.autoGainControl!=null&&s.autoGainControl!==proc.agc)ign.push('auto volume');
+  if(ign.length){dl.append(el('dt',null,'Note'),el('dd',null,`Your browser or device didn't accept the setting for ${ign.join(', ')}.`));}
+}
+
+// processing toggles
+[['pEC','ec'],['pNS','ns'],['pAGC','agc']].forEach(([id,k])=>{
+  $(id).onclick=()=>{proc[k]=!proc[k];$(id).setAttribute('aria-pressed',proc[k]);if(stream)start();};
+});
+
+// ---------- live loop ----------
+function resetStats(){disp=-100;pkHold=-100;sesMax=-100;clipN=0;$('clipN').textContent='0';$('vMax').textContent='–';}
+$('btnReset').onclick=resetStats;
+
+function rmsPeak(buf){
+  let s=0,p=0;
+  for(let i=0;i<buf.length;i++){const v=buf[i];s+=v*v;const a=v<0?-v:v;if(a>p)p=a;}
+  return [Math.sqrt(s/buf.length),p];
+}
+const pct=db=>Math.max(0,Math.min(100,(db+60)/60*100));
+
+function frame(t){
+  raf=requestAnimationFrame(frame);
+  const dt=Math.min(.1,(t-lastT)/1000);lastT=t;
+  an.getFloatTimeDomainData(tbuf);
+  const [rms,pk]=rmsPeak(tbuf),db=toDb(rms),pdb=toDb(pk);
+  // meter ballistics: fast attack, 24 dB/s release
+  disp=db>disp?db:Math.max(db,disp-24*dt);
+  if(pdb>=pkHold){pkHold=pdb;pkTime=t;}else if(t-pkTime>1500)pkHold=Math.max(pdb,pkHold-20*dt);
+  if(pdb>sesMax)sesMax=pdb;
+  const isClip=pk>=.99;
+  if(isClip){if(!wasClip){clipN++;$('clipN').textContent=clipN;}clipT=t;}
+  wasClip=isClip;
+  const co=t-clipT<1000;if(co!==clipOn){clipOn=co;$('clip').classList.toggle('on',co);}
+  $('mFill').style.clipPath=`inset(0 ${100-pct(disp)}% 0 0)`;
+  const pp=$('mPk');pp.style.left=pct(pkHold)+'%';pp.style.opacity=pkHold>-60?1:0;
+  if(stereo){
+    anL.getFloatTimeDomainData(tbufL);anR.getFloatTimeDomainData(tbufR);
+    $('mL').style.clipPath=`inset(0 ${100-pct(toDb(rmsPeak(tbufL)[0]))}% 0 0)`;
+    $('mR').style.clipPath=`inset(0 ${100-pct(toDb(rmsPeak(tbufR)[0]))}% 0 0)`;
+  }
+  const needFreq=viz!=='wave'||t-lastText>120;
+  if(needFreq)an.getFloatFrequencyData(fbuf);
+  if(t-lastText>120){lastText=t;updateText(disp,pkHold,db);}
+  if(test)testFrame(t,rms,pk,db);
+  if(!frozen)draw();
+}
+
+function levelWord(db,pk){
+  if(pk>=-0.5)return ['Too loud: clipping','err'];
+  if(db<-60)return ['Silent','err'];
+  if(db<-45)return ['Very quiet','warn'];
+  if(db<-32)return ['Quiet','warn'];
+  if(db<-8)return ['Good level','ok'];
+  return ['Loud','warn'];
+}
+function updateText(d,ph,db){
+  $('vNow').textContent=fmtDb(d);
+  $('vPk').textContent=fmtDb(ph);
+  $('vMax').textContent=fmtDb(sesMax);
+  $('meter').setAttribute('aria-valuenow',Math.round(Math.max(-60,d)));
+  const [w,c]=levelWord(d,ph);const v=$('verdict');v.textContent=w;v.className='pill big '+c;
+  // strongest tone 60 Hz – 4 kHz
+  const hz=dominant();
+  if(hz&&db>-50){$('vHz').textContent=Math.round(hz)+' Hz';$('vNote').textContent='note '+noteOf(hz);}
+  else{$('vHz').textContent='–';$('vNote').textContent='strongest tone';}
+}
+function dominant(){
+  const bw=ctx.sampleRate/an.fftSize,lo=Math.ceil(60/bw),hi=Math.min(fbuf.length-2,Math.floor(4000/bw));
+  let bi=-1,bv=-Infinity;
+  for(let i=lo;i<=hi;i++)if(fbuf[i]>bv){bv=fbuf[i];bi=i;}
+  if(bi<1||bv<-75)return 0;
+  const a=fbuf[bi-1],b=fbuf[bi],c=fbuf[bi+1],den=a-2*b+c,off=den?.5*(a-c)/den:0;
+  return (bi+Math.max(-.5,Math.min(.5,off)))*bw;
+}
+
+// ---------- visualisation ----------
+const cv=$('cv'),g=cv.getContext('2d');
+let W=0,H=0,dpr=1,colors={},xBins=null,yBins=null,gramImg=null;
+const off=document.createElement('canvas'),og=off.getContext('2d');
+const GRAM_BG='rgb(14,14,28)',clearGram=()=>{og.fillStyle=GRAM_BG;og.fillRect(0,0,W,H);};
+const LUT=(()=>{ // dark → purple → orange → yellow
+  const stops=[[0,[14,14,28]],[.3,[70,20,110]],[.55,[180,45,90]],[.78,[245,130,40]],[1,[252,240,160]]],o=new Uint8ClampedArray(256*3);
+  for(let i=0;i<256;i++){const v=i/255;let k=0;while(k<stops.length-2&&v>stops[k+1][0])k++;
+    const [p0,c0]=stops[k],[p1,c1]=stops[k+1],f=(v-p0)/(p1-p0);
+    for(let j=0;j<3;j++)o[i*3+j]=c0[j]+(c1[j]-c0[j])*f;}
+  return o;
+})();
+function readColors(){
+  const s=getComputedStyle(document.documentElement);
+  for(const k of ['accent','muted','border','heading','ok','warn','err'])colors[k]=s.getPropertyValue('--'+k).trim();
+}
+readColors();
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();draw(true);});
+const FMIN=40;
+function fmax(){return Math.min(ctx?ctx.sampleRate/2:24000,16000);}
+function sizeCanvas(){
+  dpr=window.devicePixelRatio||1;
+  W=Math.max(1,Math.round(cv.clientWidth*dpr));H=Math.max(1,Math.round(cv.clientHeight*dpr));
+  cv.width=W;cv.height=H;off.width=W;off.height=H;clearGram();
+  if(!an)return;
+  const bw=ctx.sampleRate/an.fftSize,lf=Math.log(FMIN),hf=Math.log(fmax());
+  // for each pixel column/row, the range of FFT bins it covers (log scale)
+  const mk=n=>{const a=new Uint16Array(n*2);for(let i=0;i<n;i++){
+    const f0=Math.exp(lf+(hf-lf)*i/n),f1=Math.exp(lf+(hf-lf)*(i+1)/n);
+    a[i*2]=Math.max(1,Math.floor(f0/bw));a[i*2+1]=Math.max(a[i*2]+1,Math.ceil(f1/bw));}return a;};
+  xBins=mk(W);yBins=mk(H);
+  gramImg=og.createImageData(1,H);
+}
+function binMax(arr,i){let m=-200;for(let b=arr[i*2],e=Math.min(arr[i*2+1],fbuf.length);b<e;b++)if(fbuf[b]>m)m=fbuf[b];return m;}
+function freqLabels(vertical){
+  g.font=`${11*dpr}px "Courier New",monospace`;g.fillStyle=vertical?'rgba(255,255,255,.7)':colors.muted;
+  const lf=Math.log(FMIN),hf=Math.log(fmax());
+  for(const f of [100,250,500,1000,2000,4000,8000]){
+    const p=(Math.log(f)-lf)/(hf-lf),lab=f>=1000?f/1000+'k':String(f);
+    if(vertical){const y=H-p*H;g.fillText(lab,W-g.measureText(lab).width-6*dpr,y+4*dpr);}
+    else{const x=p*W;g.fillStyle=colors.border;g.fillRect(x,0,1,H);g.fillStyle=colors.muted;g.fillText(lab,x+3*dpr,H-6*dpr);}
+  }
+}
+function draw(force){
+  if(!an||!W)return;
+  if(viz==='wave'){
+    g.clearRect(0,0,W,H);
+    g.fillStyle=colors.border;g.fillRect(0,H/2,W,1);
+    // find a rising zero crossing so the wave stays steady
+    let s=0;for(let i=1;i<tbuf.length/2;i++)if(tbuf[i-1]<0&&tbuf[i]>=0){s=i;break;}
+    const n=Math.min(2048,tbuf.length-s);
+    g.strokeStyle=colors.accent;g.lineWidth=1.5*dpr;g.beginPath();
+    for(let x=0;x<W;x++){const v=tbuf[s+Math.floor(x/W*n)];const y=H/2-v*H*.46;x?g.lineTo(x,y):g.moveTo(x,y);}
+    g.stroke();
+  }else if(viz==='spec'){
+    g.clearRect(0,0,W,H);
+    freqLabels(false);
+    g.beginPath();g.moveTo(0,H);
+    for(let x=0;x<W;x++){const v=(binMax(xBins,x)+100)/90;g.lineTo(x,H-Math.max(0,Math.min(1,v))*H);}
+    g.lineTo(W,H);g.closePath();
+    g.globalAlpha=.25;g.fillStyle=colors.accent;g.fill();g.globalAlpha=1;
+    g.strokeStyle=colors.accent;g.lineWidth=1.5*dpr;g.stroke();
+  }else{
+    if(force)clearGram();
+    const step=Math.max(1,Math.round(dpr));
+    og.drawImage(off,step,0,W-step,H,0,0,W-step,H);
+    const d=gramImg.data;
+    for(let y=0;y<H;y++){
+      const v=Math.max(0,Math.min(255,Math.round((binMax(yBins,H-1-y)+100)/80*255)))*3,o=y*4;
+      d[o]=LUT[v];d[o+1]=LUT[v+1];d[o+2]=LUT[v+2];d[o+3]=255;
+    }
+    for(let k=0;k<step;k++)og.putImageData(gramImg,W-step+k,0);
+    g.drawImage(off,0,0);
+    freqLabels(true);
+  }
+}
+const VIZ={wave:['Waveform','The shape of the sound over a few milliseconds. A flat line means silence; bigger swings mean louder sound.'],
+  spec:['Frequencies','How loud each pitch is, from deep (left) to high (right). Voices sit mostly between 100 Hz and 4 kHz. A constant bump at 50 or 60 Hz is electrical hum.'],
+  gram:['Spectrogram','Frequencies over time: newest on the right, low pitches at the bottom. Bright = loud. Steady horizontal lines are hums or whines from fans and electronics.']};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+  viz=b.dataset.v;
+  document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('vizCap').textContent=VIZ[viz][0];$('vizHint').textContent=VIZ[viz][1];
+  draw(true);
+});
+$('vizHint').textContent=VIZ.wave[1];
+$('btnFreeze').onclick=()=>{frozen=!frozen;$('btnFreeze').setAttribute('aria-pressed',frozen);$('btnFreeze').textContent=frozen?'Resume':'Pause';};
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{sizeCanvas();draw(true);},150);});
+
+// ---------- monitoring ----------
+function setMon(on){
+  monOn=on;
+  $('btnMon').setAttribute('aria-pressed',on);
+  $('btnMon').textContent=on?'Stop listening':'Listen to my microphone';
+  if(monGain&&ctx)monGain.gain.setTargetAtTime(on?+$('monVol').value/100:0,ctx.currentTime,.02);
+}
+$('btnMon').onclick=()=>setMon(!monOn);
+$('monVol').oninput=()=>{$('monVolV').textContent=$('monVol').value+'%';if(monOn)setMon(true);};
+$('monDelay').oninput=()=>{const v=+$('monDelay').value;$('monDelayV').textContent=v?v+' s':'none';
+  if(monDelay&&ctx)monDelay.delayTime.setTargetAtTime(v,ctx.currentTime,.02);};
+
+// ---------- quality check ----------
+const SENTENCES=['The quick brown fox jumps over the lazy dog, then naps in the warm afternoon sun.',
+  'Please call Stella and ask her to bring these things with her from the store.',
+  'She sells sea shells by the sea shore, and the shells she sells are surely sea shells.',
+  'A good microphone makes every meeting easier, so let\'s check how this one sounds.'];
+const QUIET=3000,TALK=6000;
+function startTest(){
+  if(!an)return;
+  test={t0:performance.now(),phase:'quiet',quiet:[],talk:[],peak:0,clips:0,wasClip:false,zeros:0,frames:0};
+  $('testRes').classList.add('hidden');$('phase').classList.remove('hidden');
+  $('btnTest').classList.add('hidden');$('btnTestCancel').classList.remove('hidden');
+  $('phaseQ').textContent=SENTENCES[Math.floor(Math.random()*SENTENCES.length)];
+  setPhaseText();
+}
+function setPhaseText(){
+  if(test.phase==='quiet'){$('phaseT').textContent='1 / 2 · Stay quiet…';$('phaseD').textContent='Measuring background noise. Don\'t speak or type.';$('phaseQ').classList.add('hidden');}
+  else{$('phaseT').textContent='2 / 2 · Now read this out loud, at your normal volume:';$('phaseD').textContent='';$('phaseQ').classList.remove('hidden');}
+}
+function cancelTest(){
+  test=null;
+  $('phase').classList.add('hidden');$('btnTest').classList.remove('hidden');$('btnTestCancel').classList.add('hidden');
+}
+function testFrame(t,rms,pk){
+  const e=t-test.t0;test.frames++;
+  if(rms===0)test.zeros++;
+  if(test.phase==='quiet'){
+    test.quiet.push(rms);
+    $('phaseP').style.width=Math.min(100,e/QUIET*100)+'%';
+    if(e>=QUIET){test.phase='talk';test.t0=t;setPhaseText();}
+  }else{
+    test.talk.push(rms);
+    if(pk>test.peak)test.peak=pk;
+    const c=pk>=.99;if(c&&!test.wasClip)test.clips++;test.wasClip=c;
+    $('phaseP').style.width=Math.min(100,e/TALK*100)+'%';
+    if(e>=TALK)finishTest();
+  }
+}
+const pctl=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.min(s.length-1,Math.floor(p*s.length))]:0;};
+function finishTest(){
+  const r=test;cancelTest();
+  // skip the first few frames after a phase switch (reaction time / analyser window)
+  const quiet=r.quiet.slice(Math.floor(r.quiet.length*.15)),talk=r.talk.slice(Math.floor(r.talk.length*.1));
+  const noise=toDb(pctl(quiet,.5));
+  // voice level: average of the louder half of frames (ignores pauses between words)
+  const loud=[...talk].sort((a,b)=>b-a).slice(0,Math.max(1,Math.floor(talk.length/2)));
+  const voice=toDb(Math.sqrt(loud.reduce((s,v)=>s+v*v,0)/loud.length));
+  const peak=toDb(r.peak),snr=voice-noise;
+  const allZero=r.zeros>=r.frames*.95;
+  const set=track?track.getSettings():{};
+  const out=[];let score=3; // 3 good, 2 ok, 1 poor, 0 fail
+  const tile=(id,val,txt,cls)=>{$(id).textContent=val;const s=$(id+'S');s.textContent=txt;s.style.color=cls?`var(--${cls})`:'';};
+
+  if(allZero){
+    tile('tNoise','−∞','digital silence','err');tile('tVoice','−∞','nothing received','err');tile('tSnr','–','','');tile('tPeak','−∞','','');
+    out.push(['lose','The microphone sent pure silence: not even the faint hiss every real mic has.'],
+      ['tip','It is almost certainly muted: check for a mute key or switch on your laptop, headset or mic, and the input volume in your system sound settings.'],
+      ['tip','Or pick a different microphone from the list. The selected one may be a virtual or disconnected device.']);
+    score=0;
+  }else{
+    // noise
+    const nc=noise<-60?'ok':noise<-48?'ok':noise<-40?'warn':'err';
+    tile('tNoise',fmtDb(noise)+' dB',noise<-60?'excellent, very quiet':noise<-48?'good':noise<-40?'a bit noisy':'noisy',nc);
+    if(noise>=-40){score=Math.min(score,1);out.push(['lose','There is a lot of background noise (fans, traffic, a hum, or a noisy mic).']);out.push(['tip','Move away from noise sources, close windows, or turn on Noise suppression.']);}
+    else if(noise>=-48){score=Math.min(score,2);out.push(['chg','Some background noise is audible. Most call apps will filter it out.']);}
+    else out.push(['keep','Background noise is low.']);
+    if(set.noiseSuppression)out.push(['chg','Noise suppression was on, so the real background noise is probably higher than shown.']);
+    // voice
+    const vc=voice<-42?'err':voice<-32?'warn':voice<=-8?'ok':'warn';
+    tile('tVoice',fmtDb(voice)+' dB',voice<-42?'far too quiet':voice<-32?'a bit quiet':voice<=-8?'good':'loud',vc);
+    if(voice<-42){score=Math.min(score,1);out.push(['lose','Your voice is very quiet. Others will struggle to hear you.']);out.push(['tip','Raise the microphone input volume in your system settings, speak closer to the mic, or turn on Auto volume.']);}
+    else if(voice<-32){score=Math.min(score,2);out.push(['chg','Your voice is a bit quiet. Raise the input volume or move a little closer.']);}
+    else if(voice>-8){score=Math.min(score,2);out.push(['chg','Your voice is very loud. Lower the input volume a little to leave room for laughs and louder moments.']);}
+    else out.push(['keep','Your voice level is good.']);
+    // snr
+    const sc=snr>=30?'ok':snr>=20?'ok':snr>=12?'warn':'err';
+    tile('tSnr',(snr>=60?'60+':snr.toFixed(0))+' dB',snr>=30?'excellent, clean':snr>=20?'good':snr>=12?'fair':'poor',sc);
+    if(snr<12){score=Math.min(score,1);out.push(['lose','Your voice barely stands out from the background. Did you speak during part 2?']);}
+    else if(snr<20){score=Math.min(score,2);out.push(['chg','Your voice could stand out more from the background noise.']);}
+    // peak
+    const pc=r.clips?'err':peak>-3?'warn':'ok';
+    tile('tPeak',fmtDb(peak)+' dB',r.clips?`clipped ${r.clips}×`:peak>-3?'close to the limit':'no clipping',pc);
+    if(r.clips){score=Math.min(score,1);out.push(['lose',`The sound clipped (hit the maximum) ${r.clips} time${r.clips>1?'s':''}. This causes crackly distortion.`]);out.push(['tip','Lower the input volume in your system settings or move the mic further from your mouth.']);}
+    if(!set.echoCancellation)out.push(['tip','If you use speakers instead of headphones in calls, keep Echo cancellation on so others don\'t hear themselves.']);
+  }
+  const ALL=[['Not working','err'],['Poor','err'],['OK','warn'],['Good','ok']];
+  const a=$('tAll');a.textContent=ALL[score][0];a.className='pill big '+ALL[score][1];
+  const box=$('tNotes');box.className='notice'+(score<=1?' err':score===2?' warn':'');box.innerHTML='';
+  box.append(el('h3',null,score===3?'Your microphone sounds good':'What the check found'));
+  const ul=el('ul');for(const [k,t] of out)ul.append(el('li',k,t));box.append(ul);
+  $('testRes').classList.remove('hidden');
+  $('btnTest').textContent='Run the check again';
+}
+$('btnTest').onclick=startTest;
+$('btnTestCancel').onclick=cancelTest;
+
+// ---------- recording ----------
+const MIMES=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/webm'];
+const extOf=m=>/ogg/.test(m)?'ogg':/mp4|aac/.test(m)?'m4a':'webm';
+function startRec(){
+  if(!stream)return;
+  if(!window.MediaRecorder){$('recSt').className='status err';$('recSt').textContent='Your browser can\'t record audio.';return;}
+  const mime=MIMES.find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+  let mr;
+  try{mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:128000}:undefined);}
+  catch(e){console.error(e);$('recSt').className='status err';$('recSt').textContent='Recording failed to start: '+(e.message||e);return;}
+  const chunks=[];
+  rec={mr,t0:performance.now(),timer:0,done:null};
+  rec.done=new Promise(res=>{mr.onstop=()=>{
+    const type=mr.mimeType||mime||'audio/webm',b=new Blob(chunks,{type});
+    const dur=(performance.now()-rec.t0)/1000;
+    clearInterval(rec.timer);rec=null;
+    if(b.size)addRec(b,dur);
+    $('btnRec').textContent='● Start recording';$('btnRec').classList.remove('danger');$('recTime').classList.add('hidden');
+    res();
+  };});
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  mr.start(1000);
+  $('btnRec').textContent='■ Stop recording';$('btnRec').classList.add('danger');
+  $('recTime').classList.remove('hidden');$('recT').textContent='0:00';
+  $('recSt').className='status';$('recSt').textContent='Recording… speak now.';
+  rec.timer=setInterval(()=>{const s=(performance.now()-rec.t0)/1000;$('recT').textContent=fmtT(s);if(s>=600)stopRec();},250);
+}
+async function stopRec(){
+  if(!rec)return;const r=rec;
+  if(r.mr.state!=='inactive')r.mr.stop();
+  await r.done;
+}
+function addRec(blob,dur){
+  const r={id:++recN,blob,dur,url:URL.createObjectURL(blob),ext:extOf(blob.type)};
+  recs.unshift(r);renderRecs();
+  $('recSt').className='status ok';$('recSt').textContent='Saved. Press play to listen.';
+}
+function renderRecs(){
+  const list=$('recList');list.innerHTML='';
+  for(const r of recs){
+    const row=el('div','item'),info=el('div','info');
+    info.append(el('div','name',`Recording ${r.id}`),el('div','meta',`${fmtT(r.dur)} · ${fmtB(r.blob.size)} · ${r.ext.toUpperCase()}`));
+    const au=el('audio');au.controls=true;au.preload='metadata';au.src=r.url;
+    const acts=el('div','acts');
+    const d1=el('button','mini','Download');d1.onclick=()=>download(r.blob,`mic-test-${r.id}.${r.ext}`);
+    const d2=el('button','ghost mini','WAV');d2.title='Download as uncompressed WAV, opens in every app';d2.onclick=()=>toWav(r,d2);
+    const rm=el('button','ghost mini','✕');rm.setAttribute('aria-label',`Delete recording ${r.id}`);
+    rm.onclick=()=>{URL.revokeObjectURL(r.url);recs=recs.filter(x=>x!==r);renderRecs();};
+    acts.append(d1,d2,rm);row.append(info,au,acts);list.append(row);
+  }
+}
+$('btnRec').onclick=()=>rec?stopRec():startRec();
+
+function download(b,name){
+  const url=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+async function toWav(r,btn){
+  btn.disabled=true;const old=btn.textContent;btn.textContent='…';
+  let tmp=null;
+  try{
+    const c=ctx&&ctx.state!=='closed'?ctx:(tmp=new AC());
+    const ab=await c.decodeAudioData(await r.blob.arrayBuffer());
+    download(encodeWav(ab),`mic-test-${r.id}.wav`);
+  }catch(e){console.error(e);$('recSt').className='status err';$('recSt').textContent='Your browser could not convert this recording to WAV.';}
+  finally{if(tmp)tmp.close().catch(()=>{});btn.disabled=false;btn.textContent=old;}
+}
+function encodeWav(ab){
+  const ch=ab.numberOfChannels,sr=ab.sampleRate,n=ab.length,data=[];
+  for(let c=0;c<ch;c++)data.push(ab.getChannelData(c));
+  const buf=new ArrayBuffer(44+n*ch*2),v=new DataView(buf);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  w(0,'RIFF');v.setUint32(4,36+n*ch*2,true);w(8,'WAVE');w(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);
+  v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*ch*2,true);
+  let o=44;
+  for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const s=Math.max(-1,Math.min(1,data[c][i]));v.setInt16(o,s<0?s*0x8000:s*0x7FFF,true);o+=2;}
+  return new Blob([buf],{type:'audio/wav'});
+}
+
+// ---------- wiring ----------
+$('btnStart').onclick=start;
+$('btnStop').onclick=()=>{setMon(false);stopAll();};
+window.addEventListener('pagehide',stopStream);
+// tell the user up front if permission is already blocked
+if(navigator.permissions&&navigator.permissions.query){
+  navigator.permissions.query({name:'microphone'}).then(p=>{
+    const f=()=>{if(p.state==='denied'&&!stream)showErr('Microphone access is blocked for this page',['Click the lock or settings icon next to the address bar, set Microphone to "Allow", then reload the page.']);else if(p.state!=='denied'&&!stream)hideErr();};
+    f();p.onchange=f;
+  }).catch(()=>{});
+}
+sizeCanvas();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webcam Test</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+section.card.off{opacity:.45;pointer-events:none}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button.danger{background:var(--err);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.big{padding:12px 24px;font-size:1rem}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],select{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;vertical-align:-3px;margin:0 6px 0 0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+label output{float:right;font:700 12.5px "Courier New",monospace;color:var(--accent)}
+label.inline{display:inline-flex;align-items:center;margin:0;font-size:13.5px;color:var(--text);font-weight:500;cursor:pointer}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--field);border:1px solid var(--border);border-radius:10px;flex-wrap:wrap}
+.info{flex:1;min-width:160px}
+.name{font-weight:600;color:var(--heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:12px;color:var(--muted)}
+.acts{display:flex;gap:6px;flex:none;align-items:center;flex-wrap:wrap}
+.item img,.item video{width:160px;max-width:100%;border-radius:6px;background:#000;display:block}
+.hidden{display:none!important}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice p{margin:0;font-size:13.5px}
+.notice ul{margin:0;padding:0;list-style:none;font-size:13.5px}
+.notice li{position:relative;padding-left:22px;margin-top:4px}
+.notice li::before{position:absolute;left:2px;top:0;font-weight:700}
+.notice li.keep::before{content:"✓";color:var(--ok)}
+.notice li.chg::before{content:"!";left:6px;color:var(--warn)}
+.notice li.lose::before{content:"✕";color:var(--err)}
+.notice li.tip::before{content:"→";color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.stat{padding:12px 14px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.stat .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{font-size:1.25rem;color:var(--heading);font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font:700 12px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.err{background:var(--err-soft);color:var(--err)}
+.pill.big{font-size:14px;padding:4px 12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;color:var(--heading);overflow-wrap:anywhere}
+.prog{height:8px;border-radius:99px;background:var(--field);border:1px solid var(--border);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+.phase{margin-top:14px;padding:16px 18px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft)}
+.phase b{display:block;color:var(--heading);font-size:1.05rem}
+.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--err);margin-right:8px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.2}}
+.timer{font:700 1.1rem "Courier New",monospace;color:var(--heading);font-variant-numeric:tabular-nums}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ol,.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fmts div{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13px}
+.fmts b{display:block;color:var(--heading);font-size:.95rem;margin-bottom:2px}
+/* preview */
+.stage{position:relative;margin-top:10px;background:#0b0b0e;border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:220px}
+.stage.actual{display:block;overflow:auto}
+.stage.actual .frame{margin:0 auto}
+.stage:fullscreen{border:0;border-radius:0;background:#000}
+.frame{position:relative;flex:none}
+.frame video{display:block;width:100%;height:100%;background:#000}
+.frame.mirror video{transform:scaleX(-1)}
+.frame svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.frame svg *{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.frame svg .sh{stroke:rgba(0,0,0,.45);stroke-width:3.5}
+.frame::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.frame.flash::after{animation:fl .35s ease-out}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+.stage .cap{position:absolute;top:8px;left:8px;padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:600 11.5px/1.6 system-ui,sans-serif;pointer-events:none;z-index:2}
+.stage .cap.r{left:auto;right:8px}
+.stage .cap.recl{background:rgba(185,28,28,.85)}
+.stage .empty{color:#9a9aa2;font-size:14px;padding:24px;text-align:center}
+.hist{position:relative;height:130px;border:1px solid var(--border);border-radius:8px;background:var(--field);overflow:hidden}
+.hist canvas{display:block;width:100%;height:100%}
+.hist .cap{position:absolute;top:6px;left:8px;font:600 11px "Courier New",monospace;color:var(--muted)}
+.hist .cap.r{left:auto;right:8px}
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.modes button{font:700 12px/1.6 "Courier New",monospace;padding:4px 10px}
+.modes button.no{background:transparent;color:var(--muted);border:1px dashed var(--border);cursor:default;text-decoration:line-through}
+.ctrl select{padding:6px 9px}
+@media(max-width:640px){section.card{padding:18px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <header>
+    <h1>Webcam Test</h1>
+    <p>Check that the camera on your laptop, external webcam or phone works before a call or recording. See the live picture, the real resolution and frame rate, lighting and focus, adjust camera settings, take snapshots and record a test clip.</p>
+    <span class="badge-local">runs 100% in your browser · no video is uploaded</span>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Turn on your camera</h2>
+    <div class="row" style="margin-top:0">
+      <button class="big" id="btnStart">Start webcam test</button>
+      <button class="ghost hidden" id="btnStop">Stop</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <div class="notice hidden" id="errBox" aria-live="polite"></div>
+
+    <div class="grid2" style="margin-top:16px">
+      <div>
+        <label for="dev">Camera</label>
+        <select id="dev" disabled><option>Start the test to see your cameras</option></select>
+        <p class="hint" id="devHint">Your browser will ask for permission first.</p>
+      </div>
+      <div>
+        <label for="res">Resolution</label>
+        <select id="res">
+          <option value="auto">Camera default</option>
+          <option value="640x480">480p · 640×480</option>
+          <option value="1280x720">720p HD · 1280×720</option>
+          <option value="1920x1080" selected>1080p Full HD · 1920×1080</option>
+          <option value="2560x1440">1440p · 2560×1440</option>
+          <option value="3840x2160">4K · 3840×2160</option>
+          <option value="max">Highest available</option>
+          <option value="custom" hidden>Custom</option>
+        </select>
+        <p class="hint">The camera uses the closest size it supports.</p>
+      </div>
+      <div>
+        <label for="fps">Frame rate</label>
+        <select id="fps">
+          <option value="0">Camera default</option>
+          <option value="15">15 fps</option>
+          <option value="30" selected>30 fps</option>
+          <option value="60">60 fps</option>
+        </select>
+        <p class="hint">Many webcams only reach 60 fps at lower resolutions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card off" id="s2">
+    <h2><span class="n">2</span> Look at the live picture</h2>
+    <div class="row" style="margin:0;justify-content:space-between">
+      <span><span class="pill big" id="verdict">–</span></span>
+      <div class="seg" role="group" aria-label="Preview options">
+        <button class="ghost mini" id="btnMirror" aria-pressed="true" title="Show the picture like a mirror. Others see it the other way round.">Mirror</button>
+        <button class="ghost mini" data-ov="none" aria-pressed="true">No guide</button>
+        <button class="ghost mini" data-ov="grid" aria-pressed="false" title="Rule-of-thirds grid and centre mark">Grid</button>
+        <button class="ghost mini" data-ov="face" aria-pressed="false" title="Where your face should sit for a video call">Face guide</button>
+        <button class="ghost mini" id="btnActual" aria-pressed="false" title="Show every camera pixel 1:1 to judge real sharpness">Actual pixels</button>
+        <button class="ghost mini" id="btnFull">Full screen</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <span class="cap" id="cap">–</span>
+      <span class="cap r recl hidden" id="capRec">● REC</span>
+      <div class="empty" id="empty">The camera picture appears here.</div>
+      <div class="frame mirror hidden" id="frame">
+        <video id="vid" autoplay muted playsinline></video>
+        <svg id="ov" class="hidden" aria-hidden="true"></svg>
+      </div>
+    </div>
+    <p class="hint" id="ovHint">Mirror view is how you're used to seeing yourself. The other person sees the picture un-mirrored, and snapshots and recordings are saved that way too.</p>
+
+    <div class="stats">
+      <div class="stat"><span class="lab">Resolution</span><b id="vRes">–</b><small id="vResS">width × height</small></div>
+      <div class="stat"><span class="lab">Frame rate</span><b id="vFps">–</b><small id="vFpsS">measured</small></div>
+      <div class="stat"><span class="lab">Brightness</span><b id="vLum">–</b><small id="vLumS">of the picture</small></div>
+      <div class="stat"><span class="lab">Sharpness</span><b id="vSharp">–</b><small id="vSharpS">fine detail</small></div>
+    </div>
+
+    <h3 class="sub">Brightness and colour spread</h3>
+    <div class="hist"><canvas id="hc" role="img" aria-label="Histogram of the picture's brightness and colours"></canvas><span class="cap">dark</span><span class="cap r">bright</span></div>
+    <p class="hint" id="histHint">A histogram: how many pixels have each brightness, from black (left) to white (right). A good picture spreads across the middle. A pile-up at the left edge means lost shadows, at the right edge blown-out highlights.</p>
+
+    <h3 class="sub">Camera details</h3>
+    <dl class="kv" id="details"></dl>
+  </section>
+
+  <section class="card off" id="s3">
+    <h2><span class="n">3</span> Run a quality check</h2>
+    <p class="hint" style="margin-top:0">Takes 5 seconds. Sit where you normally do during calls, look at the camera and keep fairly still. The check rates resolution, smoothness, lighting and focus, and tells you what to improve.</p>
+    <div class="row">
+      <button class="big" id="btnTest">Start quality check</button>
+      <button class="ghost hidden" id="btnTestCancel">Cancel</button>
+    </div>
+    <div class="phase hidden" id="phase" aria-live="polite">
+      <b>Hold still and look at the camera…</b>
+      <span class="status">Measuring the picture.</span>
+      <div class="prog"><i id="phaseP"></i></div>
+    </div>
+    <div id="testRes" class="hidden">
+      <div class="row" style="margin-top:16px"><span class="status">Overall</span><span class="pill big" id="tAll"></span></div>
+      <div class="stats">
+        <div class="stat"><span class="lab">Resolution</span><b id="tRes"></b><small id="tResS"></small></div>
+        <div class="stat"><span class="lab">Smoothness</span><b id="tFps"></b><small id="tFpsS"></small></div>
+        <div class="stat"><span class="lab">Lighting</span><b id="tLight"></b><small id="tLightS"></small></div>
+        <div class="stat"><span class="lab">Focus</span><b id="tSharp"></b><small id="tSharpS"></small></div>
+      </div>
+      <div class="notice" id="tNotes"></div>
+    </div>
+  </section>
+
+  <section class="card off" id="s4">
+    <h2><span class="n">4</span> Camera settings and supported sizes</h2>
+    <p class="hint" style="margin-top:0">Settings your camera lets the browser change. They apply instantly and are usually reset when the camera is turned off.</p>
+    <div class="notice hidden" id="ctrlNote"></div>
+    <div class="grid2" id="ctrls" style="margin-top:12px"></div>
+    <div class="row" id="ctrlActs">
+      <button class="ghost mini" id="btnCtrlReset">Reset to defaults</button>
+      <span class="status" id="ctrlSt"></span>
+    </div>
+
+    <h3 class="sub">Which resolutions does it really support?</h3>
+    <p class="hint" style="margin-top:0">Asks the camera for each common size and lists the ones it actually delivers, with the frame rate it can reach. The picture flickers for a few seconds while it runs. Click a size to switch to it.</p>
+    <div class="row">
+      <button class="ghost" id="btnProbe">Find supported resolutions</button>
+      <span class="status" id="probeSt"></span>
+    </div>
+    <div class="modes" id="modes"></div>
+  </section>
+
+  <section class="card off" id="s5">
+    <h2><span class="n">5</span> Take a snapshot or record a clip</h2>
+    <p class="hint" style="margin-top:0">A recording is the most honest test: it's exactly what the camera captures. Include your microphone to check that sound and picture stay in sync.</p>
+    <div class="row">
+      <button class="big" id="btnSnap">Take snapshot</button>
+      <button class="big" id="btnRec">● Start recording</button>
+      <span class="timer hidden" id="recTime"><span class="rec-dot"></span><span id="recT">0:00</span></span>
+      <label class="inline"><input type="checkbox" id="recMic" checked>Include microphone</label>
+      <label class="inline"><input type="checkbox" id="snapTimer">3 s timer</label>
+      <span class="status" id="recSt"></span>
+    </div>
+    <p class="hint">Snapshots are full camera resolution. Recordings stop automatically after 5 minutes. Everything only exists in this tab until you download it.</p>
+    <div class="list" id="outList"></div>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> How the webcam test works</h2>
+    <p>Your browser hands the picture from your camera straight to this page. Everything (the measurements, the quality check, snapshots and recordings) is done on your device. Nothing is sent anywhere, and the camera light goes off when you press Stop or close the tab.</p>
+    <h3>What the numbers mean</h3>
+    <div class="fmts">
+      <div><b>Resolution</b>How many pixels each frame has. 1280×720 (720p) is the standard for video calls; 1920×1080 (1080p) looks crisper. Most call apps send 720p or less anyway.</div>
+      <div><b>Frame rate</b>Pictures per second, measured live. 30 fps looks smooth, 24 is acceptable, under 15 looks choppy. Webcams often drop to 15 fps in dim light to let in more light.</div>
+      <div><b>Brightness</b>The average lightness of the picture, from 0% (black) to 100% (white). Around 40–60% is ideal for faces.</div>
+      <div><b>Sharpness</b>How much fine detail the picture has. It's relative: compare it while you move, clean the lens or change the focus. Under 25 looks blurry.</div>
+    </div>
+
+    <h3>Camera not working?</h3>
+    <ul>
+      <li><b>Black picture:</b> many laptops and webcams have a sliding privacy cover over the lens, or a camera key (often F6, F8 or F10 with a crossed-out camera). Some laptops also have a camera switch on the side.</li>
+      <li><b>Permission blocked:</b> click the lock or settings icon next to the address bar, allow the camera, and reload the page.</li>
+      <li><b>"Camera is in use":</b> only one app can use most webcams at a time. Close Zoom, Teams, Skype, OBS, the Camera app or other browser tabs, then try again.</li>
+      <li><b>Windows:</b> Settings → Privacy &amp; security → Camera: turn on "Camera access" and "Let apps access your camera". In Device Manager, check the camera isn't disabled.</li>
+      <li><b>macOS:</b> System Settings → Privacy &amp; Security → Camera: enable your browser, then restart it.</li>
+      <li><b>Linux:</b> check the camera shows up (<code>ls /dev/video*</code>) and that your user is allowed to use it. Some sandboxed browsers (Flatpak, Snap) need camera permission too.</li>
+      <li><b>External webcam not found:</b> plug it straight into the computer instead of a hub, try another USB port, and avoid long extension cables.</li>
+      <li><b>Picture freezes or stutters:</b> try a lower resolution, a different USB port (USB 3 if possible), close other heavy apps, and add light.</li>
+    </ul>
+
+    <h3>Look better on camera</h3>
+    <ul>
+      <li><b>Light in front of you:</b> face a window or lamp. A bright window behind you turns your face into a dark silhouette.</li>
+      <li><b>Camera at eye level:</b> raise the laptop on a few books so the camera isn't looking up at you.</li>
+      <li><b>Clean the lens:</b> a fingerprint makes everything soft and hazy. Wipe it with a soft, dry cloth.</li>
+      <li><b>Distance:</b> about an arm's length away, with your eyes roughly a third of the way down the picture. Turn on the Face guide to check.</li>
+    </ul>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li>The camera list only shows names after you allow access. That's a browser privacy rule.</li>
+      <li>Camera settings (step 4) work best in Chrome and Edge. Firefox and Safari don't let pages change them.</li>
+      <li>Browsers may not reach the highest resolution printed on the box, especially for "2K" or "4K" webcams over USB 2.</li>
+      <li>Virtual cameras (OBS, Snap Camera, NVIDIA Broadcast and similar) show up as normal cameras, but the test then measures their output, not your real camera.</li>
+      <li>Recordings are saved as WebM or MP4, depending on your browser. VLC opens both.</li>
+    </ul>
+  </section>
+
+  <footer>Webcam Test · static page, works offline once saved</footer>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const fmtT=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const fmtB=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0;};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function ratio(w,h){
+  const r=w/h,known=[[16/9,'16:9'],[4/3,'4:3'],[16/10,'16:10'],[3/2,'3:2'],[1,'1:1'],[9/16,'9:16'],[3/4,'3:4'],[21/9,'21:9']];
+  for(const [v,n] of known)if(Math.abs(r-v)<.02)return n;
+  const g=gcd(w,h);return `${w/g}:${h/g}`;
+}
+function resName(w,h){
+  const s=Math.min(w,h);
+  if(s>=2160)return '4K UHD';if(s>=1440)return '1440p QHD';if(s>=1080)return '1080p Full HD';
+  if(s>=720)return '720p HD';if(s>=480)return '480p SD';if(s>=360)return '360p';return 'low resolution';
+}
+
+const video=$('vid'),stage=$('stage'),frame=$('frame');
+let stream=null,track=null,starting=false,devId='',gen=0,curC=null,initSet={},caps={};
+let mirror=true,overlay='none',actual=false;
+let A=null,timer=0,prevGray=null,lastChange=0,chk=null,probing=false;
+let fpsN=0,fpsT0=0,fpsNow=0,ivals=[],lastFT=0,lastFrameAt=0;
+const hasRVFC='requestVideoFrameCallback' in HTMLVideoElement.prototype;
+let rec=null,outs=[],snapN=0,recN=0;
+
+// ---------- start / stop ----------
+function showErr(title,body,cls){
+  const b=$('errBox');b.className='notice '+(cls||'err');b.innerHTML='';
+  b.append(el('h3',null,title));
+  if(Array.isArray(body)){const ul=el('ul');for(const t of body)ul.append(el('li','tip',t));b.append(ul);}
+  else b.append(el('p',null,body));
+}
+const hideErr=()=>$('errBox').className='notice hidden';
+
+function wantedConstraints(){
+  const r=$('res').value,f=+$('fps').value,c={};
+  if(r==='custom'&&curC){const k=Object.assign({},curC);if(f)k.frameRate={ideal:f};return k;}
+  if(r==='max'){c.width={ideal:4096};c.height={ideal:2160};}
+  else if(r!=='auto'){const [w,h]=r.split('x').map(Number);c.width={ideal:w};c.height={ideal:h};}
+  if(f)c.frameRate={ideal:f};
+  return c;
+}
+
+async function start(){
+  if(starting)return;
+  hideErr();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    showErr('Your browser can\'t use the camera here','Camera access only works on secure pages (https:// or localhost) in a modern browser such as Chrome, Edge, Firefox or Safari. Open this page over https or from localhost and try again.');
+    return;
+  }
+  starting=true;
+  const st=$('status');st.className='status';st.innerHTML='<span class="spin"></span>Waiting for permission…';
+  $('btnStart').disabled=true;
+  if(rec)await stopRec();
+  cancelCheck();stopStream();
+  const c=wantedConstraints();
+  if(devId)c.deviceId={exact:devId};
+  try{
+    let s;
+    try{s=await navigator.mediaDevices.getUserMedia({video:c,audio:false});}
+    catch(e){
+      if(e.name==='OverconstrainedError'&&devId){devId='';delete c.deviceId;s=await navigator.mediaDevices.getUserMedia({video:c});}
+      else if(e.name==='OverconstrainedError'){s=await navigator.mediaDevices.getUserMedia({video:true});}
+      else throw e;
+    }
+    stream=s;track=s.getVideoTracks()[0];
+    if(!track)throw Object.assign(new Error('no video track'),{name:'NotFoundError'});
+    curC=wantedConstraints();
+    const g=++gen;
+    track.onended=()=>{if(track&&gen===g){stopAll();showErr('The camera stopped','It was unplugged, turned off, or taken over by another app. Plug it back in or choose another camera, then press Start again.','warn');}};
+    track.onmute=()=>{if(gen!==g)return;st.className='status warn';st.textContent='The system has paused the camera (covered, switched off or in use elsewhere).';};
+    track.onunmute=()=>{if(gen!==g)return;st.className='status ok';st.textContent='Camera is on.';};
+    video.srcObject=stream;
+    await new Promise(res=>{if(video.readyState>=1)res();else video.onloadedmetadata=()=>res();});
+    await video.play().catch(()=>{});
+    devId=track.getSettings().deviceId||devId;
+    caps=track.getCapabilities?track.getCapabilities():{};
+    initSet=track.getSettings();
+    {const sel=$('dev');sel.innerHTML='';const o=el('option',null,track.label||'Current camera');o.value=devId;sel.append(o);}
+    listDevices();
+    $('empty').classList.add('hidden');frame.classList.remove('hidden');
+    layout();showDetails();buildControls();
+    resetMeasure();
+    if(hasRVFC)video.requestVideoFrameCallback((n,m)=>onVF(n,m,g));
+    clearInterval(timer);timer=setInterval(analyse,200);
+    st.className='status ok';st.textContent=track.muted?'Camera connected but paused by the system.':'Camera is on.';
+    $('btnStart').textContent='Restart';$('btnStop').classList.remove('hidden');
+    ['s2','s3','s4','s5'].forEach(id=>$(id).classList.remove('off'));
+    $('modes').innerHTML='';$('probeSt').textContent='';
+  }catch(e){
+    console.error(e);stopAll();
+    st.className='status err';st.textContent='Could not start the camera.';
+    const n=e&&e.name;
+    if(n==='NotAllowedError'||n==='SecurityError')showErr('Camera access was blocked',[
+      'Click the lock or settings icon next to the address bar, set Camera to "Allow", then press Start again (you may need to reload the page).',
+      'If you never saw a permission prompt, your operating system may be blocking the browser: see "Camera not working?" below.']);
+    else if(n==='NotFoundError'||n==='DevicesNotFoundError')showErr('No camera found',[
+      'Plug in a webcam, or check that the built-in camera isn\'t disabled in your system settings or with a camera key.',
+      'Desktop PCs usually have no built-in camera at all.']);
+    else if(n==='NotReadableError'||n==='TrackStartError'||n==='AbortError')showErr('The camera couldn\'t be opened',[
+      'Another app is probably using it: close Zoom, Teams, Skype, OBS, the Camera app or other tabs and try again.',
+      'Unplug and replug the webcam, or restart the browser.']);
+    else showErr('Something went wrong',`Your browser reported: ${e&&e.message||e}. Try another camera or reload the page.`);
+  }finally{starting=false;$('btnStart').disabled=false;}
+}
+
+function stopStream(){
+  gen++;
+  clearInterval(timer);timer=0;
+  if(stream){stream.getTracks().forEach(t=>{t.onended=t.onmute=t.onunmute=null;t.stop();});}
+  stream=track=null;
+  video.srcObject=null;
+}
+async function stopAll(){
+  if(rec)await stopRec();
+  cancelCheck();stopStream();
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  ['s2','s3','s4','s5'].forEach(id=>$(id).classList.add('off'));
+  $('btnStop').classList.add('hidden');$('btnStart').textContent='Start webcam test';
+  $('status').className='status';$('status').textContent='Camera is off.';
+  frame.classList.add('hidden');$('empty').classList.remove('hidden');
+  $('cap').textContent='–';
+  const v=$('verdict');v.textContent='–';v.className='pill big';
+}
+
+// ---------- devices ----------
+async function listDevices(){
+  let list=[];
+  try{list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');}catch(e){}
+  const sel=$('dev');sel.innerHTML='';
+  list.forEach((d,i)=>{const o=el('option',null,d.label||`Camera ${i+1}`);o.value=d.deviceId;sel.append(o);});
+  const cur=list.find(d=>d.deviceId===devId)||list[0];
+  if(cur)sel.value=cur.deviceId;
+  sel.disabled=!stream||!list.length;
+  $('devHint').textContent=list.length?`${list.length} camera${list.length>1?'s':''} found.${list.length>1?' Switching restarts the test.':''}`:'No cameras found.';
+}
+$('dev').onchange=()=>{devId=$('dev').value;start();};
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)
+  navigator.mediaDevices.addEventListener('devicechange',()=>{if(stream)listDevices();});
+
+async function applyVideo(c){
+  if(!track)return;
+  try{await track.applyConstraints(c);curC=c;}
+  catch(e){console.warn(e);await start();return;}
+  afterResize();
+}
+function onModeSelect(){
+  if(!track)return;
+  if($('res').value!=='custom')$('res').querySelector('[value=custom]').hidden=true;
+  applyVideo(wantedConstraints());
+}
+$('res').onchange=onModeSelect;
+$('fps').onchange=onModeSelect;
+
+function showDetails(){
+  if(!track)return;
+  const s=track.getSettings(),dl=$('details');dl.innerHTML='';
+  const w=s.width||video.videoWidth,h=s.height||video.videoHeight;
+  const rows=[
+    ['Device',track.label||'Unknown'],
+    ['Resolution',w&&h?`${w} × ${h} (${resName(w,h)}, ${ratio(w,h)})`:'not reported'],
+    ['Frame rate',s.frameRate?`${Math.round(s.frameRate*10)/10} fps (reported by the camera)`:'not reported']
+  ];
+  if(caps.width&&caps.height&&caps.width.max)rows.push(['Largest size',`${caps.width.max} × ${caps.height.max}`]);
+  if(caps.frameRate&&caps.frameRate.max)rows.push(['Frame rate range',`${Math.round(caps.frameRate.min||0)} – ${Math.round(caps.frameRate.max)} fps`]);
+  if(s.facingMode)rows.push(['Facing',{user:'front (towards you)',environment:'back (away from you)',left:'left',right:'right'}[s.facingMode]||s.facingMode]);
+  if(s.resizeMode)rows.push(['Scaling',s.resizeMode==='none'?'native camera size':'scaled or cropped by the browser']);
+  dl.append(...rows.flatMap(([k,v])=>[el('dt',null,k),el('dd',null,v)]));
+  if(/virtual|obs|snap camera|manycam|xsplit|broadcast|droidcam|epoccam|camo|iriun/i.test(track.label||''))
+    dl.append(el('dt',null,'Note'),el('dd',null,'This looks like a virtual camera. The test measures what that app sends, not the real camera.'));
+}
+
+// ---------- layout ----------
+function layout(){
+  const vw=video.videoWidth,vh=video.videoHeight;if(!vw||!vh)return;
+  const fs=document.fullscreenElement===stage,ar=vw/vh;
+  const maxH=fs?stage.clientHeight:Math.min(innerHeight*.7,620);
+  if(actual&&!fs){
+    const d=window.devicePixelRatio||1;
+    stage.style.height=Math.round(maxH)+'px';
+    frame.style.width=vw/d+'px';frame.style.height=vh/d+'px';
+  }else{
+    stage.style.height='';
+    const cw=stage.clientWidth-(fs?0:2);
+    let w=Math.min(cw,maxH*ar);
+    frame.style.width=Math.floor(w)+'px';frame.style.height=Math.floor(w/ar)+'px';
+  }
+  drawOverlay(ar);
+  $('cap').textContent=`${vw}×${vh}${fpsNow?` · ${Math.round(fpsNow)} fps`:''}`;
+}
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,120);});
+document.addEventListener('fullscreenchange',()=>{$('btnFull').textContent=document.fullscreenElement?'Exit full screen':'Full screen';stage.classList.toggle('actual',actual&&!document.fullscreenElement);layout();});
+function afterResize(){layout();showDetails();prevGray=null;resetMeasure(true);}
+video.addEventListener('resize',()=>{if(track)afterResize();});
+
+function drawOverlay(ar){
+  const svg=$('ov'),W=ar*100,H=100;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.classList.toggle('hidden',overlay==='none');
+  const both=d=>`<path class="sh" d="${d}"/><path d="${d}"/>`;
+  if(overlay==='grid'){
+    const d=`M${W/3} 0V${H}M${2*W/3} 0V${H}M0 ${H/3}H${W}M0 ${2*H/3}H${W}M${W/2-3} ${H/2}H${W/2+3}M${W/2} ${H/2-3}V${H/2+3}`;
+    svg.innerHTML=both(d);
+  }else if(overlay==='face'){
+    const cx=W/2,cy=44,rx=14,ry=20;
+    const e=`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0`;
+    const sh=`M${cx-38} ${H}C${cx-36} ${76} ${cx-22} ${72} ${cx-10} ${70}M${cx+38} ${H}C${cx+36} ${76} ${cx+22} ${72} ${cx+10} ${70}`;
+    svg.innerHTML=both(e)+both(sh)+`<path d="M${cx-rx-8} ${H/3}H${cx+rx+8}" style="stroke-dasharray:3 3"/>`;
+  }else svg.innerHTML='';
+}
+$('btnMirror').onclick=()=>{mirror=!mirror;$('btnMirror').setAttribute('aria-pressed',mirror);frame.classList.toggle('mirror',mirror);};
+const OVH={none:'Mirror view is how you\'re used to seeing yourself. The other person sees the picture un-mirrored, and snapshots and recordings are saved that way too.',
+  grid:'Rule-of-thirds grid: put your eyes near the upper line and keep yourself near the middle. The small cross marks the exact centre.',
+  face:'Fit your face inside the oval, eyes on the dashed line, with your shoulders visible. That\'s a comfortable framing for video calls.'};
+document.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>{
+  overlay=b.dataset.ov;
+  document.querySelectorAll('[data-ov]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('ovHint').textContent=OVH[overlay];layout();
+});
+$('btnActual').onclick=()=>{actual=!actual;$('btnActual').setAttribute('aria-pressed',actual);stage.classList.toggle('actual',actual&&!document.fullscreenElement);layout();
+  if(actual){stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;stage.scrollTop=(stage.scrollHeight-stage.clientHeight)/2;}};
+$('btnFull').onclick=()=>{
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else if(stage.requestFullscreen)stage.requestFullscreen().catch(()=>{});
+  else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+};
+
+// ---------- frame rate ----------
+function resetMeasure(keepFps){
+  if(!keepFps)fpsNow=0;
+  fpsN=0;fpsT0=0;ivals=[];lastFT=0;lastChange=performance.now();lastFrameAt=performance.now();
+}
+function onVF(now,meta,g){
+  if(g!==gen||!track)return;
+  video.requestVideoFrameCallback((n,m)=>onVF(n,m,g));
+  lastFrameAt=performance.now();
+  if(lastFT){ivals.push(now-lastFT);if(ivals.length>90)ivals.shift();}
+  lastFT=now;fpsN++;
+  if(!fpsT0)fpsT0=now;
+  else if(now-fpsT0>=1000){fpsNow=fpsN*1000/(now-fpsT0);fpsN=0;fpsT0=now;}
+}
+function smooth(){
+  if(ivals.length<20)return null;
+  const m=ivals.reduce((a,b)=>a+b,0)/ivals.length;
+  const sd=Math.sqrt(ivals.reduce((a,b)=>a+(b-m)*(b-m),0)/ivals.length);
+  const hic=ivals.filter(v=>v>m*1.8).length;
+  return {m,sd,hic,steady:sd<m*.3&&hic<=2};
+}
+
+// ---------- picture analysis ----------
+const ac=document.createElement('canvas'),ag=ac.getContext('2d',{willReadFrequently:true});
+function analyse(){
+  if(!track||video.readyState<2||!video.videoWidth)return;
+  const vw=video.videoWidth,vh=video.videoHeight,aw=320,ah=Math.max(2,Math.round(aw*vh/vw)),n=aw*ah;
+  if(ac.width!==aw||ac.height!==ah){ac.width=aw;ac.height=ah;prevGray=null;}
+  ag.drawImage(video,0,0,aw,ah);
+  let d;try{d=ag.getImageData(0,0,aw,ah).data;}catch(e){return;}
+  const gray=new Float32Array(n),hist=new Uint32Array(256);
+  let sr=0,sg=0,sb=0,sl=0,sl2=0,hi=0,lo=0,cs=0,cn=0;
+  const x0=aw*.3,x1=aw*.7,y0=ah*.2,y1=ah*.75;
+  for(let y=0,i=0;y<ah;y++){
+    const iny=y>=y0&&y<y1;
+    for(let x=0;x<aw;x++,i++){
+      const p=i*4,r=d[p],g=d[p+1],b=d[p+2],l=.2126*r+.7152*g+.0722*b;
+      gray[i]=l;sr+=r;sg+=g;sb+=b;sl+=l;sl2+=l*l;
+      hist[l>>2]++;hist[64+(r>>2)]++;hist[128+(g>>2)]++;hist[192+(b>>2)]++;
+      if(l>=250)hi++;else if(l<=5)lo++;
+      if(iny&&x>=x0&&x<x1){cs+=l;cn++;}
+    }
+  }
+  const luma=sl/n,std=Math.sqrt(Math.max(0,sl2/n-luma*luma));
+  // sharpness: variance of the Laplacian
+  let ls=0,ls2=0,lc=0;
+  for(let y=1;y<ah-1;y++)for(let x=1,i=y*aw+1;x<aw-1;x++,i++){
+    const v=4*gray[i]-gray[i-1]-gray[i+1]-gray[i-aw]-gray[i+aw];ls+=v;ls2+=v*v;lc++;
+  }
+  const sharp=lc?ls2/lc-(ls/lc)*(ls/lc):0;
+  // motion / frozen picture
+  const now=performance.now();
+  if(prevGray&&prevGray.length===n){
+    let df=0;for(let i=0;i<n;i+=3)df+=Math.abs(gray[i]-prevGray[i]);
+    if(df/(n/3)>.02)lastChange=now;
+  }else lastChange=now;
+  prevGray=gray;
+  const center=cn?cs/cn:luma,edge=n>cn?(sl-cs)/(n-cn):luma;
+  A={luma,std,sharp,r:sr/n,g:sg/n,b:sb/n,hi:hi/n,lo:lo/n,center,edge,hist,
+    frozen:now-lastChange>3000||(hasRVFC&&now-lastFrameAt>2500),black:luma<12&&std<5};
+  updateLive();
+  drawHist();
+  if(chk)checkFrame(now);
+}
+
+function lightWord(a){
+  if(a.black)return ['black','err'];
+  if(a.luma<50)return ['too dark','err'];
+  if(a.luma<80)return ['a bit dark','warn'];
+  if(a.luma>205||a.hi>.12)return ['too bright','warn'];
+  if(a.edge-a.center>45)return ['backlit','warn'];
+  return ['good','ok'];
+}
+function sharpWord(s){return s<25?['blurry','err']:s<60?['a bit soft','warn']:['sharp','ok'];}
+function castWord(a){
+  const r=a.r+1,g=a.g+1,b=a.b+1;
+  if(r/b>1.45)return 'warm (orange) tint';
+  if(b/r>1.3)return 'cool (blue) tint';
+  if(g/((r+b)/2)>1.18)return 'green tint';
+  return '';
+}
+function updateLive(){
+  const a=A;if(!a)return;
+  const vw=video.videoWidth,vh=video.videoHeight,set=track.getSettings();
+  $('vRes').textContent=`${vw}×${vh}`;$('vResS').textContent=`${resName(vw,vh)} · ${ratio(vw,vh)}`;
+  const sm=smooth();
+  if(hasRVFC&&fpsNow){
+    $('vFps').textContent=Math.round(fpsNow)+' fps';
+    $('vFpsS').textContent=(sm?(sm.steady?'steady':'uneven')+' · ':'')+(set.frameRate?`camera says ${Math.round(set.frameRate)}`:'measured');
+  }else{
+    $('vFps').textContent=set.frameRate?Math.round(set.frameRate)+' fps':'–';
+    $('vFpsS').textContent=hasRVFC?'measuring…':'reported by camera';
+  }
+  const [lw,lc]=lightWord(a);
+  $('vLum').textContent=Math.round(a.luma/255*100)+'%';$('vLumS').textContent=lw;$('vLumS').style.color=`var(--${lc})`;
+  const [sw,sc]=sharpWord(a.sharp);
+  $('vSharp').textContent=Math.round(a.sharp);$('vSharpS').textContent=sw;$('vSharpS').style.color=`var(--${sc})`;
+  $('cap').textContent=`${vw}×${vh}${hasRVFC&&fpsNow?` · ${Math.round(fpsNow)} fps`:''}`;
+  let v;
+  if(a.frozen)v=['Picture frozen','err'];
+  else if(a.black)v=['Black picture: lens covered?','err'];
+  else if(lc!=='ok')v=[{'too dark':'Too dark','a bit dark':'A bit dark','too bright':'Too bright','backlit':'Light behind you'}[lw],'warn'];
+  else if(hasRVFC&&fpsNow&&fpsNow<12)v=['Choppy: low frame rate','warn'];
+  else if(sc==='err')v=['Blurry','warn'];
+  else v=['Looking good','ok'];
+  const e=$('verdict');e.textContent=v[0];e.className='pill big '+v[1];
+  const cast=castWord(a);
+  $('histHint').textContent='A histogram: how many pixels have each brightness, from black (left) to white (right). A good picture spreads across the middle. A pile-up at the left edge means lost shadows, at the right edge blown-out highlights.'+
+    (a.hi>.05?` Right now ${Math.round(a.hi*100)}% of the picture is pure white.`:'')+(a.lo>.1?` ${Math.round(a.lo*100)}% is pure black.`:'')+(cast?` The picture has a ${cast}.`:'');
+}
+
+const hc=$('hc'),hg=hc.getContext('2d');let colors={};
+function readColors(){const s=getComputedStyle(document.documentElement);for(const k of ['accent','muted','border'])colors[k]=s.getPropertyValue('--'+k).trim();}
+readColors();
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+function drawHist(){
+  const d=window.devicePixelRatio||1,W=Math.round(hc.clientWidth*d),H=Math.round(hc.clientHeight*d);
+  if(!W||!H)return;
+  if(hc.width!==W||hc.height!==H){hc.width=W;hc.height=H;}
+  hg.clearRect(0,0,W,H);
+  const h=A.hist;let mx=1;
+  for(let c=0;c<4;c++)for(let i=1;i<63;i++)mx=Math.max(mx,h[c*64+i]);
+  mx*=1.1;
+  const top=20*d,ph=H-top-2*d;
+  const path=(c)=>{hg.beginPath();hg.moveTo(0,H);for(let i=0;i<64;i++){const x=i/63*W,y=H-Math.min(1,h[c*64+i]/mx)*ph;hg.lineTo(x,y);}hg.lineTo(W,H);hg.closePath();};
+  hg.globalCompositeOperation='source-over';
+  path(0);hg.globalAlpha=.22;hg.fillStyle=colors.accent;hg.fill();hg.globalAlpha=1;hg.strokeStyle=colors.accent;hg.lineWidth=1.5*d;hg.stroke();
+  const ch=[[1,'rgba(239,68,68,.75)'],[2,'rgba(34,197,94,.75)'],[3,'rgba(59,130,246,.75)']];
+  hg.lineWidth=1*d;
+  for(const [c,col] of ch){hg.beginPath();for(let i=0;i<64;i++){const x=i/63*W,y=H-Math.min(1,h[c*64+i]/mx)*ph;i?hg.lineTo(x,y):hg.moveTo(x,y);}hg.strokeStyle=col;hg.stroke();}
+}
+
+// ---------- quality check ----------
+const CHECK=5000;
+function startCheck(){
+  if(!track)return;
+  chk={t0:performance.now(),s:[],fps:[],frozen:false,black:0};
+  resetMeasure(true);
+  $('testRes').classList.add('hidden');$('phase').classList.remove('hidden');
+  $('btnTest').classList.add('hidden');$('btnTestCancel').classList.remove('hidden');
+}
+function cancelCheck(){
+  chk=null;
+  $('phase').classList.add('hidden');$('btnTest').classList.remove('hidden');$('btnTestCancel').classList.add('hidden');
+}
+function checkFrame(now){
+  const e=now-chk.t0;
+  chk.s.push(A);if(fpsNow)chk.fps.push(fpsNow);
+  if(A.frozen)chk.frozen=true;
+  if(A.black)chk.black++;
+  $('phaseP').style.width=Math.min(100,e/CHECK*100)+'%';
+  if(e>=CHECK)finishCheck();
+}
+function finishCheck(){
+  const r=chk;cancelCheck();
+  const s=r.s.slice(2);if(!s.length)return;
+  const m=k=>med(s.map(x=>x[k]));
+  const luma=m('luma'),std=m('std'),sharp=m('sharp'),hi=m('hi'),center=m('center'),edge=m('edge');
+  const cast=castWord({r:m('r'),g:m('g'),b:m('b')});
+  const fps=hasRVFC?med(r.fps.slice(2)):(track.getSettings().frameRate||0);
+  const sm=smooth();
+  const w=video.videoWidth,h=video.videoHeight,mn=Math.min(w,h);
+  const out=[];let score=3;
+  const tile=(id,val,txt,cls)=>{$(id).textContent=val;const t=$(id+'S');t.textContent=txt;t.style.color=cls?`var(--${cls})`:'';};
+
+  tile('tRes',`${w}×${h}`,mn>=1080?'Full HD or better':mn>=720?'HD':mn>=480?'standard (SD)':'low',mn>=720?'ok':mn>=480?'warn':'err');
+  if(r.black>=s.length*.6||r.frozen){
+    tile('tFps',r.frozen?'frozen':'–',r.frozen?'picture not updating':'',r.frozen?'err':'');
+    tile('tLight',r.black>=s.length*.6?'black':Math.round(luma/255*100)+'%',r.black>=s.length*.6?'no picture':'','err');
+    tile('tSharp','–','','');
+    if(r.black>=s.length*.6)out.push(['lose','The camera sends a black picture.'],
+      ['tip','Check for a sliding privacy cover over the lens, a camera on/off key (often F6, F8 or F10) or a switch on the side of the laptop.'],
+      ['tip','Or pick a different camera from the list. The selected one may be a virtual or disconnected camera.']);
+    if(r.frozen)out.push(['lose','The picture stopped updating during the check.'],
+      ['tip','Try a lower resolution, another USB port (plug in directly, not via a hub), or close other apps using the camera.']);
+    score=0;
+  }else{
+    // resolution
+    if(mn<480){score=Math.min(score,1);out.push(['lose','The resolution is low, so you\'ll look blurry to others.'],['tip','Pick a higher resolution above. If it doesn\'t change, the camera can\'t do better.']);}
+    else if(mn<720){score=Math.min(score,2);out.push(['chg','Standard definition: fine for calls, but not HD. Try 720p or 1080p above if the camera supports it.']);}
+    else out.push(['keep',`Resolution is ${resName(w,h)}.`]);
+    // fps
+    if(fps){
+      const fc=fps<15?'err':fps<24?'warn':'ok';
+      tile('tFps',Math.round(fps)+' fps',fps<15?'choppy':fps<24?'acceptable':sm&&!sm.steady?'smooth, slightly uneven':'smooth',fc);
+      if(fps<15){score=Math.min(score,1);out.push(['lose',`Only ${Math.round(fps)} frames per second: movement will look choppy.`]);}
+      else if(fps<24){score=Math.min(score,2);out.push(['chg',`${Math.round(fps)} frames per second is OK, but 30 looks smoother.`]);}
+      else out.push(['keep','Movement looks smooth.']);
+      if(fps<24&&luma<90)out.push(['tip','Many webcams slow down in dim light to let in more light. Add light and the frame rate often goes up.']);
+      else if(fps<24)out.push(['tip','Try a lower resolution, or plug the webcam into a USB 3 port directly instead of a hub.']);
+      if(sm&&sm.hic>4&&fps>=15)out.push(['chg','Frames sometimes arrive late (small stutters). Closing heavy apps or tabs may help.']);
+    }else tile('tFps','–','not measured','');
+    // lighting
+    const [lw,lc]=lightWord({luma,hi,center,edge,black:false});
+    tile('tLight',Math.round(luma/255*100)+'%',lw,lc);
+    if(luma<50){score=Math.min(score,1);out.push(['lose','The picture is too dark. You\'ll look grainy and the camera may slow down.'],['tip','Face a window or put a lamp behind your screen, pointed at your face.']);}
+    else if(luma<80){score=Math.min(score,2);out.push(['chg','The picture is a bit dark. More light in front of you will make it cleaner and sharper.']);}
+    else if(luma>205||hi>.12){score=Math.min(score,2);out.push(['chg','Parts of the picture are blown out to pure white.'],['tip','Move away from direct sunlight or lower the Brightness / Exposure in step 4.']);}
+    else if(edge-center>45){score=Math.min(score,2);out.push(['chg','The background is much brighter than you. There\'s probably a window or lamp behind you.'],['tip','Turn around to face the light, or close the curtains behind you.']);}
+    else out.push(['keep','Lighting is good.']);
+    if(std<22&&luma>=50)out.push(['chg','The picture looks flat and hazy. A smudge on the lens is the usual cause: wipe it with a soft cloth.']);
+    if(cast)out.push(['chg',`The picture has a ${cast}. Mixed daylight and lamp light often causes this; try White balance in step 4.`]);
+    // focus
+    const [sw,sc]=sharpWord(sharp);
+    tile('tSharp',String(Math.round(sharp)),sw,sc);
+    if(sharp<25){score=Math.min(score,1);out.push(['lose','The picture looks blurry.'],['tip','Clean the lens, sit at least 30 cm (a foot) away, and check Focus in step 4 if your camera has it.']);}
+    else if(sharp<60){score=Math.min(score,2);out.push(['chg','The picture is a little soft. Cleaning the lens and adding light usually helps.']);}
+    else out.push(['keep','The picture is in focus.']);
+  }
+  const ALL=[['Not working','err'],['Poor','err'],['OK','warn'],['Good','ok']];
+  const a=$('tAll');a.textContent=ALL[score][0];a.className='pill big '+ALL[score][1];
+  const box=$('tNotes');box.className='notice'+(score<=1?' err':score===2?' warn':'');box.innerHTML='';
+  box.append(el('h3',null,score===3?'Your webcam looks good':'What the check found'));
+  const ul=el('ul');for(const [k,t] of out)ul.append(el('li',k,t));box.append(ul);
+  $('testRes').classList.remove('hidden');
+  $('btnTest').textContent='Run the check again';
+}
+$('btnTest').onclick=startCheck;
+$('btnTestCancel').onclick=cancelCheck;
+
+// ---------- camera controls ----------
+const SKIP=new Set(['width','height','aspectRatio','frameRate','facingMode','resizeMode','deviceId','groupId','backgroundSegmentationMask','displaySurface','logicalSurface','cursor']);
+const CN={brightness:'Brightness',contrast:'Contrast',saturation:'Saturation',sharpness:'Sharpness',exposureMode:'Exposure',exposureTime:'Exposure time',
+  exposureCompensation:'Exposure compensation',iso:'ISO',whiteBalanceMode:'White balance',colorTemperature:'Colour temperature',focusMode:'Focus',
+  focusDistance:'Focus distance',zoom:'Zoom',pan:'Pan',tilt:'Tilt',torch:'Torch (flash light)',backgroundBlur:'Background blur',faceFraming:'Face framing',
+  eyeGazeCorrection:'Eye contact correction',lightingCorrection:'Lighting correction',powerEfficient:'Power saving'};
+const UNIT={colorTemperature:' K',focusDistance:' m'};
+const DEP={exposureTime:'exposureMode',iso:'exposureMode',colorTemperature:'whiteBalanceMode',focusDistance:'focusMode'};
+const MODE={continuous:'Auto',manual:'Manual','single-shot':'Once',none:'Off'};
+const nice=k=>CN[k]||k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
+const fmtV=(k,v)=>{if(typeof v!=='number')return String(v);const r=Math.abs(v)>=100?Math.round(v):Math.round(v*100)/100;return r+(UNIT[k]||'');};
+let ctrlKeys=[];
+
+function buildControls(){
+  const box=$('ctrls'),note=$('ctrlNote');box.innerHTML='';ctrlKeys=[];$('ctrlSt').textContent='';
+  if(!track.getCapabilities){
+    note.className='notice warn';note.innerHTML='<p>Your browser doesn\'t let web pages change camera settings. Chrome and Edge do, if the camera supports it.</p>';
+    $('ctrlActs').classList.add('hidden');return;
+  }
+  const s=track.getSettings();
+  for(const k of Object.keys(caps)){
+    if(SKIP.has(k))continue;
+    const c=caps[k],wrap=el('div','ctrl'),id='c_'+k;
+    if(c&&typeof c==='object'&&!Array.isArray(c)&&c.max!=null&&c.max>c.min){
+      const lab=el('label',null,nice(k)+' ');lab.htmlFor=id;const o=el('output',null,fmtV(k,s[k]));lab.append(o);
+      const r=el('input');r.type='range';r.id=id;r.min=c.min;r.max=c.max;r.step=c.step||((c.max-c.min)/100);r.value=s[k]!=null?s[k]:c.min;
+      let busy=false,pend=null;
+      const go=async v=>{
+        if(busy){pend=v;return;}busy=true;
+        const adv={[k]:v};const dep=DEP[k];
+        if(dep&&Array.isArray(caps[dep])&&caps[dep].includes('manual'))adv[dep]='manual';
+        await setCtrl(adv);busy=false;
+        if(pend!=null){const p=pend;pend=null;go(p);}
+      };
+      r.oninput=()=>{o.textContent=fmtV(k,+r.value);go(+r.value);};
+      wrap.append(lab,r);
+      if(DEP[k])wrap.append(el('p','hint','Switches '+nice(DEP[k]).toLowerCase()+' to manual.'));
+      wrap._sync=st=>{if(st[k]!=null){r.value=st[k];o.textContent=fmtV(k,st[k]);}};
+    }else if(Array.isArray(c)&&c.length&&typeof c[0]==='string'){
+      if(c.length<2)continue;
+      const lab=el('label',null,nice(k));lab.htmlFor=id;
+      const sel=el('select');sel.id=id;
+      for(const v of c){const o=el('option',null,MODE[v]||v);o.value=v;sel.append(o);}
+      if(s[k])sel.value=s[k];
+      sel.onchange=()=>setCtrl({[k]:sel.value});
+      wrap.append(lab,sel);
+      wrap._sync=st=>{if(st[k])sel.value=st[k];};
+    }else if(typeof c==='boolean'||(Array.isArray(c)&&c.length&&typeof c[0]==='boolean')){
+      if(Array.isArray(c)&&c.length<2)continue;
+      if(c===false)continue;
+      const lab=el('label',null,nice(k));
+      const b=el('button','ghost mini',s[k]?'On':'Off');b.setAttribute('aria-pressed',!!s[k]);
+      b.onclick=()=>setCtrl({[k]:b.getAttribute('aria-pressed')!=='true'});
+      wrap.append(lab,b);
+      wrap._sync=st=>{b.setAttribute('aria-pressed',!!st[k]);b.textContent=st[k]?'On':'Off';};
+    }else continue;
+    ctrlKeys.push(k);box.append(wrap);
+  }
+  if(!ctrlKeys.length){
+    note.className='notice';note.innerHTML='<p>This camera doesn\'t offer any adjustable settings to the browser. You may find more in the camera maker\'s app or your system settings.</p>';
+    $('ctrlActs').classList.add('hidden');
+  }else{note.className='notice hidden';$('ctrlActs').classList.remove('hidden');}
+}
+async function setCtrl(adv){
+  if(!track)return;
+  try{await track.applyConstraints({advanced:[adv]});$('ctrlSt').className='status';$('ctrlSt').textContent='';}
+  catch(e){console.warn(e);$('ctrlSt').className='status warn';$('ctrlSt').textContent='The camera didn\'t accept that setting.';}
+  syncControls();
+}
+function syncControls(){
+  if(!track)return;const st=track.getSettings();
+  for(const w of $('ctrls').children)if(w._sync)w._sync(st);
+}
+$('btnCtrlReset').onclick=async()=>{
+  if(!track)return;
+  const vals={};for(const k of ctrlKeys)if(initSet[k]!=null)vals[k]=initSet[k];
+  try{await track.applyConstraints({advanced:[vals]});}
+  catch(e){for(const k of Object.keys(vals)){try{await track.applyConstraints({advanced:[{[k]:vals[k]}]});}catch(_){}}}
+  syncControls();$('ctrlSt').className='status ok';$('ctrlSt').textContent='Settings reset.';
+};
+
+// ---------- resolution probe ----------
+const PROBE=[[320,240],[640,360],[640,480],[800,600],[960,540],[1024,768],[1280,720],[1280,960],[1600,1200],[1920,1080],[2560,1440],[3840,2160],[4096,2160]];
+async function probe(){
+  if(!track||probing)return;
+  if(rec){$('probeSt').className='status warn';$('probeSt').textContent='Stop the recording first.';return;}
+  probing=true;$('btnProbe').disabled=true;
+  const t=track,box=$('modes');box.innerHTML='';
+  const sup=navigator.mediaDevices.getSupportedConstraints?navigator.mediaDevices.getSupportedConstraints():{};
+  const back=curC,found=[];
+  for(let i=0;i<PROBE.length;i++){
+    if(track!==t)break;
+    const [w,h]=PROBE[i];
+    $('probeSt').className='status';$('probeSt').innerHTML=`<span class="spin"></span>Trying ${w}×${h} (${i+1} of ${PROBE.length})…`;
+    let ok=false,fps=0;
+    const tooBig=caps.width&&caps.width.max&&(w>caps.width.max||h>caps.height.max);
+    if(!tooBig){
+      const c={width:{exact:w},height:{exact:h},frameRate:{ideal:60}};
+      if(sup.resizeMode)c.resizeMode='none';
+      try{await t.applyConstraints(c);const s=t.getSettings();ok=s.width===w&&s.height===h;fps=s.frameRate||0;}catch(e){}
+    }
+    const b=el('button',ok?'ghost':'no',`${w}×${h}${ok&&fps?` · ${Math.round(fps)} fps`:''}`);
+    if(ok){b.title='Switch to this size';b.onclick=()=>useMode(w,h,fps);}
+    else{b.disabled=true;b.title='Not supported';}
+    found.push(ok);box.append(b);
+  }
+  if(track===t){
+    try{await t.applyConstraints(back||{});}catch(e){}
+    const n=found.filter(Boolean).length;
+    $('probeSt').className='status '+(n?'ok':'warn');
+    $('probeSt').textContent=n?`${n} of ${found.length} sizes supported natively.`:'The camera didn\'t confirm any of these exact sizes. Your browser may only report scaled sizes.';
+    afterResize();
+  }
+  probing=false;$('btnProbe').disabled=false;
+}
+function useMode(w,h,fps){
+  const c={width:{exact:w},height:{exact:h}};
+  const f=+$('fps').value;c.frameRate={ideal:f||Math.round(fps)||30};
+  const opt=$('res').querySelector('[value=custom]');opt.hidden=false;opt.textContent=`${w}×${h} (from the list)`;
+  $('res').value='custom';curC=c;applyVideo(c);
+}
+$('btnProbe').onclick=probe;
+
+// ---------- snapshot ----------
+function snapshot(){
+  if(!track||!video.videoWidth)return;
+  const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;
+  c.getContext('2d').drawImage(video,0,0);
+  frame.classList.remove('flash');void frame.offsetWidth;frame.classList.add('flash');
+  c.toBlob(b=>{if(!b)return;addOut({kind:'img',blob:b,canvas:c,id:++snapN,w:c.width,h:c.height});},'image/png');
+}
+let countdown=0;
+$('btnSnap').onclick=()=>{
+  if(countdown)return;
+  if(!$('snapTimer').checked){snapshot();return;}
+  let n=3;const b=$('btnSnap');b.disabled=true;b.textContent=`${n}…`;
+  countdown=setInterval(()=>{n--;if(n>0){b.textContent=`${n}…`;return;}
+    clearInterval(countdown);countdown=0;b.disabled=false;b.textContent='Take snapshot';snapshot();},1000);
+};
+
+// ---------- recording ----------
+const VM_A=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/mp4;codecs=avc1,mp4a.40.2','video/webm','video/mp4'];
+const VM=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/mp4;codecs=avc1','video/webm','video/mp4'];
+async function startRec(){
+  if(!track||rec)return;
+  const st=$('recSt');
+  if(!window.MediaRecorder){st.className='status err';st.textContent='Your browser can\'t record video.';return;}
+  $('btnRec').disabled=true;
+  let mic=null;
+  if($('recMic').checked){
+    st.className='status';st.innerHTML='<span class="spin"></span>Turning on the microphone…';
+    try{mic=(await navigator.mediaDevices.getUserMedia({audio:true})).getAudioTracks()[0]||null;}
+    catch(e){st.className='status warn';st.textContent='Microphone not available, recording video only.';}
+  }
+  if(!track){if(mic)mic.stop();$('btnRec').disabled=false;return;}
+  const ms=new MediaStream(mic?[track,mic]:[track]);
+  const list=mic?VM_A:VM;
+  const mime=list.find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+  const s=track.getSettings(),bps=Math.min(8e6,Math.max(1e6,(s.width||1280)*(s.height||720)*3));
+  let mr;
+  try{mr=new MediaRecorder(ms,Object.assign({videoBitsPerSecond:bps},mime?{mimeType:mime}:{}));}
+  catch(e){console.error(e);if(mic)mic.stop();$('btnRec').disabled=false;st.className='status err';st.textContent='Recording failed to start: '+(e.message||e);return;}
+  const chunks=[];
+  rec={mr,mic,t0:performance.now(),timer:0,done:null,w:s.width,h:s.height};
+  rec.done=new Promise(res=>{mr.onstop=()=>{
+    const r=rec,type=mr.mimeType||mime||'video/webm',b=new Blob(chunks,{type});
+    const dur=(performance.now()-r.t0)/1000;
+    clearInterval(r.timer);if(r.mic)r.mic.stop();rec=null;
+    if(b.size)addOut({kind:'vid',blob:b,id:++recN,dur,w:r.w,h:r.h,audio:!!r.mic});
+    $('btnRec').textContent='● Start recording';$('btnRec').classList.remove('danger');$('recTime').classList.add('hidden');$('capRec').classList.add('hidden');
+    $('recMic').disabled=false;
+    res();
+  };});
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  mr.start(1000);
+  $('btnRec').disabled=false;$('recMic').disabled=true;
+  $('btnRec').textContent='■ Stop recording';$('btnRec').classList.add('danger');
+  $('recTime').classList.remove('hidden');$('recT').textContent='0:00';$('capRec').classList.remove('hidden');
+  if(!(st.classList.contains('warn'))){st.className='status';st.textContent=mic?'Recording picture and sound…':'Recording…';}
+  rec.timer=setInterval(()=>{const t=(performance.now()-rec.t0)/1000;$('recT').textContent=fmtT(t);if(t>=300)stopRec();},250);
+}
+async function stopRec(){
+  if(!rec)return;const r=rec;
+  if(r.mr.state!=='inactive')r.mr.stop();
+  await r.done;
+}
+$('btnRec').onclick=()=>rec?stopRec():startRec();
+
+// ---------- outputs ----------
+function addOut(o){
+  o.url=URL.createObjectURL(o.blob);
+  outs.unshift(o);renderOuts();
+  const st=$('recSt');st.className='status ok';st.textContent=o.kind==='img'?'Snapshot saved below.':'Recording saved. Press play to watch it.';
+}
+function renderOuts(){
+  const list=$('outList');list.innerHTML='';
+  for(const o of outs){
+    const row=el('div','item'),info=el('div','info'),acts=el('div','acts');
+    let media;
+    if(o.kind==='img'){
+      media=el('img');media.src=o.url;media.alt=`Snapshot ${o.id}`;
+      info.append(el('div','name',`Snapshot ${o.id}`),el('div','meta',`${o.w}×${o.h} · ${fmtB(o.blob.size)} · PNG`));
+      const d1=el('button','mini','PNG');d1.title='Download as PNG (lossless)';d1.onclick=()=>download(o.blob,`webcam-snapshot-${o.id}.png`);
+      const d2=el('button','ghost mini','JPG');d2.title='Download as JPG (smaller file)';
+      d2.onclick=()=>o.canvas.toBlob(b=>b&&download(b,`webcam-snapshot-${o.id}.jpg`),'image/jpeg',.92);
+      acts.append(d1,d2);
+    }else{
+      media=el('video');media.controls=true;media.preload='metadata';media.playsInline=true;media.src=o.url;
+      const ext=/mp4/.test(o.blob.type)?'mp4':'webm';
+      info.append(el('div','name',`Recording ${o.id}`),el('div','meta',`${fmtT(o.dur)} · ${o.w}×${o.h} · ${fmtB(o.blob.size)} · ${ext.toUpperCase()}${o.audio?' · with sound':' · no sound'}`));
+      const d1=el('button','mini','Download');d1.onclick=()=>download(o.blob,`webcam-test-${o.id}.${ext}`);
+      acts.append(d1);
+    }
+    const rm=el('button','ghost mini','✕');rm.setAttribute('aria-label',`Delete ${o.kind==='img'?'snapshot':'recording'} ${o.id}`);
+    rm.onclick=()=>{URL.revokeObjectURL(o.url);outs=outs.filter(x=>x!==o);renderOuts();};
+    acts.append(rm);
+    row.append(media,info,acts);list.append(row);
+  }
+}
+function download(b,name){
+  const url=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+
+// ---------- wiring ----------
+$('btnStart').onclick=start;
+$('btnStop').onclick=()=>stopAll();
+window.addEventListener('pagehide',stopStream);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&track){prevGray=null;resetMeasure(true);}});
+if(navigator.permissions&&navigator.permissions.query){
+  navigator.permissions.query({name:'camera'}).then(p=>{
+    const f=()=>{if(p.state==='denied'&&!stream)showErr('Camera access is blocked for this page',['Click the lock or settings icon next to the address bar, set Camera to "Allow", then reload the page.']);else if(p.state!=='denied'&&!stream)hideErr();};
+    f();p.onchange=f;
+  }).catch(()=>{});
+}
+})();
+</script>
+</body>
+</html>
