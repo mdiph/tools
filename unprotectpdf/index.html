@@ -53,6 +53,12 @@ label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weig
 footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
 .pw{display:flex;gap:8px;max-width:460px}
 input.bad{border-color:var(--err-bd);background:var(--err-soft)}
+.notice{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--field);font-size:14px;color:var(--text)}
+.notice b{color:var(--heading)}
+.notice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.notice.ok b{color:var(--ok)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice.err b{color:var(--err)}
 </style>
 </head>
 <body>
@@ -75,6 +81,7 @@ input.bad{border-color:var(--err-bd);background:var(--err-soft)}
       <div class="info"><div class="name" id="iName"></div><div class="meta" id="iMeta"></div></div>
       <div class="acts"><button class="ghost mini" id="btnRm" aria-label="Remove">✕</button></div>
     </div>
+    <div class="notice hidden" id="notice" role="status"></div>
   </section>
 
   <section class="card off" id="s2">
@@ -381,10 +388,19 @@ let file=null,buf=null,handler=null,unlocked=false;
 function reset(){
   file=null;buf=null;handler=null;unlocked=false;
   $('info').classList.add('hidden');$('drop').classList.remove('hidden');
+  $('notice').className='notice hidden';$('notice').textContent='';
   $('s2').classList.add('off');$('s3').classList.add('off');
   $('pw').value='';$('pw').disabled=false;$('btnCheck').disabled=false;$('btnShow').disabled=false;$('pw').classList.remove('bad');
   $('pwNote').textContent='';$('pwNote').className='status';
   $('status').textContent='';$('status').className='status';
+}
+function notice(kind,title,text){
+  const n=$('notice');n.className='notice '+kind;n.textContent='';
+  const b=document.createElement('b');b.textContent=title;n.append(b,' '+text);
+}
+function showFile(f,meta){
+  $('iName').textContent=f.name;$('iMeta').textContent=meta;
+  $('info').classList.remove('hidden');$('drop').classList.add('hidden');
 }
 function setUnlocked(on){
   unlocked=on;
@@ -401,15 +417,20 @@ async function load(f){
     r=await inspect(b);
   }catch(e){
     console.error(e);
-    small.textContent=e instanceof Unsupported?e.message:'That file is not a readable PDF.';
+    small.textContent='One file at a time';
+    showFile(f,fmt(f.size));
+    if(e instanceof Unsupported)notice('err','Can’t unprotect this PDF.',e.message);
+    else notice('err','This file couldn’t be read.','It may be damaged or not actually a PDF. Remove it (✕) and try another file.');
     return;
   }
-  if(!r.encrypted){small.textContent='That PDF isn’t password-protected, so there’s nothing to remove.';return;}
   small.textContent='One file at a time';
+  if(!r.encrypted){
+    showFile(f,`${r.pages} page${r.pages>1?'s':''} · ${fmt(f.size)}`);
+    notice('ok','This PDF isn’t password-protected.','It already opens without a password, so there’s nothing to remove. Remove it (✕) to pick a different file.');
+    return;
+  }
   file=f;buf=b;handler=r.handler;
-  $('iName').textContent=f.name;
-  $('iMeta').textContent=`Password-protected · ${fmt(f.size)}`;
-  $('info').classList.remove('hidden');$('drop').classList.add('hidden');
+  showFile(f,`Password-protected · ${fmt(f.size)}`);
   $('fName').value=f.name.replace(/\.pdf$/i,'')+'-unprotected';
   $('s2').classList.remove('off');
   // Some PDFs open without a password and only carry printing/copying restrictions
@@ -468,6 +489,7 @@ inp.onchange=()=>{load(inp.files[0]);inp.value='';};
 drop.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
 $('btnRm').onclick=reset;
 $('pwForm').onsubmit=check;
+$('btnGo').onclick=apply;
 $('pw').addEventListener('input',()=>{
   $('pw').classList.remove('bad');
   if(unlocked){setUnlocked(false);$('pwNote').textContent='';$('pwNote').className='status';}
