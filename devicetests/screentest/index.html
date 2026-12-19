@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Test</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],input[type=number],select{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:52px;height:30px;padding:2px;background:var(--field);border:1px solid var(--border);border-radius:8px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+label output{float:right;font:700 12.5px "Courier New",monospace;color:var(--accent)}
+label.check{display:flex;gap:9px;align-items:center;font-size:13.5px;color:var(--text);margin:12px 0 0;cursor:pointer}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end}
+.tools label{margin-bottom:4px}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice p{margin:0;font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stat{padding:12px 14px;background:var(--field);border:1px solid var(--border);border-radius:10px;min-width:0}
+.stat .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{font-size:1.25rem;color:var(--heading);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font:700 12px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.err{background:var(--err-soft);color:var(--err)}
+.pill.mute{background:var(--field);color:var(--muted);border:1px solid var(--border)}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fmts div{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13px}
+.fmts b{display:block;color:var(--heading);font-size:.95rem;margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100;padding:10px 16px;background:var(--card);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13.5px;font-weight:600;color:var(--heading);max-width:calc(100% - 24px)}
+kbd{display:inline-block;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:var(--field);font:700 11.5px/1.6 "Courier New",monospace;color:var(--heading)}
+/* test thumbnails */
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+button.tb{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;background:var(--field);color:var(--heading);border:1px solid var(--border);border-radius:10px;text-align:left;font-size:13px}
+button.tb:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.tb canvas{display:block;width:100%;border-radius:6px;border:1px solid var(--border)}
+button.tb span{padding:0 2px}
+button.tb.seen::after{content:"✓";position:absolute;top:10px;right:10px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;font-weight:700;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+/* full-screen stage */
+.stage{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stage:focus{outline:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage.nocur,.stage.nocur *{cursor:none}
+.stage.marking canvas{cursor:crosshair}
+.stage-marks{position:absolute;inset:0;pointer-events:none}
+.mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000}
+.mk::after{content:attr(data-n);position:absolute;left:100%;top:-10px;margin-left:2px;padding:0 5px;border-radius:99px;background:#000;color:#fff;font:700 11px/1.5 "Courier New",monospace;border:1px solid #fff}
+.hud{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);transition:opacity .25s}
+.hud.off{opacity:0;pointer-events:none}
+.hud-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hud-head b{font-size:1.05rem;color:var(--heading)}
+.hud .row{margin-top:10px;gap:8px}
+.hud .hint{font-size:13px}
+.hud .keys{font-size:12px;margin-top:8px}
+/* graphs and motion canvas */
+.cvbox{position:relative;margin-top:14px;border:1px solid var(--border);border-radius:10px;background:var(--field);overflow:hidden}
+.cvbox canvas{display:block;width:100%}
+#graph{height:150px}
+#motionCv{height:270px;background:#000}
+/* stuck pixel fixer */
+.fixer{position:fixed;z-index:60;display:flex;flex-direction:column;background:#000;border:2px solid var(--accent);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.35);overflow:hidden;touch-action:none}
+.fixer canvas{display:block;flex:1;width:100%;min-height:0;cursor:move}
+.fx-bar{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;background:var(--card);color:var(--heading);font-size:12px;font-weight:600;cursor:move;white-space:nowrap}
+.fx-bar span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.fx-bar b{font-family:"Courier New",monospace}
+.fixer.full{inset:0!important;width:auto!important;height:auto!important;border:0;border-radius:0}
+.fixer.full canvas{cursor:default}
+:fullscreen{background:#000}
+@media(max-width:640px){section.card{padding:18px 16px}.thumbs{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <script>if(/[?&]from=fulltest\b/.test(location.search)){(function(a){a.href='../fulltest/index.html';a.lastChild.textContent=' Back to full device test';})(document.currentScript.previousElementSibling);}</script>
+  <header>
+    <h1>Screen Test</h1>
+    <p>Check your monitor, laptop, TV or phone screen. Find dead and stuck pixels, check brightness, contrast, gamma and colors, spot backlight bleed and uneven areas, test sharpness and motion blur, and measure the real refresh rate.</p>
+    <span class="badge-local">runs 100% in your browser · nothing is uploaded</span>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Full-screen tests</h2>
+    <p class="hint" style="margin-top:0">Each test fills the whole screen. Clean the screen first, and look at it from a normal distance. Pick a test below, or run them all in a row.</p>
+    <div class="row">
+      <button id="btnAll">Run all tests</button>
+      <button class="ghost" id="btnPx">Dead pixel check</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <div class="tools" style="margin-top:16px">
+      <div>
+        <label>Auto-advance</label>
+        <div class="seg" role="group" aria-label="Auto-advance">
+          <button class="ghost mini" data-opt="auto" data-v="0">Off</button>
+          <button class="ghost mini" data-opt="auto" data-v="3">3 s</button>
+          <button class="ghost mini" data-opt="auto" data-v="5">5 s</button>
+          <button class="ghost mini" data-opt="auto" data-v="10">10 s</button>
+        </div>
+      </div>
+      <div>
+        <label>Options</label>
+        <div class="seg">
+          <button class="ghost mini" data-tog="hints" title="Show what to look for when a test opens">Show tips</button>
+        </div>
+      </div>
+      <div>
+        <label for="custom">Custom color</label>
+        <input type="color" id="custom" value="#ff8800">
+      </div>
+    </div>
+    <p class="hint">In a test: <kbd>→</kbd> / <kbd>Space</kbd> or click for the next test, <kbd>←</kbd> to go back, <kbd>M</kbd> to mark a bad pixel, <kbd>H</kbd> hide tips, <kbd>A</kbd> auto-advance, <kbd>Esc</kbd> to exit. On touch screens, tap to go on, tap the left edge to go back.</p>
+
+    <div id="groups"></div>
+
+    <div class="stats">
+      <div class="stat"><span class="lab">Tests viewed</span><b id="stSeen">0 / 0</b><small id="stSeenS">open any test</small></div>
+      <div class="stat"><span class="lab">Marked spots</span><b id="stMarks">0</b><small>press M during a test</small></div>
+    </div>
+    <div class="notice warn hidden" id="marksBox">
+      <h3>Marked spots</h3>
+      <p>Positions in screen pixels from the top-left corner. A spot marked on several colors is probably a dead or stuck pixel; one seen only on white may be dust. Try the <b>stuck pixel fixer</b> in section 5 on bright or colored spots.</p>
+      <div class="marks" id="marksList"></div>
+    </div>
+    <div class="row">
+      <button class="ghost" id="btnCopy">Copy report</button>
+      <button class="ghost" id="btnClearMarks">Clear marks</button>
+    </div>
+  </section>
+
+  <section class="card" id="s2">
+    <h2><span class="n">2</span> Your display</h2>
+    <div class="stats" style="margin-top:0">
+      <div class="stat"><span class="lab">Resolution</span><b id="inRes">–</b><small id="inResS">screen pixels</small></div>
+      <div class="stat"><span class="lab">Scaling</span><b id="inDpr">–</b><small id="inDprS">device pixel ratio</small></div>
+      <div class="stat"><span class="lab">Browser window</span><b id="inWin">–</b><small id="inWinS">visible area</small></div>
+      <div class="stat"><span class="lab">Refresh rate</span><b id="inHz">–</b><small>measured, see section 3</small></div>
+      <div class="stat"><span class="lab">Color range</span><b id="inGamut">–</b><small id="inGamutS">color gamut</small></div>
+      <div class="stat"><span class="lab">HDR</span><b id="inHdr">–</b><small id="inHdrS">high dynamic range</small></div>
+      <div class="stat"><span class="lab">Color depth</span><b id="inDepth">–</b><small>reported by the browser</small></div>
+      <div class="stat"><span class="lab">Orientation</span><b id="inOri">–</b><small id="inOriS">–</small></div>
+    </div>
+    <p class="hint">Numbers come from your browser and operating system. If you zoomed this page (<kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>−</kbd>), the resolution and scaling are off; reset zoom with <kbd>Ctrl</kbd> <kbd>0</kbd> (<kbd>⌘</kbd> <kbd>0</kbd> on Mac). Many browsers report 24-bit color even on 10-bit screens.</p>
+
+    <h3 class="sub">Screen size &amp; pixel density</h3>
+    <p class="hint" style="margin-top:0">Enter the screen's diagonal (from the box or spec sheet) to work out how sharp it is.</p>
+    <div class="grid3" style="margin-top:10px">
+      <div><label for="diag">Diagonal</label><input type="number" id="diag" min="1" max="400" step="0.1" placeholder="e.g. 27"></div>
+      <div><label for="resW">Width (pixels)</label><input type="number" id="resW" min="1" step="1"></div>
+      <div><label for="resH">Height (pixels)</label><input type="number" id="resH" min="1" step="1"></div>
+      <div><label>Unit</label><div class="seg" role="group" aria-label="Unit"><button class="ghost mini" data-opt="unit" data-v="in">inches</button><button class="ghost mini" data-opt="unit" data-v="cm">cm</button></div></div>
+    </div>
+    <div class="marks" id="sizes"></div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Pixel density</span><b id="ppi">–</b><small id="ppiS">pixels per inch (PPI)</small></div>
+      <div class="stat"><span class="lab">Pixel size</span><b id="pitch">–</b><small>dot pitch</small></div>
+      <div class="stat"><span class="lab">Visible area</span><b id="area">–</b><small id="areaS">width × height</small></div>
+      <div class="stat"><span class="lab">Aspect ratio</span><b id="aspect">–</b><small id="aspectS">–</small></div>
+      <div class="stat"><span class="lab">Pixels disappear at</span><b id="retina">–</b><small>viewing distance, 20/20 vision</small></div>
+    </div>
+  </section>
+
+  <section class="card" id="s3">
+    <h2><span class="n">3</span> Refresh rate &amp; frame timing</h2>
+    <p class="hint" style="margin-top:0">Measured live from how often your browser draws a new frame. Keep this tab in front and don't move the window while measuring.</p>
+    <div class="stats">
+      <div class="stat"><span class="lab">Refresh rate</span><b id="hz">–</b><small id="hzS">measuring…</small></div>
+      <div class="stat"><span class="lab">Frame time</span><b id="ft">–</b><small>median</small></div>
+      <div class="stat"><span class="lab">Frame jitter</span><b id="jit">–</b><small>standard deviation</small></div>
+      <div class="stat"><span class="lab">Skipped frames</span><b id="skip">0</b><small id="skipS">since the last reset</small></div>
+    </div>
+    <div class="cvbox"><canvas id="graph" aria-label="Frame time graph"></canvas></div>
+    <div class="row">
+      <button class="ghost" id="btnHzReset">Reset measurement</button>
+      <span class="hint" style="margin:0">Each bar is one frame. Tall orange bars are frames that came late (stutter).</span>
+    </div>
+    <div class="notice hidden" id="hzBox"></div>
+  </section>
+
+  <section class="card" id="s4">
+    <h2><span class="n">4</span> Motion blur &amp; ghosting</h2>
+    <p class="hint" style="margin-top:0">Follow the moving blocks with your eyes. A sharp block is good. A smeared trail is slow pixel response (ghosting); a bright or dark outline is overdrive overshoot (inverse ghosting). Jerky movement means skipped frames.</p>
+    <div class="tools" style="margin-top:12px">
+      <div>
+        <label>Speed</label>
+        <div class="seg" role="group" aria-label="Speed">
+          <button class="ghost mini" data-opt="speed" data-v="240">240 px/s</button>
+          <button class="ghost mini" data-opt="speed" data-v="480">480 px/s</button>
+          <button class="ghost mini" data-opt="speed" data-v="960">960 px/s</button>
+          <button class="ghost mini" data-opt="speed" data-v="1920">1920 px/s</button>
+        </div>
+      </div>
+      <div><button class="ghost mini" id="btnMotionFs">Open full screen</button></div>
+    </div>
+    <div class="cvbox"><canvas id="motionCv" aria-label="Moving blocks"></canvas></div>
+    <p class="hint">The strip at the bottom lights one cell per frame. Take a photo with your phone at a slow shutter speed (1/10 s or slower): the lit cells should form one unbroken run. Gaps mean frames were skipped.</p>
+  </section>
+
+  <section class="card" id="s5">
+    <h2><span class="n">5</span> Stuck pixel fixer</h2>
+    <p class="hint" style="margin-top:0">A <b>stuck</b> pixel shows one color all the time (red, green, blue or white). Rapidly flashing colors over it for 10–30 minutes can sometimes get it working again. A <b>dead</b> pixel (always black) usually can't be fixed this way.</p>
+    <div class="notice warn">
+      <h3>Warning: fast flashing colors</h3>
+      <p>Don't use this if you or anyone nearby is sensitive to flashing lights or has photosensitive epilepsy. Don't stare at the flashing box; look away while it runs.</p>
+      <label class="check"><input type="checkbox" id="fxAck"> I understand, show the flashing box</label>
+    </div>
+    <div class="tools" style="margin-top:16px">
+      <div>
+        <label>Pattern</label>
+        <div class="seg" role="group" aria-label="Pattern">
+          <button class="ghost mini" data-opt="fxMode" data-v="noise">Random pixels</button>
+          <button class="ghost mini" data-opt="fxMode" data-v="rgb">Red · green · blue</button>
+          <button class="ghost mini" data-opt="fxMode" data-v="bw">Black · white</button>
+        </div>
+      </div>
+      <div>
+        <label>Speed</label>
+        <div class="seg" role="group" aria-label="Flash speed">
+          <button class="ghost mini" data-opt="fxRate" data-v="10">10 / s</button>
+          <button class="ghost mini" data-opt="fxRate" data-v="30">30 / s</button>
+          <button class="ghost mini" data-opt="fxRate" data-v="60">60 / s</button>
+        </div>
+      </div>
+      <div>
+        <label>Box size</label>
+        <div class="seg" role="group" aria-label="Box size">
+          <button class="ghost mini" data-opt="fxSize" data-v="100">Small</button>
+          <button class="ghost mini" data-opt="fxSize" data-v="200">Medium</button>
+          <button class="ghost mini" data-opt="fxSize" data-v="400">Large</button>
+        </div>
+      </div>
+      <div>
+        <label>Stop after</label>
+        <div class="seg" role="group" aria-label="Stop after">
+          <button class="ghost mini" data-opt="fxStop" data-v="10">10 min</button>
+          <button class="ghost mini" data-opt="fxStop" data-v="30">30 min</button>
+          <button class="ghost mini" data-opt="fxStop" data-v="0">Never</button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnFix" disabled>Start fixer box</button>
+      <button class="ghost" id="btnFixFull" disabled>Flash the whole screen</button>
+      <span class="status" id="fxStatus" role="status"></span>
+    </div>
+    <p class="hint">Drag the box over the stuck pixel (use the marked spots from section 1 to find it). It stays in place when you scroll. Press <kbd>Esc</kbd> or × to stop. If nothing changes after 30 minutes, the pixel is probably permanent.</p>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> How the screen test works</h2>
+    <p>The tests are drawn by your browser pixel for pixel, at your screen's real resolution. Nothing is recorded or uploaded. It works for monitors, laptops, TVs (through a browser or a connected computer), tablets and phones.</p>
+    <h3>What the tests tell you</h3>
+    <div class="fmts">
+      <div><b>Dead pixel</b>Always black, on every color. A transistor failure, usually permanent. Most makers allow a few before a screen counts as faulty: check the warranty's pixel policy.</div>
+      <div><b>Stuck pixel</b>Always lit in one color (red, green, blue) or white. Often fixable with the flashing fixer or by gently massaging the spot.</div>
+      <div><b>Hot / bright pixel</b>A pixel stuck at white, best seen on black. Same treatment as a stuck pixel.</div>
+      <div><b>Backlight bleed</b>Light leaking from the edges on a dark screen. Common on LCDs; it's normal to have a little. OLED screens don't have it.</div>
+      <div><b>Banding</b>Visible steps in smooth gradients. Usually 6-bit panels, color filters or low-quality video, not a broken screen.</div>
+      <div><b>Ghosting</b>A smeared trail behind moving things. Set the monitor's overdrive or response time option to a medium level.</div>
+    </div>
+
+    <h3>Getting the best results</h3>
+    <ul>
+      <li><b>Native resolution:</b> set your system to the screen's recommended resolution, and keep the browser zoom at 100%. Otherwise fine patterns and text look blurry.</li>
+      <li><b>Turn off filters:</b> Night Light, Night Shift, f.lux, "eye care" and dynamic contrast modes change colors and brightness while you test.</li>
+      <li><b>Dark room for bleed:</b> backlight bleed and glow are only visible in a dim room with the brightness turned up. Take photos with your phone's normal mode, not night mode, which exaggerates bleed.</li>
+      <li><b>Stay put:</b> brightness and colors change with viewing angle, especially on TN and VA screens. Look straight at the screen from your usual distance.</li>
+      <li><b>Higher refresh rate:</b> if a 120 Hz or 144 Hz screen measures 60 Hz, pick the higher rate in display settings (Windows: Settings → Display → Advanced display; macOS: System Settings → Displays), use a DisplayPort or HDMI 2.0+ cable, and unplug from battery saver mode. With several screens the browser follows the screen the window is on.</li>
+    </ul>
+
+    <h3>Brightness &amp; contrast quick setup</h3>
+    <ul>
+      <li>Open <b>Black level</b>. Lower brightness until the background is as black as it gets, while boxes 4–6 and up are still visible.</li>
+      <li>Open <b>White level</b>. Raise contrast as long as you can still tell boxes 250–254 apart.</li>
+      <li>Check <b>Gray steps</b>: every step should be visible and neutral gray. A color tint means the color temperature setting is off; 6500K or "sRGB" mode is the usual choice.</li>
+    </ul>
+
+    <h3>Fixing a stuck pixel by hand</h3>
+    <ul>
+      <li>Turn the screen off. Wrap a soft cloth around a pen cap or fingertip and gently press on the spot for a few seconds, then turn the screen back on. Never press hard, and never do this on a touch screen with sharp objects.</li>
+      <li>If one spot shows up only on white or bright colors and moves slightly with your viewing angle, it's dust between the layers, not a pixel.</li>
+    </ul>
+  </section>
+
+  <footer>Screen Test · static page, works offline once saved</footer>
+</div>
+
+<div class="stage hidden" id="stage" tabindex="-1">
+  <canvas id="stageCv"></canvas>
+  <div class="stage-marks" id="stageMarks"></div>
+  <div class="hud" id="hud">
+    <div class="hud-head"><b id="hudName"></b><span class="pill" id="hudPos"></span><span class="pill mute" id="hudGroup"></span></div>
+    <p class="hint" id="hudHint"></p>
+    <div class="row">
+      <button class="ghost mini" id="hPrev">‹ Back</button>
+      <button class="mini" id="hNext">Next ›</button>
+      <button class="ghost mini" id="hMark" aria-pressed="false">Mark pixels</button>
+      <button class="ghost mini" id="hAuto" aria-pressed="false">Auto</button>
+      <span class="seg hidden" id="hSpeed"><button class="ghost mini" id="hSlow">Slower</button><span class="pill" id="hSpeedV"></span><button class="ghost mini" id="hFast">Faster</button></span>
+      <button class="ghost mini" id="hExit" style="margin-left:auto">Exit</button>
+    </div>
+    <p class="hint keys" id="hudKeys"><kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>M</kbd> mark · <kbd>H</kbd> hide tips · <kbd>A</kbd> auto · <kbd>Esc</kbd> exit</p>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const DPR=()=>window.devicePixelRatio||1;
+const mm=q=>window.matchMedia&&matchMedia(q).matches;
+
+// ---------- options ----------
+const opt={auto:'0',hints:true,custom:'#ff8800',speed:'960',unit:'in',diag:'',fxMode:'noise',fxRate:'30',fxSize:'200',fxStop:'10'};
+try{Object.assign(opt,JSON.parse(localStorage.getItem('screentest.opt')||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem('screentest.opt',JSON.stringify(opt));}catch(e){}};
+
+function setStatus(id,t,c){const s=$(id);s.className='status'+(c?' '+c:'');s.textContent=t;}
+let toastT=0;
+function toast(t){const b=$('toast');const fe=document.fullscreenElement||document.webkitFullscreenElement;if(b.parentNode!==(fe||document.body))(fe||document.body).append(b);b.textContent=t;b.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>b.classList.add('hidden'),3500);}
+
+// ---------- drawing helpers (all sizes in device pixels; k = device pixels per CSS pixel) ----------
+const rgb=(r,g,b)=>`rgb(${r|0},${g|0},${b|0})`;
+const gray=v=>rgb(v,v,v);
+const R=Math.round;
+function fill(c,W,H,col){c.fillStyle=col;c.fillRect(0,0,W,H);}
+function label(c,s,x,y,size,col,align,base,weight){
+  if(size<6)return;
+  c.font=(weight||600)+' '+R(size)+'px system-ui,-apple-system,"Segoe UI",sans-serif';
+  c.fillStyle=col;c.textAlign=align||'center';c.textBaseline=base||'middle';c.fillText(s,R(x),R(y));
+}
+function pattern(c,w,h,fn){const p=document.createElement('canvas');p.width=w;p.height=h;fn(p.getContext('2d'));return c.createPattern(p,'repeat');}
+function frame(c,x,y,w,h,lw,col){c.fillStyle=col;c.fillRect(x,y,w,lw);c.fillRect(x,y+h-lw,w,lw);c.fillRect(x,y,lw,h);c.fillRect(x+w-lw,y,lw,h);}
+
+function levels(c,W,H,k,bg,from,labCol){
+  fill(c,W,H,gray(bg));
+  const cols=12,cw=W*.9/cols,bs=Math.min(cw*.78,H*.28),x0=W*.05;
+  const ls=Math.max(12*k,bs*.14),rowH=bs+ls*2.4,y0=(H-rowH*2)/2;
+  for(let i=0;i<24;i++){
+    const v=from+i,cx=x0+(i%cols+.5)*cw,y=y0+Math.floor(i/cols)*rowH;
+    c.fillStyle=gray(v);c.fillRect(R(cx-bs/2),R(y),R(bs),R(bs));
+    label(c,String(v),cx,y+bs+ls,ls,labCol);
+  }
+}
+function gammaT(c,W,H,k){
+  fill(c,W,H,'#000');
+  const rows=[[1,1,1],[1,0,0],[0,1,0],[0,0,1]],G=[1.8,2.0,2.2,2.4,2.6];
+  const n=G.length,pw=W/(n*2+1);
+  rows.forEach(([a,b,d],r)=>{
+    const y0=R(r*H/4),y1=R((r+1)*H/4),rh=y1-y0;
+    c.fillStyle=pattern(c,1,2,pc=>{pc.fillStyle=rgb(255*a,255*b,255*d);pc.fillRect(0,0,1,1);pc.fillStyle='#000';pc.fillRect(0,1,1,1);});
+    c.fillRect(0,y0,W,rh);
+    const ph=R(rh*.5),lh=R(Math.max(18*k,rh*.13));
+    G.forEach((g,j)=>{
+      const v=R(255*Math.pow(.5,1/g)),x=R(pw*(1+2*j)),y=y0+R((rh-ph-lh)/2);
+      c.fillStyle=rgb(v*a,v*b,v*d);c.fillRect(x,y,R(pw),ph);
+      c.fillStyle='#000';c.fillRect(x,y+ph,R(pw),lh);
+      label(c,'γ '+g.toFixed(1),x+pw/2,y+ph+lh/2,Math.min(lh*.7,15*k),g===2.2?'#fff':'#aaa');
+    });
+  });
+}
+function graySteps(c,W,H,k){
+  const top=R(H*.6),n=11;
+  for(let i=0;i<n;i++){
+    const x0=R(i*W/n),x1=R((i+1)*W/n),v=R(i*255/(n-1));
+    c.fillStyle=gray(v);c.fillRect(x0,0,x1-x0,top);
+    label(c,i*10+'%',(x0+x1)/2,top-22*k,14*k,v>140?'#000':'#fff');
+  }
+  const m=32;
+  for(let i=0;i<m;i++){const x0=R(i*W/m),x1=R((i+1)*W/m);c.fillStyle=gray(R(i*255/(m-1)));c.fillRect(x0,top,x1-x0,H-top);}
+}
+function bars(c,W,H){
+  const A=['#fff','#ff0','#0ff','#0f0','#f0f','#f00','#00f','#000'];
+  const B=['#bfbfbf','#bfbf00','#00bfbf','#00bf00','#bf00bf','#bf0000','#0000bf','#404040'];
+  const top=R(H*.66),n=A.length;
+  for(let i=0;i<n;i++){const x0=R(i*W/n),x1=R((i+1)*W/n);c.fillStyle=A[i];c.fillRect(x0,0,x1-x0,top);c.fillStyle=B[i];c.fillRect(x0,top,x1-x0,H-top);}
+}
+function gradients(c,W,H,k){
+  const C=['#fff','#f00','#0f0','#00f'];
+  C.forEach((col,i)=>{
+    const y0=R(i*H/4),y1=R((i+1)*H/4),g=c.createLinearGradient(0,0,W,0);
+    g.addColorStop(0,'#000');g.addColorStop(1,col);c.fillStyle=g;c.fillRect(0,y0,W,y1-y0);
+  });
+}
+function spectrum(c,W,H){
+  const g=c.createLinearGradient(0,0,W,0);
+  for(let h=0;h<=360;h+=30)g.addColorStop(h/360,`hsl(${h},100%,50%)`);
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  const v=c.createLinearGradient(0,0,0,H);
+  v.addColorStop(0,'rgba(255,255,255,1)');v.addColorStop(.5,'rgba(255,255,255,0)');v.addColorStop(.5,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,1)');
+  c.fillStyle=v;c.fillRect(0,0,W,H);
+}
+function zones(c,W,H,k,v){
+  fill(c,W,H,gray(v));
+  c.fillStyle=gray(v-16);const lw=Math.max(1,R(k));
+  for(const f of [1/3,2/3]){c.fillRect(R(W*f),0,lw,H);c.fillRect(0,R(H*f),W,lw);}
+}
+const PATS=[
+  ['1 px vertical lines',2,1,p=>p.fillRect(0,0,1,1)],
+  ['1 px horizontal lines',1,2,p=>p.fillRect(0,0,1,1)],
+  ['1 px checkerboard',2,2,p=>{p.fillRect(0,0,1,1);p.fillRect(1,1,1,1);}],
+  ['2 px vertical lines',4,1,p=>p.fillRect(0,0,2,1)],
+  ['2 px horizontal lines',1,4,p=>p.fillRect(0,0,1,2)],
+  ['2 px checkerboard',4,4,p=>{p.fillRect(0,0,2,2);p.fillRect(2,2,2,2);}]
+];
+function pixelPats(c,W,H,k){
+  fill(c,W,H,'#000');
+  const gap=R(Math.max(2,8*k)),lh=R(Math.max(4,26*k));
+  PATS.forEach(([name,w,h,fn],i)=>{
+    const col=i%3,row=Math.floor(i/3);
+    const x0=R(col*W/3)+gap,x1=R((col+1)*W/3)-gap,y0=R(row*H/2)+gap,y1=R((row+1)*H/2)-gap;
+    c.fillStyle=pattern(c,w,h,p=>{p.fillStyle='#000';p.fillRect(0,0,w,h);p.fillStyle='#fff';fn(p);});
+    c.fillRect(x0,y0+lh,x1-x0,y1-y0-lh);
+    label(c,name,(x0+x1)/2,y0+lh/2,13*k,'#ccc');
+  });
+}
+function textT(c,W,H,k){
+  const half=R(H/2);
+  const S=[9,10,11,12,13,14,16,18,20,24,28];
+  const sample=' The quick brown fox jumps over the lazy dog. 0123456789 &@#%?!';
+  [[0,'#fff','#000'],[half,'#000','#fff']].forEach(([y0,bg,fg])=>{
+    c.fillStyle=bg;c.fillRect(0,y0,W,half);
+    const total=S.reduce((a,s)=>a+s*1.45,0)*k,scale=Math.min(1,(half-20*k)/total);
+    let y=y0+R(12*k);
+    for(const s of S){const sz=s*k*scale;y+=sz*1.45;label(c,s+' px'+sample,24*k,y,sz,fg,'left','alphabetic',400);}
+  });
+}
+function grid(c,W,H,k){
+  fill(c,W,H,'#000');
+  const step=Math.max(4,R(50*k)),lw=Math.max(1,R(k)),cx=R(W/2),cy=R(H/2);
+  for(let i=-Math.ceil(cx/step);i<=Math.ceil(cx/step);i++){c.fillStyle=i===0?'#fff':i%5===0?'#777':'#3a3a3a';c.fillRect(cx+i*step,0,lw,H);}
+  for(let i=-Math.ceil(cy/step);i<=Math.ceil(cy/step);i++){c.fillStyle=i===0?'#fff':i%5===0?'#777':'#3a3a3a';c.fillRect(0,cy+i*step,W,lw);}
+  c.strokeStyle='#fff';c.lineWidth=Math.max(1,2*k);
+  const m=Math.min(W,H),r=m*.12,pad=r+12*k;
+  c.beginPath();c.arc(cx,cy,m*.46,0,Math.PI*2);c.stroke();
+  for(const [x,y] of [[pad,pad],[W-pad,pad],[pad,H-pad],[W-pad,H-pad]]){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();}
+  const tw=R(150*k),th=R(30*k);
+  c.fillStyle='#000';c.fillRect(cx+step/2,cy+step/2,tw,th);
+  label(c,W+' × '+H,cx+step/2+tw/2,cy+step/2+th/2,15*k,'#fff');
+}
+function edges(c,W,H,k){
+  fill(c,W,H,'#000');
+  const lw=Math.max(1,R(k));
+  const F=[[0,'#ff3b30','red: the very edge'],[5,'#34c759','green: 5 px in'],[10,'#3b82f6','blue: 10 px in'],[20,'#ffd60a','yellow: 20 px in']];
+  F.forEach(([i,col])=>{const d=R(i*k);frame(c,d,d,W-2*d,H-2*d,lw,col);});
+  const cx=W/2,cy=H/2;
+  label(c,'All four edges should show the red line',cx,cy-60*k,20*k,'#fff');
+  F.forEach(([,col,t],j)=>label(c,t,cx,cy-20*k+j*24*k,15*k,col));
+  // arrows to each edge
+  c.fillStyle='#fff';
+  const a=R(14*k),o=R(30*k);
+  const tri=(p)=>{c.beginPath();c.moveTo(...p[0]);c.lineTo(...p[1]);c.lineTo(...p[2]);c.fill();};
+  tri([[cx,o],[cx-a,o+a],[cx+a,o+a]]);tri([[cx,H-o],[cx-a,H-o-a],[cx+a,H-o-a]]);
+  tri([[o,cy],[o+a,cy-a],[o+a,cy+a]]);tri([[W-o,cy],[W-o-a,cy-a],[W-o-a,cy+a]]);
+}
+function motion(c,W,H,o){
+  const k=o.k,sp=(+o.speed||960)*k,hz=o.hz||60;
+  const stripH=R(Math.max(H*.16,40*k)),laneH=(H-stripH)/3;
+  const L=[[gray(16),'#fff'],[gray(128),'#000'],[gray(235),'#000']];
+  const size=R(Math.min(laneH*.62,110*k));
+  const x=R((o.t/1000*sp)%(W+size))-size;
+  L.forEach(([bg,fg],i)=>{
+    const y0=R(i*laneH),y1=R((i+1)*laneH),cy=R((y0+y1)/2-size/2);
+    c.fillStyle=bg;c.fillRect(0,y0,W,y1-y0);
+    c.fillStyle=fg;c.fillRect(x,cy,size,size);
+    c.fillStyle=bg;const b=size/7;for(let j=1;j<6;j+=2)c.fillRect(R(x+j*b),R(cy+b),R(b),R(size-2*b));
+    // static reference ticks
+    c.fillStyle=i===0?'#555':i===1?'#999':'#aaa';
+    const tk=R(100*k);for(let t=0;t<W;t+=tk)c.fillRect(t,y1-R(8*k),Math.max(1,R(k)),R(8*k));
+    if(i===0)label(c,(+o.speed)+' px/s · '+(sp/k/hz).toFixed(1)+' px per frame at '+R(hz)+' Hz',14*k,y0+16*k,13*k,'#bbb','left');
+  });
+  const y0=R(3*laneH);c.fillStyle='#111';c.fillRect(0,y0,W,H-y0);
+  const n=Math.max(10,Math.min(60,R(hz/2))),pad=R(8*k),cw=(W-pad*2)/n,ch=H-y0-pad*2-R(18*k);
+  label(c,'Frame counter · '+n+' cells, one per frame',pad,y0+pad+7*k,12*k,'#888','left');
+  const cur=o.frame%n;
+  for(let i=0;i<n;i++){c.fillStyle=i===cur?'#fff':'#2a2a2a';c.fillRect(R(pad+i*cw)+1,H-pad-ch,Math.max(1,R(cw)-2),ch);}
+}
+
+// ---------- test list ----------
+const GROUPS=[['px','Dead & stuck pixels'],['bright','Brightness & contrast'],['color','Color & gradients'],['uni','Uniformity & backlight bleed'],['sharp','Sharpness & geometry'],['motion','Motion']];
+const solidHint=n=>`Look for dots that aren't ${n}. Mixed colors light two of the three sub-pixels at once, so they help reveal a stuck sub-pixel.`;
+const TESTS=[
+  {id:'black',g:'px',n:'Black',h:'Look for bright or colored dots: stuck or "hot" pixels that stay lit. You can also see glow or light leaking in at the edges here.',d:(c,W,H)=>fill(c,W,H,'#000')},
+  {id:'white',g:'px',n:'White',h:'Look for black or dark dots: dead pixels that never light up. Small gray smudges that shift with your viewing angle are dust, not pixels.',d:(c,W,H)=>fill(c,W,H,'#fff')},
+  {id:'red',g:'px',n:'Red',h:'Look for dots that aren\'t red. A dot that\'s black on every color is a dead pixel; one that\'s bright green or blue here has a stuck sub-pixel.',d:(c,W,H)=>fill(c,W,H,'#f00')},
+  {id:'green',g:'px',n:'Green',h:'Look for dots that aren\'t green. Compare with the red and blue screens to see which sub-pixel is stuck or dead.',d:(c,W,H)=>fill(c,W,H,'#0f0')},
+  {id:'blue',g:'px',n:'Blue',h:'Look for dots that aren\'t blue. Dead blue sub-pixels are easiest to see here.',d:(c,W,H)=>fill(c,W,H,'#00f')},
+  {id:'cyan',g:'px',n:'Cyan',h:solidHint('cyan'),d:(c,W,H)=>fill(c,W,H,'#0ff')},
+  {id:'magenta',g:'px',n:'Magenta',h:solidHint('magenta'),d:(c,W,H)=>fill(c,W,H,'#f0f')},
+  {id:'yellow',g:'px',n:'Yellow',h:solidHint('yellow'),d:(c,W,H)=>fill(c,W,H,'#ff0')},
+  {id:'gray50',g:'px',n:'Gray',h:'A mid gray shows dead and stuck pixels of every color, and dirty-screen effects like smudges and blotches.',d:(c,W,H)=>fill(c,W,H,'#808080')},
+  {id:'custom',g:'px',n:'Custom color',h:'Your own color, picked in section 1 on the main page.',d:(c,W,H)=>fill(c,W,H,opt.custom)},
+  {id:'blacklvl',g:'bright',n:'Black level',h:'Boxes 1–24 on pure black. You should be able to tell the boxes apart from the background from about 3–6 upward. If many vanish, shadows are crushed: raise brightness or the "black level" / "shadow" setting. If the background looks gray, brightness is too high.',d:(c,W,H,o)=>levels(c,W,H,o.k,0,1,'#666')},
+  {id:'whitelvl',g:'bright',n:'White level',h:'Boxes 231–254 on pure white. You should see almost all of them. If the brightest boxes melt into white, highlights are clipped: lower contrast.',d:(c,W,H,o)=>levels(c,W,H,o.k,255,231,'#999')},
+  {id:'steps',g:'bright',n:'Gray steps',h:'Every step should be clearly different from its neighbours and look neutral gray. Merged steps mean crushed shadows or clipped highlights; a tint means the color temperature or white balance is off.',d:(c,W,H,o)=>graySteps(c,W,H,o.k)},
+  {id:'gamma',g:'bright',n:'Gamma',h:'Step back or squint: the patch that blends into the striped background shows your gamma. 2.2 is the standard for PCs and the web. All four rows should match; if the red, green or blue row differs, the color balance is off. Only accurate at 100% browser zoom.',d:(c,W,H,o)=>gammaT(c,W,H,o.k)},
+  {id:'bars',g:'color',n:'Color bars',h:'Colors should look clean and vivid with sharp borders. Each bar in the bottom row should be a darker version of the one above, not a different hue.',d:(c,W,H)=>bars(c,W,H)},
+  {id:'grad',g:'color',n:'Gradients',h:'Gradients should be smooth. Stripes (banding) point to a 6-bit panel, heavy dithering, or color settings and night-light filters that reduce color depth.',d:(c,W,H,o)=>gradients(c,W,H,o.k)},
+  {id:'spectrum',g:'color',n:'Color spectrum',h:'Look for smooth transitions without hard lines, blotches or colors that jump suddenly.',d:(c,W,H)=>spectrum(c,W,H)},
+  {id:'bleed',g:'uni',n:'Backlight bleed',h:'Turn brightness up and darken the room. Light leaking in from the edges or corners is backlight bleed. Some glow that changes as you move your head is normal on IPS screens ("IPS glow").',d:(c,W,H)=>fill(c,W,H,'#000')},
+  {id:'dark',g:'uni',n:'Dark gray',h:'Very dark gray shows clouding, blotches and uneven backlight (mura) that pure black can hide.',d:(c,W,H)=>fill(c,W,H,gray(20))},
+  {id:'uniform',g:'uni',n:'Uniformity',h:'The gray should look the same in all nine zones. Darker corners, tinted areas or vertical bands mean uneven brightness or color. Look straight at the center from your normal distance.',d:(c,W,H,o)=>zones(c,W,H,o.k,128)},
+  {id:'pats',g:'sharp',n:'Pixel patterns',h:'Each tile should look like an even, fine texture. Blurry, shimmering or wavy tiles mean the picture is scaled: use your screen\'s native resolution and 100% browser zoom. Flicker on the checkerboards can show panel inversion problems.',d:(c,W,H,o)=>pixelPats(c,W,H,o.k)},
+  {id:'text',g:'sharp',n:'Text clarity',h:'Text should look sharp at every size. Faint colored fringes are normal with ClearType or subpixel smoothing; blur or doubled edges mean the wrong resolution or a sharpness setting that\'s too high or low.',d:(c,W,H,o)=>textT(c,W,H,o.k)},
+  {id:'grid',g:'sharp',n:'Grid & circles',h:'Lines should be straight and evenly spaced, and the circles perfectly round. Ovals mean the picture is stretched (wrong aspect ratio).',d:(c,W,H,o)=>grid(c,W,H,o.k)},
+  {id:'edges',g:'sharp',n:'Edges & overscan',h:'You should see the red line on all four edges. If it\'s cut off, the display crops the picture (overscan). On TVs look for "Just scan", "Screen fit", "1:1 pixel" or "PC mode".',d:(c,W,H,o)=>edges(c,W,H,o.k)},
+  {id:'motion',g:'motion',n:'Motion & ghosting',anim:true,h:'Follow the blocks with your eyes. A smeared trail is slow pixel response (ghosting); a bright or dark halo is overdrive overshoot. Jerky movement means skipped frames. ↑ / ↓ change speed.',d:(c,W,H,o)=>motion(c,W,H,o)}
+];
+const byId=Object.fromEntries(TESTS.map(t=>[t.id,t]));
+const seen=new Set();
+
+// ---------- thumbnails ----------
+const thumbs=new Map();
+function buildThumbs(){
+  const box=$('groups');
+  for(const [g,name] of GROUPS){
+    box.append(el('h3','sub',name));
+    const grid=el('div','thumbs');
+    for(const t of TESTS.filter(t=>t.g===g)){
+      const b=el('button','tb');b.type='button';b.title=t.h;
+      const cv=el('canvas');cv.setAttribute('aria-hidden','true');
+      b.append(cv,el('span',null,t.n));
+      b.onclick=()=>openStage(TESTS,TESTS.indexOf(t));
+      grid.append(b);thumbs.set(t.id,{b,cv});
+    }
+    box.append(grid);
+  }
+}
+function drawThumb(t){
+  const {cv}=thumbs.get(t.id);
+  const ar=Math.max(screen.width,1)/Math.max(screen.height,1);
+  cv.style.aspectRatio=ar.toFixed(4);
+  const w=R(cv.clientWidth*DPR())||160,h=R(w/ar);
+  cv.width=w;cv.height=h;
+  const k=w/Math.max(screen.width,1);
+  t.d(cv.getContext('2d'),w,h,{k,t:450,frame:7,speed:opt.speed,hz:hzNow||60});
+}
+function drawThumbs(){for(const t of TESTS)drawThumb(t);}
+function updSeen(){
+  for(const t of TESTS)thumbs.get(t.id).b.classList.toggle('seen',seen.has(t.id));
+  $('stSeen').textContent=seen.size+' / '+TESTS.length;
+  $('stSeenS').textContent=seen.size===TESTS.length?'all tests viewed ✓':seen.size?(TESTS.length-seen.size)+' left':'open any test';
+  $('stSeenS').style.color=seen.size===TESTS.length?'var(--ok)':'';
+}
+
+// ---------- stage (full-screen runner) ----------
+const stage=$('stage'),scv=$('stageCv'),sctx=scv.getContext('2d'),hud=$('hud');
+let seq=[],idx=0,open=false,marking=false,autoRun=false,autoT=0,hudT=0,usedFs=false,lastFocus=null;
+const marks=[];
+
+function fitStage(){
+  const d=DPR(),w=R(stage.clientWidth*d),h=R(stage.clientHeight*d);
+  if(scv.width!==w||scv.height!==h){scv.width=w;scv.height=h;}
+  return d;
+}
+function drawStage(ts){
+  if(!open)return;
+  const d=fitStage(),t=seq[idx];
+  sctx.setTransform(1,0,0,1,0,0);
+  t.d(sctx,scv.width,scv.height,{k:d,t:ts||performance.now(),frame:frameN,speed:opt.speed,hz:hzNow||60,full:true});
+}
+function showHud(ms){
+  hud.classList.remove('off');stage.classList.remove('nocur');
+  clearTimeout(hudT);hudT=setTimeout(()=>{hud.classList.add('off');if(!marking)stage.classList.add('nocur');},ms||2600);
+}
+function hideHud(){clearTimeout(hudT);hud.classList.add('off');if(!marking)stage.classList.add('nocur');}
+function updHud(){
+  const t=seq[idx];
+  $('hudName').textContent=t.n;
+  $('hudPos').textContent=(idx+1)+' / '+seq.length;
+  $('hudGroup').textContent=GROUPS.find(g=>g[0]===t.g)[1];
+  $('hudHint').textContent=t.h;
+  $('hudHint').classList.toggle('hidden',!opt.hints);
+  $('hMark').setAttribute('aria-pressed',String(marking));
+  $('hMark').textContent=marking?'Marking: click bad pixels':'Mark pixels';
+  $('hAuto').setAttribute('aria-pressed',String(autoRun));
+  $('hAuto').textContent=autoRun?'Auto: '+(+opt.auto||5)+' s':'Auto';
+  $('hSpeed').classList.toggle('hidden',!t.anim);
+  $('hSpeedV').textContent=opt.speed+' px/s';
+}
+function show(i){
+  idx=(i+seq.length)%seq.length;
+  const t=seq[idx];
+  seen.add(t.id);updSeen();
+  updHud();drawStage();renderMarks();
+  if(opt.hints||marking)showHud(t.anim?3500:2600);else hideHud();
+  clearTimeout(autoT);
+  if(autoRun)autoT=setTimeout(()=>show(idx+1),(+opt.auto||5)*1000);
+}
+async function openStage(list,i){
+  seq=list;open=true;lastFocus=document.activeElement;
+  autoRun=+opt.auto>0;marking=false;stage.classList.remove('marking');
+  stage.classList.remove('hidden');document.body.style.overflow='hidden';
+  stage.focus({preventScroll:true});
+  usedFs=false;
+  if(stage.requestFullscreen){
+    try{await stage.requestFullscreen({navigationUI:'hide'});usedFs=true;}catch(e){}
+  }else if(stage.webkitRequestFullscreen){try{stage.webkitRequestFullscreen();usedFs=true;}catch(e){}}
+  wake(true);
+  show(i);
+}
+function closeStage(){
+  if(!open)return;
+  open=false;clearTimeout(autoT);clearTimeout(hudT);
+  stage.classList.add('hidden');document.body.style.overflow='';
+  const fe=document.fullscreenElement||document.webkitFullscreenElement;
+  if(fe===stage)exitFs();
+  if(!fix.on)wake(false);
+  renderMarkList();
+  if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
+}
+function exitFs(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(!f)return;const p=f.call(document);if(p&&p.catch)p.catch(()=>{});}
+function onFsChange(){
+  const fe=document.fullscreenElement||document.webkitFullscreenElement;
+  if(open&&usedFs&&fe!==stage)closeStage();
+  if(fix.on&&fix.full&&fe!==fix.el)fixFull(false);
+}
+document.addEventListener('fullscreenchange',onFsChange);
+document.addEventListener('webkitfullscreenchange',onFsChange);
+if(window.ResizeObserver)new ResizeObserver(()=>{if(open){drawStage();renderMarks();}}).observe(stage);
+window.addEventListener('resize',()=>{if(open){drawStage();renderMarks();}});
+
+// marks
+function renderMarks(){
+  const box=$('stageMarks');box.innerHTML='';
+  const d=DPR();
+  marks.forEach((m,i)=>{const e=el('div','mk');e.dataset.n=i+1;e.style.left=(m.x/d)+'px';e.style.top=(m.y/d)+'px';box.append(e);});
+}
+function toggleMark(cx,cy){
+  const d=DPR(),r=stage.getBoundingClientRect(),x=R((cx-r.left)*d),y=R((cy-r.top)*d);
+  const hit=marks.findIndex(m=>Math.hypot(m.x-x,m.y-y)<16*d);
+  if(hit>=0)marks.splice(hit,1);
+  else marks.push({x,y,test:seq[idx].n,fs:usedFs});
+  renderMarks();updMarkStat();
+}
+function setMarking(on){
+  marking=on;stage.classList.toggle('marking',on);
+  if(on){stage.classList.remove('nocur');toast('Marking on: click a bad pixel to circle it, click a circle to remove it. Press M when done.');}
+  updHud();
+}
+scv.addEventListener('click',e=>{
+  if(marking){toggleMark(e.clientX,e.clientY);return;}
+  if(e.clientX<stage.clientWidth*.2)show(idx-1);else show(idx+1);
+});
+stage.addEventListener('mousemove',e=>{
+  if(!open)return;
+  stage.classList.remove('nocur');
+  if(!marking||e.clientY>stage.clientHeight-220)showHud(2600);
+  else{clearTimeout(hudT);hud.classList.add('off');}
+});
+hud.addEventListener('mouseenter',()=>{clearTimeout(hudT);hud.classList.remove('off');});
+hud.addEventListener('mouseleave',()=>showHud(1500));
+$('hPrev').onclick=()=>show(idx-1);
+$('hNext').onclick=()=>show(idx+1);
+$('hExit').onclick=closeStage;
+$('hMark').onclick=()=>setMarking(!marking);
+$('hAuto').onclick=()=>{autoRun=!autoRun;show(idx);};
+const SPEEDS=['240','480','960','1920'];
+function speedStep(dir){const i=Math.max(0,Math.min(SPEEDS.length-1,SPEEDS.indexOf(opt.speed)+dir));opt.speed=SPEEDS[i];save();syncButtons();updHud();}
+$('hSlow').onclick=()=>speedStep(-1);
+$('hFast').onclick=()=>speedStep(1);
+
+window.addEventListener('keydown',e=>{
+  if(fix.on&&e.key==='Escape'&&!open){stopFixer();e.preventDefault();return;}
+  if(!open||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;let used=true;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter')show(idx+1);
+  else if(k==='ArrowLeft'||k==='Backspace'||k==='PageUp')show(idx-1);
+  else if(k==='Home')show(0);
+  else if(k==='End')show(seq.length-1);
+  else if(k==='Escape'||k==='q'||k==='Q')closeStage();
+  else if(k==='m'||k==='M')setMarking(!marking);
+  else if(k==='h'||k==='H'){opt.hints=!opt.hints;save();syncButtons();updHud();if(opt.hints)showHud(4000);else hideHud();}
+  else if(k==='a'||k==='A'){autoRun=!autoRun;show(idx);toast(autoRun?'Auto-advance on, every '+(+opt.auto||5)+' s':'Auto-advance off');}
+  else if((k==='ArrowUp'||k==='ArrowDown')&&seq[idx].anim){speedStep(k==='ArrowUp'?1:-1);showHud(1500);}
+  else used=false;
+  if(used)e.preventDefault();
+});
+
+function updMarkStat(){$('stMarks').textContent=marks.length;$('stMarks').style.color=marks.length?'var(--warn)':'';}
+function renderMarkList(){
+  updMarkStat();
+  const box=$('marksList');box.innerHTML='';
+  $('marksBox').classList.toggle('hidden',!marks.length);
+  marks.forEach((m,i)=>box.append(el('span','pill warn',`#${i+1} · x ${m.x}, y ${m.y} · on ${m.test}`+(m.fs?'':' (window)'))));
+}
+$('btnClearMarks').onclick=()=>{marks.length=0;renderMarkList();setStatus('status','Marks cleared.','ok');};
+
+$('btnAll').onclick=()=>openStage(TESTS,0);
+$('btnPx').onclick=()=>openStage(TESTS.filter(t=>t.g==='px'),0);
+$('btnMotionFs').onclick=()=>openStage([byId.motion],0);
+
+// ---------- wake lock ----------
+let wl=null;
+async function wake(on){
+  try{
+    if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}
+    else if(!on&&wl){const w=wl;wl=null;await w.release();}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(open||fix.on))wake(true);});
+
+// ---------- display info ----------
+function ratioName(w,h){
+  const r=Math.max(w,h)/Math.min(w,h);
+  const K=[['16:9',16/9],['16:10',1.6],['4:3',4/3],['5:4',1.25],['3:2',1.5],['2:1',2],['19.5:9',19.5/9],['20:9',20/9],['21:9 ultrawide',2.37],['32:9 super ultrawide',32/9]];
+  let best=null,bd=1;
+  for(const [n,v] of K){const dd=Math.abs(r-v)/v;if(dd<bd){bd=dd;best=n;}}
+  return bd<.025?best:r.toFixed(2)+':1';
+}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function info(){
+  const d=DPR(),sw=screen.width,sh=screen.height,pw=R(sw*d),ph=R(sh*d);
+  $('inRes').textContent=pw+' × '+ph;
+  $('inResS').textContent=ratioName(pw,ph)+' · '+(pw*ph/1e6).toFixed(1)+' megapixels';
+  $('inDpr').textContent=R(d*100)+'%';
+  $('inDprS').textContent='device pixel ratio '+(+d.toFixed(3))+' · '+sw+' × '+sh+' CSS px';
+  $('inWin').textContent=innerWidth+' × '+innerHeight;
+  $('inWinS').textContent=(screen.availWidth&&screen.availHeight)?'usable screen '+screen.availWidth+' × '+screen.availHeight:'visible area';
+  const gam=mm('(color-gamut: rec2020)')?['Rec. 2020','ultra-wide color']:mm('(color-gamut: p3)')?['Display P3','wide color, more vivid than sRGB']:mm('(color-gamut: srgb)')?['sRGB','standard color range']:['Unknown','not reported'];
+  $('inGamut').textContent=gam[0];$('inGamutS').textContent=gam[1];
+  const hdrQ=window.matchMedia&&matchMedia('(dynamic-range: high)');
+  const hdrKnown=window.matchMedia&&matchMedia('(dynamic-range: standard)').media!=='not all';
+  $('inHdr').textContent=hdrQ&&hdrQ.matches?'Yes':hdrKnown?'No':'Unknown';
+  $('inHdrS').textContent=hdrQ&&hdrQ.matches?'HDR is on for this screen':hdrKnown?'off, or not supported':'not reported by this browser';
+  $('inDepth').textContent=(screen.colorDepth||'?')+'-bit';
+  const o=screen.orientation&&screen.orientation.type;
+  $('inOri').textContent=o?(o.startsWith('portrait')?'Portrait':'Landscape'):(sw>=sh?'Landscape':'Portrait');
+  const tp=navigator.maxTouchPoints||0;
+  $('inOriS').textContent=(tp?'touch screen, '+tp+' touch points':'no touch')+(screen.isExtended?' · multiple screens':'');
+  if(!$('resW').value&&!$('resW').dataset.user){$('resW').value=pw;$('resH').value=ph;}
+  calc();
+}
+let dprMq=null;
+function watchDpr(){
+  if(!window.matchMedia)return;
+  if(dprMq)dprMq.removeEventListener?.('change',onDpr);
+  dprMq=matchMedia('(resolution: '+DPR()+'dppx)');dprMq.addEventListener?.('change',onDpr);
+}
+function onDpr(){if(!$('resW').dataset.user){$('resW').value='';}info();drawThumbs();watchDpr();}
+window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(()=>{info();drawThumbs();},150);});
+if(screen.orientation)screen.orientation.addEventListener?.('change',info);
+
+// ---------- size calculator ----------
+const SIZES={in:[13.3,14,15.6,16,24,27,32,34,55,65],cm:[34,36,40,61,69,81,86,140,165]};
+function renderSizes(){
+  const box=$('sizes');box.innerHTML='';
+  for(const s of SIZES[opt.unit]){const b=el('button','ghost mini',s+(opt.unit==='in'?'″':' cm'));b.type='button';b.onclick=()=>{$('diag').value=s;opt.diag=String(s);save();calc();};box.append(b);}
+}
+function calc(){
+  const v=parseFloat($('diag').value),w=parseInt($('resW').value),h=parseInt($('resH').value);
+  const ids=['ppi','pitch','area','aspect','retina'];
+  if(w>0&&h>0){const g=gcd(w,h);$('aspect').textContent=ratioName(w,h);$('aspectS').textContent=w/g+':'+h/g+' exact · '+(Math.max(w,h)/Math.min(w,h)).toFixed(2)+':1';}
+  else{$('aspect').textContent='–';$('aspectS').textContent='–';}
+  if(!(v>0&&w>0&&h>0)){for(const id of ids.slice(0,3).concat('retina'))$(id).textContent='–';$('ppiS').textContent='pixels per inch (PPI)';$('ppiS').style.color='';$('areaS').textContent='width × height';return;}
+  const din=opt.unit==='cm'?v/2.54:v,ppi=Math.hypot(w,h)/din,wi=w/ppi,hi=h/ppi;
+  $('ppi').textContent=ppi.toFixed(1)+' PPI';
+  const lvl=ppi<90?['low: pixels visible up close','warn']:ppi<140?['typical desktop monitor','']:ppi<220?['high: sharp text','ok']:['very high: “retina” class','ok'];
+  $('ppiS').textContent=lvl[0];$('ppiS').style.color=lvl[1]?'var(--'+lvl[1]+')':'';
+  $('pitch').textContent=(25.4/ppi).toFixed(3)+' mm';
+  $('area').textContent=opt.unit==='cm'?(wi*2.54).toFixed(1)+' × '+(hi*2.54).toFixed(1)+' cm':wi.toFixed(1)+' × '+hi.toFixed(1)+'″';
+  $('areaS').textContent=opt.unit==='cm'?wi.toFixed(1)+' × '+hi.toFixed(1)+' in':(wi*2.54).toFixed(1)+' × '+(hi*2.54).toFixed(1)+' cm';
+  const rd=3438/ppi;
+  $('retina').textContent=opt.unit==='cm'?R(rd*2.54)+' cm':rd.toFixed(1)+'″';
+}
+$('diag').value=opt.diag;
+$('diag').oninput=()=>{opt.diag=$('diag').value;save();calc();};
+for(const id of ['resW','resH'])$(id).oninput=()=>{$('resW').dataset.user='1';calc();};
+
+// ---------- refresh rate ----------
+const RATES=[24,30,48,50,60,72,75,85,90,100,120,144,155,160,165,170,175,180,200,240,280,300,360,390,480,500,540];
+const dts=[];let lastTs=0,frameN=0,skipped=0,med=0,hzNow=0,measured=0;
+function median(a){const s=a.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:0;}
+function updHz(){
+  if(dts.length<30){$('hz').textContent='–';$('hzS').textContent='measuring…';return;}
+  med=median(dts);
+  const mean=dts.reduce((a,b)=>a+b,0)/dts.length;
+  const sd=Math.sqrt(dts.reduce((a,b)=>a+(b-mean)*(b-mean),0)/dts.length);
+  const raw=1000/med;
+  let snap=null;for(const r of RATES)if(Math.abs(raw-r)/r<.03){snap=r;break;}
+  hzNow=snap||raw;
+  const txt=snap?snap+' Hz':raw.toFixed(1)+' Hz';
+  $('hz').textContent=txt;$('inHz').textContent=txt;
+  $('hzS').textContent=snap?'measured '+raw.toFixed(2)+' Hz':'doesn\'t match a common rate';
+  $('ft').textContent=med.toFixed(2)+' ms';
+  $('jit').textContent='± '+sd.toFixed(2)+' ms';
+  $('skip').textContent=skipped;
+  $('skip').style.color=skipped>measured*.01&&skipped>3?'var(--warn)':'';
+  $('skipS').textContent=measured?(skipped/measured*100).toFixed(1)+'% of '+measured+' frames':'since the last reset';
+  const b=$('hzBox');
+  if(measured<120){b.classList.add('hidden');return;}
+  b.classList.remove('hidden');b.innerHTML='';
+  if(hzNow<55){b.className='notice warn';b.append(el('h3',null,'The browser draws fewer than 60 frames per second'),el('p',null,'Battery saver, power saving mode or a busy computer can slow the browser down. Plug in, close other tabs and measure again.'));}
+  else if(snap===60||Math.abs(raw-60)<2){b.className='notice';b.append(el('h3',null,'Running at 60 Hz'),el('p',null,'That\'s standard for most screens. If yours is sold as 120 Hz, 144 Hz or more, pick the higher rate in your display settings and check the cable (see tips below).'));}
+  else{b.className='notice ok';b.append(el('h3',null,'High refresh rate: '+txt),el('p',null,'Your screen and browser are running above 60 Hz. Movement should look smooth in the motion test.'));}
+  if(sd>med*.25){b.className='notice warn';b.append(el('p',null,'Frame timing is uneven. Variable refresh rate (G-Sync, FreeSync, ProMotion) or a busy computer can cause this, so the number may wander.'));}
+}
+function resetHz(){dts.length=0;skipped=0;measured=0;hzNow=0;med=0;updHz();}
+$('btnHzReset').onclick=resetHz;
+
+// graph
+const graph=$('graph'),gctx=graph.getContext('2d');
+let col={};
+function readColors(){const s=getComputedStyle(document.documentElement);for(const n of ['accent','warn','border','muted','field'])col[n]=s.getPropertyValue('--'+n).trim();}
+readColors();
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',readColors);
+function drawGraph(){
+  const d=DPR(),w=R(graph.clientWidth*d),h=R(graph.clientHeight*d);
+  if(graph.width!==w||graph.height!==h){graph.width=w;graph.height=h;}
+  gctx.clearRect(0,0,w,h);
+  if(!dts.length)return;
+  const top=Math.max((med||16.7)*3,8),N=240,bw=w/N;
+  const y=v=>h-Math.min(v,top)/top*(h-6*d);
+  for(let i=0;i<dts.length;i++){
+    const v=dts[i],late=med&&v>med*1.5;
+    gctx.fillStyle=late?col.warn:col.accent;
+    const yy=y(v);gctx.fillRect(R(i*bw),yy,Math.max(1,R(bw)-1),h-yy);
+  }
+  if(med){
+    gctx.fillStyle=col.muted;gctx.fillRect(0,R(y(med)),w,Math.max(1,R(d)));
+    gctx.font=`600 ${R(11*d)}px system-ui,sans-serif`;gctx.textAlign='right';gctx.textBaseline='bottom';
+    gctx.fillText(med.toFixed(1)+' ms',w-6*d,R(y(med))-3*d);
+  }
+}
+
+// inline motion
+const mcv=$('motionCv'),mctx=mcv.getContext('2d');
+let motionVis=false,graphVis=false;
+if(window.IntersectionObserver){
+  const io=new IntersectionObserver(es=>{for(const e of es){if(e.target===mcv)motionVis=e.isIntersecting;else graphVis=e.isIntersecting;}});
+  io.observe(mcv);io.observe(graph);
+}else{motionVis=graphVis=true;}
+function drawMotionInline(ts){
+  const d=DPR(),w=R(mcv.clientWidth*d),h=R(mcv.clientHeight*d);
+  if(mcv.width!==w||mcv.height!==h){mcv.width=w;mcv.height=h;}
+  motion(mctx,w,h,{k:d,t:ts,frame:frameN,speed:opt.speed,hz:hzNow||60});
+}
+
+// ---------- stuck pixel fixer ----------
+const fix={on:false,el:null,cv:null,ctx:null,last:0,start:0,i:0,full:false,tile:null,timerEl:null};
+function startFixer(full){
+  if(fix.on)stopFixer();
+  const s=+opt.fxSize,box=el('div','fixer');
+  const bar=el('div','fx-bar'),lab=el('span');
+  lab.append('Drag over the stuck pixel · ');fix.timerEl=el('b',null,'00:00');lab.append(fix.timerEl);
+  const bFull=el('button','ghost mini','⤢');bFull.title='Fill the screen';bFull.type='button';
+  const bX=el('button','mini','×');bX.title='Stop (Esc)';bX.type='button';
+  bar.append(lab,bFull,bX);
+  const cv=el('canvas');box.append(bar,cv);
+  box.style.width=s+'px';box.style.height=(s+30)+'px';
+  box.style.left=R((innerWidth-s)/2)+'px';box.style.top=R((innerHeight-s-30)/2)+'px';
+  document.body.append(box);
+  Object.assign(fix,{on:true,el:box,cv,ctx:cv.getContext('2d'),last:0,start:performance.now(),i:0,full:false});
+  bX.onclick=stopFixer;
+  bFull.onclick=()=>fixFull(!fix.full);
+  // dragging
+  let drag=null;
+  box.addEventListener('pointerdown',e=>{
+    if(fix.full||e.target.closest('button'))return;
+    drag={x:e.clientX-box.offsetLeft,y:e.clientY-box.offsetTop};box.setPointerCapture(e.pointerId);e.preventDefault();
+  });
+  box.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const x=Math.max(-box.offsetWidth+40,Math.min(innerWidth-40,e.clientX-drag.x)),y=Math.max(0,Math.min(innerHeight-30,e.clientY-drag.y));
+    box.style.left=x+'px';box.style.top=y+'px';
+  });
+  const end=()=>{drag=null;};
+  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+  wake(true);
+  setStatus('fxStatus','Fixer running. Press Esc to stop.','ok');
+  if(full)fixFull(true);
+}
+async function fixFull(on){
+  if(!fix.on)return;
+  fix.full=on;fix.el.classList.toggle('full',on);
+  const fe=document.fullscreenElement||document.webkitFullscreenElement;
+  if(on&&fix.el.requestFullscreen&&fe!==fix.el){try{await fix.el.requestFullscreen();}catch(e){}}
+  if(!on&&fe===fix.el)exitFs();
+}
+function stopFixer(){
+  if(!fix.on)return;
+  const fe=document.fullscreenElement||document.webkitFullscreenElement;
+  if(fe===fix.el)exitFs();
+  fix.el.remove();fix.on=false;fix.el=null;
+  if(!open)wake(false);
+  setStatus('fxStatus','Stopped. Run the dead pixel check again to see if it helped.','');
+}
+function fixTick(ts){
+  const rate=+opt.fxRate;
+  if(rate<60&&ts-fix.last<1000/rate-2)return;
+  fix.last=ts;
+  const d=DPR(),cv=fix.cv,w=R(cv.clientWidth*d),h=R(cv.clientHeight*d);
+  if(!w||!h)return;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+  const c=fix.ctx;
+  if(opt.fxMode==='noise'){
+    if(!fix.tile){fix.tile=document.createElement('canvas');fix.tile.width=fix.tile.height=128;}
+    const tc=fix.tile.getContext('2d'),img=tc.createImageData(128,128),u=new Uint32Array(img.data.buffer);
+    for(let i=0;i<u.length;i++){const r=Math.random()*8|0;u[i]=0xff000000|((r&1)?0xff:0)|((r&2)?0xff00:0)|((r&4)?0xff0000:0);}
+    tc.putImageData(img,0,0);
+    c.save();const ox=Math.random()*128|0,oy=Math.random()*128|0;c.translate(-ox,-oy);c.fillStyle=c.createPattern(fix.tile,'repeat');c.fillRect(ox,oy,w,h);c.restore();
+  }else{
+    const C=opt.fxMode==='rgb'?['#f00','#0f0','#00f']:['#fff','#000'];
+    fix.i=(fix.i+1)%C.length;fill(c,w,h,C[fix.i]);
+  }
+  const sec=(ts-fix.start)/1000;
+  fix.timerEl.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(Math.floor(sec%60)).padStart(2,'0');
+  if(+opt.fxStop&&sec>=+opt.fxStop*60){stopFixer();toast('Fixer stopped after '+opt.fxStop+' minutes. Check the pixel again.');}
+}
+$('fxAck').onchange=()=>{$('btnFix').disabled=$('btnFixFull').disabled=!$('fxAck').checked;};
+$('btnFix').onclick=()=>startFixer(false);
+$('btnFixFull').onclick=()=>startFixer(true);
+
+// ---------- main loop ----------
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(lastTs&&!document.hidden){
+    const dt=ts-lastTs;
+    if(dt>0&&dt<250){
+      dts.push(dt);if(dts.length>240)dts.shift();measured++;
+      if(med&&dt>med*1.5)skipped++;
+    }
+  }
+  lastTs=ts;frameN++;
+  if(frameN%15===0)updHz();
+  if(open){if(seq[idx].anim)drawStage(ts);}
+  else{
+    if(motionVis)drawMotionInline(ts);
+    if(graphVis&&frameN%2===0)drawGraph();
+  }
+  if(fix.on)fixTick(ts);
+}
+document.addEventListener('visibilitychange',()=>{lastTs=0;});
+
+// ---------- report ----------
+$('btnCopy').onclick=async()=>{
+  const d=DPR();
+  const lines=[
+    'Screen test report · '+new Date().toLocaleString(),
+    'Resolution: '+$('inRes').textContent+' ('+$('inResS').textContent+')',
+    'Scaling: '+$('inDpr').textContent+' · '+screen.width+' × '+screen.height+' CSS px',
+    'Refresh rate: '+$('hz').textContent+' (frame time '+$('ft').textContent+', jitter '+$('jit').textContent+', skipped '+skipped+' of '+measured+')',
+    'Color: '+$('inGamut').textContent+', HDR '+$('inHdr').textContent+', '+$('inDepth').textContent,
+    'Screen size: '+($('diag').value?$('diag').value+(opt.unit==='in'?'"':' cm')+' → '+$('ppi').textContent:'not entered'),
+    'Tests viewed: '+seen.size+' / '+TESTS.length,
+    'Marked spots: '+(marks.length?marks.map((m,i)=>`#${i+1} x${m.x} y${m.y} on ${m.test}`).join('; '):'none'),
+    'Browser: '+navigator.userAgent
+  ];
+  try{await navigator.clipboard.writeText(lines.join('\n'));setStatus('status','Report copied to clipboard.','ok');}
+  catch(e){setStatus('status','Couldn\'t copy. Your browser blocked clipboard access.','err');}
+};
+
+// ---------- controls ----------
+function syncButtons(){
+  document.querySelectorAll('[data-opt]').forEach(b=>b.setAttribute('aria-pressed',String(String(opt[b.dataset.opt])===b.dataset.v)));
+  document.querySelectorAll('[data-tog]').forEach(b=>b.setAttribute('aria-pressed',String(!!opt[b.dataset.tog])));
+}
+document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.opt,v=b.dataset.v;
+  if(k==='unit'&&opt.unit!==v){const d=parseFloat($('diag').value);if(d>0){$('diag').value=+(v==='cm'?d*2.54:d/2.54).toFixed(1);opt.diag=$('diag').value;}}
+  opt[k]=v;save();syncButtons();
+  if(k==='unit'){renderSizes();calc();}
+  if(k==='speed')drawThumb(byId.motion);
+});
+document.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{opt[b.dataset.tog]=!opt[b.dataset.tog];save();syncButtons();});
+$('custom').value=opt.custom;
+$('custom').oninput=()=>{opt.custom=$('custom').value;save();drawThumb(byId.custom);};
+
+// ---------- start ----------
+buildThumbs();syncButtons();renderSizes();info();watchDpr();drawThumbs();updSeen();renderMarkList();
+requestAnimationFrame(loop);
+if(!(stage.requestFullscreen||stage.webkitRequestFullscreen))setStatus('status','Full screen isn\'t available in this browser. Tests fill the window instead; hide the toolbars for best results.','warn');
+})();
+</script>
+</body>
+</html>

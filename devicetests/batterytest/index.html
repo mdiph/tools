@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battery Test</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace;flex:none}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],select,textarea{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+textarea{font:12.5px/1.45 "Courier New",monospace;min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0;flex:none}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text);margin:0;cursor:pointer}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice p{margin:0;font-size:13.5px}
+.notice p+p{margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stat{padding:12px 14px;background:var(--field);border:1px solid var(--border);border-radius:10px;min-width:0}
+.stat .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{font-size:1.25rem;color:var(--heading);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font:700 12px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.err{background:var(--err-soft);color:var(--err)}
+.pill.mute{background:var(--field);color:var(--muted);border:1px solid var(--border)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;color:var(--heading);overflow-wrap:anywhere;font-family:"Courier New",monospace;font-weight:700}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fmts div{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13px}
+.fmts b{display:block;color:var(--heading);font-size:.95rem;margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;padding:10px 16px;background:var(--card);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13.5px;font-weight:600;color:var(--heading);max-width:calc(100% - 24px)}
+/* battery gauge */
+.now{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.gauge{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 22px;border:1px solid var(--border);border-radius:10px;background:var(--field);min-width:200px}
+.batt{position:relative;width:150px;height:70px;border:3px solid var(--heading);border-radius:12px;padding:5px}
+.batt::after{content:"";position:absolute;right:-11px;top:20px;width:7px;height:24px;background:var(--heading);border-radius:0 4px 4px 0}
+.batt i{display:block;height:100%;width:0;border-radius:6px;background:var(--ok);transition:width .5s,background .3s}
+.batt.mid i{background:var(--warn)} .batt.low i{background:var(--err)} .batt.na i{background:var(--border)}
+.batt svg{position:absolute;inset:0;margin:auto;width:34px;height:34px;color:var(--heading);display:none}
+.batt.chg svg{display:block}
+.gauge .pct{font:700 2.2rem/1 "Courier New",monospace;color:var(--heading);font-variant-numeric:tabular-nums}
+.gauge small{color:var(--muted);font-size:12.5px;text-align:center}
+/* health meter */
+.meter{position:relative;height:14px;border-radius:99px;background:var(--field);border:1px solid var(--border);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+.meter.warn i{background:var(--warn)} .meter.err i{background:var(--err)}
+.meter-scale{position:relative;height:18px;font:600 11px "Courier New",monospace;color:var(--muted)}
+.meter-scale span{position:absolute;top:2px;transform:translateX(-50%)}
+.meter-scale span::before{content:"";position:absolute;left:50%;top:-6px;height:4px;border-left:1px solid var(--muted)}
+.verdict{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.verdict .big{font:700 2.6rem/1 "Courier New",monospace;color:var(--heading);font-variant-numeric:tabular-nums}
+.verdict .big small{font-size:1rem}
+.verdict .txt{flex:1;min-width:220px}
+/* os tabs + commands */
+.steps{margin:12px 0 0;padding-left:22px;font-size:14px}
+.steps li{margin-top:8px}
+.cmd{display:flex;align-items:flex-start;gap:8px;margin-top:6px;padding:9px 10px 9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--field)}
+.cmd code{flex:1;font:600 12.5px/1.5 "Courier New",monospace;color:var(--heading);overflow-wrap:anywhere;white-space:pre-wrap}
+kbd{font:600 12px "Courier New",monospace;padding:1px 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:var(--field);color:var(--heading)}
+.drop{display:grid;place-items:center;gap:6px;margin-top:14px;padding:22px 16px;border:2px dashed var(--border);border-radius:10px;background:var(--field);text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{color:var(--heading)}
+.drop small{color:var(--muted);font-size:12.5px}
+.drop svg{width:28px;height:28px;color:var(--accent)}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;margin:14px 0 8px}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--border)}
+.flags{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.flags li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13.5px}
+.flags li.ok{border-color:var(--ok);background:var(--ok-soft)}
+.flags li.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.flags li.err{border-color:var(--err-bd);background:var(--err-soft)}
+.flags li .pill{flex:none;margin-top:1px}
+.flags li b{color:var(--heading)}
+/* chart */
+.chart{position:relative;margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--field);padding:6px 4px 2px}
+.chart canvas{display:block;width:100%;height:220px;touch-action:none}
+.ctip{position:absolute;top:8px;pointer-events:none;padding:6px 10px;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.14);font-size:12.5px;white-space:nowrap;color:var(--text)}
+.ctip b{display:block;color:var(--heading)}
+details{margin-top:10px;font-size:13.5px}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+.logbox{max-height:280px;overflow:auto;margin-top:10px;border:1px solid var(--border);border-radius:10px}
+table.log{width:100%;border-collapse:collapse;font:13px "Courier New",monospace}
+table.log th{position:sticky;top:0;background:var(--card);text-align:left;font:600 12px system-ui,sans-serif;color:var(--muted);padding:7px 10px;border-bottom:1px solid var(--border)}
+table.log td{padding:5px 10px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--heading)}
+table.log tr:last-child td{border-bottom:0}
+table.log tr.warn td{background:var(--warn-soft);color:var(--warn)}
+table.log .empty td{color:var(--muted);font-family:system-ui,sans-serif;text-align:center;padding:16px}
+/* checklist */
+.checks{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.checks li{padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.checks li.done{border-color:var(--ok);background:var(--ok-soft)}
+.checks label.chk{align-items:flex-start}
+.checks label.chk input{margin-top:3px}
+.checks label.chk span b{display:block;color:var(--heading)}
+.checks label.chk span small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
+.prog{height:8px;border-radius:99px;background:var(--field);border:1px solid var(--border);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links a{padding:6px 12px;border:1px solid var(--border);border-radius:8px;color:var(--text);text-decoration:none;font-size:13px;font-weight:600;background:var(--field)}
+.links a:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:640px){section.card{padding:18px 16px}.now{grid-template-columns:1fr}.gauge{min-width:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <script>if(/[?&]from=fulltest\b/.test(location.search)){(function(a){a.href='../fulltest/index.html';a.lastChild.textContent=' Back to full device test';})(document.currentScript.previousElementSibling);}</script>
+  <header>
+    <h1>Battery Test</h1>
+    <p>Check a laptop battery's health before you buy it used, or when it doesn't last like it used to. Read the battery report your computer already makes to get the health %, cycle count and capacity history. Measure real battery life with a drain test, and check that the charger and port work.</p>
+    <span class="badge-local">runs 100% in your browser · reports you drop here never leave your device</span>
+  </header>
+
+  <!-- 1 -->
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Battery right now</h2>
+    <div class="now">
+      <div class="gauge">
+        <div class="batt na" id="batt" aria-hidden="true"><i id="battFill"></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+        <div class="pct" id="nowPct">–</div>
+        <small id="nowState">checking…</small>
+      </div>
+      <div>
+        <div class="stats" style="margin-top:0">
+          <div class="stat"><span class="lab">Power source</span><b id="nowSrc">–</b><small id="nowSrcS">&nbsp;</small></div>
+          <div class="stat"><span class="lab" id="nowTimeL">Time left</span><b id="nowTime">–</b><small id="nowTimeS">estimate from your system</small></div>
+          <div class="stat"><span class="lab">Since this page opened</span><b id="nowDelta">–</b><small id="nowDeltaS">&nbsp;</small></div>
+        </div>
+        <p class="hint" id="nowHint">Live status comes from your browser and updates on its own.</p>
+      </div>
+    </div>
+    <div class="notice hidden" id="nowBox"></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="card" id="s2">
+    <h2><span class="n">2</span> Battery health &amp; cycle count</h2>
+    <p class="hint" style="margin-top:0">Web pages can't read battery health directly, but your computer can write a battery report in a few seconds. Make one with the steps below, then drop the file or paste the text here. This page reads it on your device and explains what it means.</p>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Operating system" id="osSeg">
+        <button class="ghost mini" data-os="win">Windows</button>
+        <button class="ghost mini" data-os="mac">macOS</button>
+        <button class="ghost mini" data-os="linux">Linux</button>
+        <button class="ghost mini" data-os="cros">ChromeOS</button>
+      </div>
+    </div>
+
+    <div data-osp="win">
+      <ol class="steps">
+        <li>Press <kbd>Win</kbd> + <kbd>R</kbd>, type <b>cmd</b> and press <kbd>Enter</kbd>.</li>
+        <li>Paste this and press <kbd>Enter</kbd>:
+          <div class="cmd"><code>powercfg /batteryreport</code><button class="ghost mini" data-copy="powercfg /batteryreport">Copy</button></div>
+          <p class="hint">It prints where the report was saved, usually <b>C:\Users\<i>your name</i>\battery-report.html</b>.</p>
+        </li>
+        <li>Drop <b>battery-report.html</b> in the box below, or click the box and pick the file.</li>
+      </ol>
+      <p class="hint">Windows not in English? Run <b>powercfg /batteryreport /xml</b> instead and drop <b>battery-report.xml</b>. The XML version reads the same in every language.</p>
+    </div>
+    <div data-osp="mac" class="hidden">
+      <ol class="steps">
+        <li>Open <b>Terminal</b> (press <kbd>⌘</kbd> + <kbd>Space</kbd>, type <b>Terminal</b>).</li>
+        <li>Paste this and press <kbd>Return</kbd>. It copies the battery info to your clipboard:
+          <div class="cmd"><code id="macCmd">(system_profiler SPPowerDataType; ioreg -rn AppleSmartBattery | grep -E '"(CycleCount|DesignCycleCount9C|DesignCapacity|AppleRawMaxCapacity|MaxCapacity|NominalChargeCapacity|Temperature|Voltage)" =') | pbcopy</code><button class="ghost mini" data-copy-el="macCmd">Copy</button></div>
+        </li>
+        <li>Click the text box below and press <kbd>⌘</kbd> + <kbd>V</kbd>.</li>
+      </ol>
+      <p class="hint">Quick look without Terminal: Apple menu → System Settings → Battery → <b>Battery Health</b> (ⓘ). That shows the health % but not the cycle count or the real capacity.</p>
+    </div>
+    <div data-osp="linux" class="hidden">
+      <ol class="steps">
+        <li>Open a terminal and run:
+          <div class="cmd"><code id="linCmd">cat /sys/class/power_supply/BAT*/uevent; upower -i $(upower -e | grep -i bat)</code><button class="ghost mini" data-copy-el="linCmd">Copy</button></div>
+        </li>
+        <li>Copy all of the output and paste it in the text box below.</li>
+      </ol>
+      <p class="hint">Either command on its own works too. Cycle count only shows if the battery firmware reports it.</p>
+    </div>
+    <div data-osp="cros" class="hidden">
+      <ol class="steps">
+        <li>Open a new tab, type <b>chrome://system</b> in the address bar and press <kbd>Enter</kbd>. (Web pages can't link to it.)</li>
+        <li>Find <b>power_supply_info</b> and click <b>Expand</b>.</li>
+        <li>Select and copy that text, then paste it in the text box below.</li>
+      </ol>
+    </div>
+
+    <label class="drop" id="drop" for="file" tabindex="0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <b>Drop the battery report here</b>
+      <small>or click to choose a file · .html, .xml or .txt</small>
+    </label>
+    <input type="file" id="file" accept=".html,.htm,.xml,.txt,text/html,text/xml,text/plain" class="hidden">
+    <div class="or">or paste the text</div>
+    <textarea id="paste" spellcheck="false" placeholder="Paste the battery info here (macOS, Linux, ChromeOS or the text of a Windows battery report)…" aria-label="Battery report text"></textarea>
+    <div class="row">
+      <button id="btnAnalyze">Check battery health</button>
+      <button class="ghost" id="btnSample">Try with an example</button>
+      <span class="status" id="repStatus"></span>
+    </div>
+
+    <div id="result" class="hidden">
+      <h3 class="sub" id="resTitle">Result</h3>
+      <div class="notice" id="verdict">
+        <div class="verdict">
+          <div class="big" id="vPct">–</div>
+          <div class="txt"><h3 id="vHead">–</h3><p id="vText"></p></div>
+        </div>
+        <div class="meter" id="meter"><i id="meterFill"></i></div>
+        <div class="meter-scale" aria-hidden="true"><span style="left:50%">50%</span><span style="left:70%">70%</span><span style="left:80%">80%</span><span style="left:90%">90%</span></div>
+      </div>
+      <div class="stats" id="resStats"></div>
+      <div id="multi"></div>
+      <ul class="flags" id="flags"></ul>
+
+      <div id="histWrap" class="hidden">
+        <h3 class="sub">Capacity over time</h3>
+        <p class="hint" style="margin-top:0" id="histHint">Health % from the Windows report's capacity history. Hover the line to see each week.</p>
+        <div class="chart" id="histChart"><canvas aria-label="Battery health over time"></canvas><div class="ctip hidden"></div></div>
+        <details><summary>Show as a table</summary><div class="logbox"><table class="log"><thead><tr><th>Period starting</th><th>Full charge</th><th>Design</th><th>Health</th></tr></thead><tbody id="histTable"></tbody></table></div></details>
+      </div>
+
+      <div class="row">
+        <button class="ghost" id="btnCopySum">Copy summary</button>
+        <button class="ghost" id="btnDlSum">Download summary</button>
+        <span class="hint" style="margin:0">Handy to send to a seller or buyer. Serial numbers are left out.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="card" id="s3">
+    <h2><span class="n">3</span> Real battery life (drain test)</h2>
+    <p class="hint" style="margin-top:0">Unplug the charger and start the test. The page tracks how fast the percentage drops and works out how long a full charge really lasts. 15–30 minutes gives a good estimate. Plug the charger in instead and it measures charging speed.</p>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <label>Workload while testing</label>
+        <div class="seg" role="group" aria-label="Workload" id="loadSeg">
+          <button class="ghost mini" data-load="idle" aria-pressed="true">Light use</button>
+          <button class="ghost mini" data-load="mid">Medium</button>
+          <button class="ghost mini" data-load="heavy">Heavy (all CPU cores)</button>
+        </div>
+        <p class="hint" id="loadHint"></p>
+      </div>
+      <div>
+        <label class="chk"><input type="checkbox" id="wake" checked> Keep the screen on during the test</label>
+        <p class="hint">Set the screen brightness to about half, and keep it the same for the whole test, so results compare fairly.</p>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnTest">Start test</button>
+      <span class="status" id="testStatus"></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Elapsed</span><b id="tEl">–</b><small id="tElS">&nbsp;</small></div>
+      <div class="stat"><span class="lab">Change</span><b id="tUsed">–</b><small id="tUsedS">&nbsp;</small></div>
+      <div class="stat"><span class="lab" id="tRateL">Drain rate</span><b id="tRate">–</b><small id="tRateS">needs 2 % change</small></div>
+      <div class="stat"><span class="lab" id="tFullL">Full charge lasts</span><b id="tFull">–</b><small id="tFullS">0 → 100 % at this workload</small></div>
+      <div class="stat"><span class="lab" id="tLeftL">Time left now</span><b id="tLeft">–</b><small id="tLeftS">&nbsp;</small></div>
+      <div class="stat"><span class="lab">Power</span><b id="tW">–</b><small id="tWS">check health first (step 2)</small></div>
+    </div>
+    <div class="chart" id="runChart"><canvas aria-label="Battery level during the test"></canvas><div class="ctip hidden"></div></div>
+    <div class="notice hidden" id="testBox"></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="card" id="s4">
+    <h2><span class="n">4</span> Charger &amp; charging port check</h2>
+    <p class="hint" style="margin-top:0">Plug the charger in and pull it out a couple of times: each change should show up here within a few seconds. Then, with it plugged in, gently wiggle the plug for 10 seconds. If the status flickers, the port, plug or cable is loose.</p>
+    <div class="stats">
+      <div class="stat"><span class="lab">Charger</span><b id="pNow">–</b><small id="pNowS">&nbsp;</small></div>
+      <div class="stat"><span class="lab">Plug / unplug events</span><b id="pCount">0</b><small>since this page opened</small></div>
+      <div class="stat"><span class="lab">Flickers</span><b id="pFlick">0</b><small>changes less than 3 s apart</small></div>
+    </div>
+    <div class="notice hidden" id="portBox"></div>
+    <div class="row">
+      <h3 class="sub" style="margin:0;flex:1">Event log</h3>
+      <button class="ghost mini" id="btnClearPort">Clear log</button>
+    </div>
+    <div class="logbox">
+      <table class="log">
+        <thead><tr><th>#</th><th>time</th><th>event</th><th>battery</th><th>since previous</th></tr></thead>
+        <tbody id="portLog"><tr class="empty"><td colspan="5">Plug or unplug the charger</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card" id="s5">
+    <h2><span class="n">5</span> Buying a used laptop? Battery checklist</h2>
+    <p class="hint" style="margin-top:0">Things the numbers can't tell you. Tick them off as you check. Your ticks are saved in this browser only.</p>
+    <div class="prog"><i id="ckProg"></i></div>
+    <p class="hint" id="ckCount">0 of 0 checked</p>
+    <ul class="checks" id="checks"></ul>
+    <div class="row"><button class="ghost mini" id="btnCkReset">Clear checklist</button></div>
+    <h3 class="sub">Test the rest of the laptop</h3>
+    <div class="links">
+      <a href="../keyboardtest/index.html">Keyboard</a>
+      <a href="../mousetest/index.html">Touchpad &amp; mouse</a>
+      <a href="../screentest/index.html">Screen &amp; dead pixels</a>
+      <a href="../audiotest/index.html">Speakers</a>
+      <a href="../mictest/index.html">Microphone</a>
+      <a href="../webcamtest/index.html">Webcam</a>
+      <a href="../touchscreentest/index.html">Touchscreen</a>
+      <a href="../fulltest/index.html">Full device checklist</a>
+    </div>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> How the battery test works</h2>
+    <p>Laptop batteries keep track of their own capacity and how many times they've been charged. Windows, macOS, Linux and ChromeOS can all show this, but web pages can't read it, so step 2 reads the report your system writes. It all happens on this page: nothing is uploaded. Live status, the drain test and the charger check use your browser's Battery Status API. Chrome, Edge, Opera and other Chromium browsers support it. Firefox and Safari don't.</p>
+    <h3>What the numbers mean</h3>
+    <div class="fmts">
+      <div><b>Design capacity</b>How much energy the battery held when it was new, in mWh (Windows, Linux) or mAh (Mac).</div>
+      <div><b>Full charge capacity</b>How much it holds now at 100 %. It drops slowly as the battery ages.</div>
+      <div><b>Health</b>Full charge ÷ design capacity. 80 % or more is normal for a used laptop. Below 80 % you'll notice shorter battery life. Below 60 % it's time for a new battery.</div>
+      <div><b>Cycle count</b>One cycle is 100 % of charge used in total. Two half charges count as one. Most Windows laptop batteries are rated for about 300–1000 cycles, MacBooks for 1000.</div>
+      <div><b>Charge limit</b>Many laptops stop charging at 80 % to protect the battery ("Battery care", "Optimized charging", "Conservation mode"). "Plugged in, not charging" is normal then.</div>
+    </div>
+    <h3>Reading the results</h3>
+    <ul>
+      <li><b>Low health with only a few cycles:</b> the battery aged from heat or time rather than use, or it was swapped and the counter reset. Ask the seller if the battery was ever replaced.</li>
+      <li><b>Health over 100 %:</b> normal for a brand-new battery. Batteries are often made slightly above spec.</li>
+      <li><b>Short Windows history:</b> Windows only keeps history since it was installed. Laptops reset for resale often show just a few days, so the battery can be older than it looks.</li>
+      <li><b>Cycle count shows "-" or 0:</b> many batteries don't report it. Go by health % and the drain test instead.</li>
+      <li><b>Health jumps around:</b> estimates of a few percent up or down are normal. Fully charging and then running the battery down once helps it recalibrate.</li>
+    </ul>
+    <h3>Drain test tips</h3>
+    <ul>
+      <li>Start above 50 % if you can. Many laptops drain faster near empty, and some slow down to save power.</li>
+      <li>A rough guide on light use: a modern laptop in good health lasts 6–15 hours, older or gaming laptops 2–5 hours. Under heavy load, 1–2 hours is normal.</li>
+      <li>Most systems only report whole percentages, so short tests are rough. The estimate gets better the longer it runs.</li>
+      <li>Watch for sudden drops (for example from 30 % to 5 %) or the laptop shutting off before 0 %. Both are signs of a worn battery even when the health % looks fine.</li>
+    </ul>
+    <h3>Phones and tablets</h3>
+    <ul>
+      <li><b>iPhone / iPad:</b> Settings → Battery → Battery Health (iPhone 15 and later also show the cycle count).</li>
+      <li><b>Android:</b> Settings → Battery → Battery health on many recent phones. On Samsung, use the Samsung Members app → Diagnostics → Battery status.</li>
+    </ul>
+  </section>
+
+  <footer>Battery Test · static page, works offline once saved</footer>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let toastT=0;
+function toast(t){const b=$('toast');b.textContent=t;b.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>b.classList.add('hidden'),3500);}
+function setStatus(id,t,c){const s=$(id);s.className='status'+(c?' '+c:'');s.textContent=t;}
+function notice(box,cls,head,lines){box.className='notice'+(cls?' '+cls:'');box.textContent='';if(head)box.appendChild(el('h3',null,head));for(const l of [].concat(lines||[]))box.appendChild(el('p',null,l));}
+const fmtN=(n,d=0)=>n==null||!isFinite(n)?'–':n.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+function fmtDur(sec){if(sec==null||!isFinite(sec)||sec<=0)return'–';const tm=Math.round(sec/60);const h=Math.floor(tm/60),m=tm%60;return h?h+' h '+String(m).padStart(2,'0')+' min':Math.max(1,m)+' min';}
+function fmtClock(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');}
+const fmtTime=d=>d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const fmtDate=d=>d.toLocaleDateString([], {year:'numeric',month:'short',day:'numeric'});
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied');}catch(e){const a=el('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied');}catch(_){toast('Copy failed: select the text and copy it yourself');}a.remove();}}
+
+// ---------- chart ----------
+function niceStep(r){if(!(r>0))return 1;const p=10**Math.floor(Math.log10(r)),n=r/p;return(n<=1?1:n<=2?2:n<=5?5:10)*p;}
+function makeChart(wrap){
+  const cv=wrap.querySelector('canvas'),tip=wrap.querySelector('.ctip');
+  let D=null,hov=-1,geo=null;
+  function draw(){
+    const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+    const dpr=window.devicePixelRatio||1;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+    const cText=css('--muted'),cGrid=css('--border'),cLine=css('--accent'),cRef=css('--warn'),cSurf=css('--field');
+    g.font='12px system-ui,sans-serif';
+    if(!D||!D.pts.length){g.fillStyle=cText;g.textAlign='center';g.textBaseline='middle';g.fillText((D&&D.empty)||'No data yet',W/2,H/2);geo=null;return;}
+    const P={l:48,r:18,t:14,b:28},iw=W-P.l-P.r,ih=H-P.t-P.b;
+    let{xMin,xMax,yMin,yMax}=D;if(xMax<=xMin)xMax=xMin+1;if(yMax<=yMin)yMax=yMin+1;
+    const X=x=>P.l+(x-xMin)/(xMax-xMin)*iw,Y=y=>P.t+(1-(y-yMin)/(yMax-yMin))*ih;
+    const st=niceStep((yMax-yMin)/4);
+    g.lineWidth=1;g.strokeStyle=cGrid;g.fillStyle=cText;g.textAlign='right';g.textBaseline='middle';
+    for(let v=Math.ceil(yMin/st)*st;v<=yMax+1e-9;v+=st){const y=Math.round(Y(v))+.5;g.beginPath();g.moveTo(P.l,y);g.lineTo(W-P.r,y);g.stroke();g.fillText(D.yFmt(v),P.l-8,y);}
+    g.textBaseline='top';
+    const n=Math.max(2,Math.floor(iw/120));let ticks=[];
+    if(D.xTime){for(let i=0;i<=n;i++)ticks.push(xMin+(xMax-xMin)*i/n);}
+    else{const xs=niceStep((xMax-xMin)/n);for(let v=Math.ceil(xMin/xs)*xs;v<=xMax+1e-9;v+=xs)ticks.push(v);}
+    ticks.forEach((v,i)=>{g.textAlign=D.xTime?(i===0?'left':i===ticks.length-1?'right':'center'):'center';g.fillText(D.xFmt(v),X(v),H-P.b+8);});
+    if(D.ref&&D.ref.y>yMin&&D.ref.y<yMax){const y=Math.round(Y(D.ref.y))+.5;g.save();g.strokeStyle=cRef;g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();g.moveTo(P.l,y);g.lineTo(W-P.r,y);g.stroke();g.restore();g.fillStyle=cText;g.textAlign='left';g.textBaseline='bottom';g.fillText(D.ref.label,P.l+6,y-3);}
+    const pts=D.pts.map(p=>[X(p.x),Y(p.y)]);geo=pts;
+    g.strokeStyle=cLine;g.lineWidth=2;g.lineJoin='round';g.lineCap='round';g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
+    const mark=i=>{const[x,y]=pts[i];g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.fillStyle=cLine;g.fill();g.lineWidth=2;g.strokeStyle=cSurf;g.stroke();};
+    if(hov>=0&&hov<pts.length){g.strokeStyle=cText;g.lineWidth=1;g.beginPath();g.moveTo(Math.round(pts[hov][0])+.5,P.t);g.lineTo(Math.round(pts[hov][0])+.5,H-P.b);g.stroke();mark(hov);}
+    else mark(pts.length-1);
+  }
+  function hover(e){
+    if(!geo||!D)return;const r=cv.getBoundingClientRect(),mx=e.clientX-r.left;
+    let best=0,bd=1e9;geo.forEach(([x],i)=>{const d=Math.abs(x-mx);if(d<bd){bd=d;best=i;}});
+    hov=best;draw();
+    tip.textContent='';const lines=D.tip(D.pts[best]);tip.appendChild(el('b',null,lines[0]));for(const l of lines.slice(1))tip.appendChild(el('div',null,l));
+    tip.classList.remove('hidden');
+    const W=wrap.clientWidth,tw=tip.offsetWidth,x=geo[best][0]+4;
+    tip.style.left=Math.max(6,Math.min(W-tw-6,x>W/2?x-tw-14:x+14))+'px';
+  }
+  cv.addEventListener('pointermove',hover);cv.addEventListener('pointerdown',hover);
+  cv.addEventListener('pointerleave',()=>{hov=-1;tip.classList.add('hidden');draw();});
+  if(window.ResizeObserver)new ResizeObserver(()=>draw()).observe(cv);else addEventListener('resize',draw);
+  return{set(d){D=d;if(hov>=(d&&d.pts.length||0)){hov=-1;tip.classList.add('hidden');}draw();},draw};
+}
+const histChart=makeChart($('histChart')),runChart=makeChart($('runChart'));
+runChart.set({pts:[],empty:'Start the test to see the battery level over time'});
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{histChart.draw();runChart.draw();});
+
+// ---------- 1: live battery ----------
+let bat=null;
+const open={t:Date.now(),level:null,charging:null};
+const TEST={on:false};
+
+// Chromium reports exactly this when it has no real battery data: no battery (desktop),
+// a privacy browser that hides it (Brave, Helium, ungoogled-chromium…), or no UPower access on Linux.
+let gotEvent=false;
+const placeholder=()=>!!bat&&!gotEvent&&bat.charging&&bat.level===1&&bat.chargingTime===0&&bat.dischargingTime===Infinity;
+const IS_LINUX=/linux/i.test((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'')&&!/android|CrOS/i.test(navigator.userAgent);
+function plugState(){
+  if(!bat)return null;
+  if(!bat.charging)return'battery';
+  if(bat.level>=1)return'full';
+  if(bat.chargingTime===Infinity)return'notcharging';
+  return'charging';
+}
+function renderPlaceholder(){
+  $('batt').className='batt na';$('battFill').style.width='0';
+  $('nowPct').textContent='?';$('nowState').textContent='browser reports 100 % · plugged in';
+  $('nowSrc').textContent='Unknown';$('nowSrcS').textContent='no real battery data';
+  $('nowTimeL').textContent='Time left';$('nowTime').textContent='–';$('nowTimeS').textContent='not available';
+  $('nowDelta').textContent='–';$('nowDeltaS').textContent='\u00a0';
+  const lines=['That exact reading is what the browser sends when it has no real battery data. Usually one of these:',
+    '• Your browser hides battery info for privacy. '+(navigator.brave?'Brave does this':'Brave, Helium, ungoogled-chromium and some other privacy browsers do this')+': they always report a full battery on the charger.'];
+  if(IS_LINUX)lines.push('• On Linux, the browser can\'t reach UPower, the service that reports the battery. This is common with Flatpak or Snap builds, which need access to org.freedesktop.UPower.');
+  lines.push('• This computer has no battery (a desktop).');
+  lines.push('To check, unplug the charger: if the reading changes, it\'s real. If it stays at 100 %, open this page in Google Chrome or Microsoft Edge for live status, the drain test and the charger check. Step 2 (health and cycle count) works in any browser.');
+  notice($('nowBox'),'warn','Your browser isn\'t sharing real battery data',lines);
+}
+function renderNow(){
+  if(!bat)return;
+  if(placeholder()){renderPlaceholder();return;}
+  const lv=Math.round(bat.level*1000)/10,st=plugState();
+  const b=$('batt');b.className='batt'+(lv<=20?' low':lv<=40?' mid':'')+(st==='charging'?' chg':'');
+  $('battFill').style.width=Math.max(2,lv)+'%';
+  $('nowPct').textContent=fmtN(lv,lv%1?1:0)+' %';
+  const stTxt={battery:'On battery',full:'Plugged in · full',notcharging:'Plugged in · not charging',charging:'Charging'}[st];
+  $('nowState').textContent=stTxt;
+  $('nowSrc').textContent=bat.charging?'Charger':'Battery';
+  $('nowSrcS').textContent=st==='notcharging'?'plugged in, but not charging':st==='full'?'battery full':st==='charging'?'charging':'running on battery';
+  if(bat.charging){
+    $('nowTimeL').textContent='Full in';
+    $('nowTime').textContent=st==='full'?'Full':isFinite(bat.chargingTime)&&bat.chargingTime>0?fmtDur(bat.chargingTime):'–';
+    $('nowTimeS').textContent=isFinite(bat.chargingTime)&&bat.chargingTime>0?'estimate from your system':st==='full'?'nothing left to charge':'no estimate yet';
+  }else{
+    $('nowTimeL').textContent='Time left';
+    $('nowTime').textContent=isFinite(bat.dischargingTime)?fmtDur(bat.dischargingTime):'–';
+    $('nowTimeS').textContent=isFinite(bat.dischargingTime)?'estimate from your system':'no estimate yet: try the drain test';
+  }
+  if(open.level!=null){
+    const d=Math.round((bat.level-open.level)*1000)/10,mins=(Date.now()-open.t)/60000;
+    $('nowDelta').textContent=(d>0?'+':'')+fmtN(d,d%1?1:0)+' %';
+    $('nowDeltaS').textContent='in '+fmtDur(Math.max(60,mins*60));
+  }
+  const box=$('nowBox');
+  if(st==='notcharging'){
+    notice(box,'warn','Plugged in, but not charging',["Normal if the laptop has a charge limit on (often 80 % or 60 %: Battery care, Optimized charging, Conservation mode) or is pausing to protect a warm battery.","If it stays stuck well below the limit, the charger may be too weak, not the original, or the battery may be failing."]);
+  }else if(lv<=10&&!bat.charging){
+    notice(box,'err','Battery is almost empty',['Plug in the charger soon. The drain test works best when started above 50 %.']);
+  }else box.className='notice hidden';
+}
+function unsupported(msg){
+  $('nowPct').textContent='–';$('nowState').textContent='not available';
+  ['nowSrc','nowTime','nowDelta','pNow'].forEach(i=>$(i).textContent='–');
+  $('nowHint').classList.add('hidden');
+  notice($('nowBox'),'warn','Live battery info isn\'t available in this browser',[msg,'Open this page in Chrome, Edge or another Chromium browser for live status, the drain test and the charger check. Step 2 (health and cycle count) works in any browser.']);
+  $('btnTest').disabled=true;setStatus('testStatus','Needs Chrome, Edge or another Chromium browser','warn');
+  notice($('portBox'),'warn',null,'Needs Chrome, Edge or another Chromium browser.');
+}
+async function initBattery(){
+  if(!navigator.getBattery){unsupported(/firefox/i.test(navigator.userAgent)?'Firefox removed battery info for privacy reasons.':/safari/i.test(navigator.userAgent)&&!/chrome|chromium|edg/i.test(navigator.userAgent)?'Safari doesn\'t share battery info with web pages.':'This browser doesn\'t share battery info with web pages.');return;}
+  try{bat=await navigator.getBattery();}catch(e){unsupported('The browser blocked battery info on this page (it may need to be opened over https).');return;}
+  open.level=bat.level;open.charging=bat.charging;open.t=Date.now();
+  const ev=f=>()=>{gotEvent=true;f();};
+  bat.addEventListener('levelchange',ev(()=>{renderNow();testLevel();}));
+  bat.addEventListener('chargingchange',ev(()=>{renderNow();portEvent();testCharging();}));
+  bat.addEventListener('chargingtimechange',ev(renderNow));
+  bat.addEventListener('dischargingtimechange',ev(renderNow));
+  renderNow();renderPort();loadHint();
+  setInterval(renderNow,30000);
+}
+
+// ---------- 4: charger / port ----------
+const port=[];
+function portEvent(){
+  const now=Date.now(),prev=port.length?port[port.length-1].t:null;
+  port.push({t:now,charging:bat.charging,level:bat.level,gap:prev?now-prev:null});
+  renderPort();
+}
+function renderPort(){
+  if(!bat)return;
+  $('pNow').textContent=placeholder()?'Unknown':bat.charging?'Connected':'Not connected';
+  $('pNowS').textContent=placeholder()?'browser isn\'t sharing real data (see step 1)':bat.charging?(plugState()==='notcharging'?'but not charging':'power is coming in'):'running on battery';
+  $('pCount').textContent=port.length;
+  const flick=port.filter(p=>p.gap!=null&&p.gap<3000).length;$('pFlick').textContent=flick;
+  const tb=$('portLog');tb.textContent='';
+  if(!port.length){const tr=el('tr','empty');const td=el('td',null,'Plug or unplug the charger');td.colSpan=5;tr.appendChild(td);tb.appendChild(tr);}
+  for(let i=port.length-1;i>=Math.max(0,port.length-100);i--){
+    const p=port[i],tr=el('tr',p.gap!=null&&p.gap<3000?'warn':null);
+    [String(i+1),fmtTime(new Date(p.t)),p.charging?'plugged in':'unplugged',fmtN(p.level*100,0)+' %',p.gap==null?'–':(p.gap<60000?(p.gap/1000).toFixed(1)+' s':fmtDur(p.gap/1000))].forEach(t=>tr.appendChild(el('td',null,t)));
+    tb.appendChild(tr);
+  }
+  const box=$('portBox'),recent=port.filter(p=>Date.now()-p.t<30000).length;
+  if(flick>=2||recent>=6)notice(box,'err','The charger connection is flickering',['The status changed '+(flick>=2?flick+' times within 3 seconds':recent+' times in 30 seconds')+'. If you weren\'t plugging it in and out, the charging port, the plug or the cable is loose or damaged. Try another charger to find out which.']);
+  else if(port.some(p=>p.charging)&&port.some(p=>!p.charging))notice(box,'ok','Charger detected both ways',['Plugging in and unplugging both registered. Now wiggle the plug gently while it\'s connected: there should be no new events.']);
+  else box.className='notice hidden';
+}
+$('btnClearPort').onclick=()=>{port.length=0;renderPort();};
+
+// ---------- 3: drain test ----------
+const WCODE='let d=0;onmessage=e=>{d=e.data};(function loop(){const end=performance.now()+100*d;let x=1;while(performance.now()<end){x=Math.sqrt(x*x+Math.random())%1e6}setTimeout(loop,Math.max(0,100*(1-d)))})();';
+let load='idle',workers=[],wakeLock=null;
+const cores=navigator.hardwareConcurrency||4;
+function loadHint(){
+  $('loadHint').textContent={idle:'Nothing extra running. Use the laptop normally (browsing, documents) or leave it idle.',mid:'Keeps one CPU core about 40 % busy, like streaming video or a video call.',heavy:'Keeps all '+cores+' CPU threads fully busy, like gaming or video export. The laptop will get warm and the fans may spin up.'}[load];
+}
+document.querySelectorAll('#loadSeg [data-load]').forEach(b=>b.onclick=()=>{
+  load=b.dataset.load;document.querySelectorAll('#loadSeg [data-load]').forEach(x=>x.setAttribute('aria-pressed',x===b));loadHint();
+  if(TEST.on){stopLoad();startLoad();resetFit('Workload changed: the rate is measured again from here.');}
+});
+function startLoad(){
+  const n=load==='heavy'?cores:load==='mid'?1:0,duty=load==='heavy'?1:.4;if(!n)return;
+  const url=URL.createObjectURL(new Blob([WCODE],{type:'text/javascript'}));
+  for(let i=0;i<n;i++){try{const w=new Worker(url);w.postMessage(duty);workers.push(w);}catch(e){}}
+  URL.revokeObjectURL(url);
+}
+function stopLoad(){workers.forEach(w=>w.terminate());workers=[];}
+async function wakeOn(){if(!$('wake').checked||!('wakeLock' in navigator)||wakeLock)return;try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}catch(e){}}
+function wakeOff(){if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}}
+document.addEventListener('visibilitychange',()=>{if(TEST.on&&document.visibilityState==='visible')wakeOn();});
+$('wake').onchange=()=>{if(TEST.on){$('wake').checked?wakeOn():wakeOff();}};
+
+function resetFit(msg){TEST.changes=[];TEST.fitT0=Date.now();TEST.fitL0=bat.level;if(msg)toast(msg);}
+function startTest(){
+  if(!bat)return;
+  if(placeholder()){toast('Your browser isn\'t sharing real battery data. See step 1.');return;}
+  if(plugState()==='full'){toast('The battery is full and on the charger. Unplug it to test battery life.');return;}
+  if(plugState()==='notcharging'){toast('Plugged in but not charging. Unplug to test battery life.');return;}
+  Object.assign(TEST,{on:true,tEnd:null,rate:null,t0:Date.now(),l0:bat.level,mode:bat.charging?'charge':'drain',samples:[{x:0,y:bat.level*100}],changes:[],fitT0:Date.now(),fitL0:bat.level});
+  startLoad();wakeOn();
+  $('btnTest').textContent='Stop test';
+  $('testBox').className='notice hidden';
+  setStatus('testStatus',TEST.mode==='drain'?'Measuring battery drain… use the laptop as you normally would':'Measuring charging speed…','ok');
+  $('tRateL').textContent=TEST.mode==='drain'?'Drain rate':'Charge rate';
+  $('tFullL').textContent=TEST.mode==='drain'?'Full charge lasts':'Empty → full takes';
+  $('tFullS').textContent=TEST.mode==='drain'?'100 → 0 % at this workload':'0 → 100 % at this speed';
+  $('tLeftL').textContent=TEST.mode==='drain'?'Time left now':'Full in';
+  TEST.timer=setInterval(tick,1000);tick();
+}
+function stopTest(reason){
+  if(!TEST.on)return;
+  TEST.on=false;clearInterval(TEST.timer);stopLoad();wakeOff();
+  $('btnTest').textContent='Start test';
+  setStatus('testStatus',reason||'Test stopped','');
+  tick(true);summary(reason);
+}
+$('btnTest').onclick=()=>TEST.on?stopTest():startTest();
+function testLevel(){
+  if(!TEST.on)return;
+  const t=Date.now(),y=bat.level*100;
+  TEST.changes.push({t,y});TEST.samples.push({x:(t-TEST.t0)/1000,y});
+  tick();
+}
+function testCharging(){
+  if(!TEST.on)return;
+  stopTest(bat.charging?'Stopped: the charger was plugged in':'Stopped: the charger was unplugged');
+}
+function fit(){
+  const c=TEST.changes;if(c.length<2)return null;
+  const n=c.length,mx=c.reduce((a,p)=>a+p.t,0)/n,my=c.reduce((a,p)=>a+p.y,0)/n;
+  let sxy=0,sxx=0;for(const p of c){sxy+=(p.t-mx)*(p.y-my);sxx+=(p.t-mx)**2;}
+  if(!sxx)return null;
+  return sxy/sxx*3600000; // % per hour
+}
+function batteryWh(){
+  if(!REP||!REP.main)return null;const b=REP.main;
+  if(b.unit==='mWh'&&b.full)return b.full/1000;
+  if(b.unit==='mAh'&&b.full&&b.voltV)return b.full*b.voltV/1000;
+  return null;
+}
+function tick(final){
+  if(!TEST.t0)return;
+  const now=TEST.on?Date.now():TEST.tEnd||Date.now();if(!TEST.on&&!TEST.tEnd)TEST.tEnd=now;
+  const el_=now-TEST.t0;
+  $('tEl').textContent=fmtClock(el_);
+  $('tElS').textContent=load==='heavy'?'heavy load':load==='mid'?'medium load':'light use';
+  const d=(bat.level-TEST.l0)*100;
+  $('tUsed').textContent=(d>0?'+':'')+fmtN(d,d%1?1:0)+' %';
+  $('tUsedS').textContent=fmtN(TEST.l0*100,0)+' % → '+fmtN(bat.level*100,0)+' %';
+  let r=fit();if(r!=null&&TEST.mode==='drain')r=-r;
+  if(r!=null&&r>0){
+    TEST.rate=r;
+    $('tRate').textContent=fmtN(r,r<10?1:0)+' %/h';$('tRateS').textContent='based on '+TEST.changes.length+' readings';
+    $('tFull').textContent=fmtDur(100/r*3600);
+    const left=TEST.mode==='drain'?bat.level*100/r:(100-bat.level*100)/r;
+    $('tLeft').textContent=fmtDur(left*3600);$('tLeftS').textContent=TEST.mode==='drain'?'from '+fmtN(bat.level*100,0)+' % at this rate':'at this charging speed';
+    const wh=batteryWh();
+    if(wh){$('tW').textContent=fmtN(r/100*wh,1)+' W';$('tWS').textContent=(TEST.mode==='drain'?'average use':'into the battery')+', with '+fmtN(wh,1)+' Wh capacity';}
+  }else{
+    TEST.rate=null;
+    $('tRate').textContent='–';
+    const need=TEST.changes.length?'waiting for the next 1 % change':'waiting for the first 1 % change';
+    $('tRateS').textContent=need;['tFull','tLeft','tW'].forEach(i=>$(i).textContent='–');
+    $('tWS').textContent=batteryWh()?'waiting for a rate':'check health first (step 2)';
+  }
+  // chart
+  const pts=TEST.samples.slice();const lastX=el_/1000;
+  if(!pts.length||pts[pts.length-1].x<lastX-1)pts.push({x:lastX,y:bat.level*100});
+  const ys=pts.map(p=>p.y),lo=Math.min(...ys),hi=Math.max(...ys);
+  let yMin=Math.max(0,Math.floor(lo-2)),yMax=Math.min(100,Math.ceil(hi+2));if(yMax-yMin<6){yMin=Math.max(0,yMax-6);yMax=Math.min(100,yMin+6);}
+  runChart.set({pts:pts.map(p=>({x:p.x/60,y:p.y})),xMin:0,xMax:Math.max(5,lastX/60),yMin,yMax,
+    xFmt:v=>v<60?Math.round(v)+' min':Math.floor(v/60)+' h '+String(Math.round(v%60)).padStart(2,'0'),yFmt:v=>Math.round(v)+' %',
+    tip:p=>[fmtN(p.y,p.y%1?1:0)+' %','after '+fmtClock(p.x*60000)]});
+}
+function summary(reason){
+  const box=$('testBox'),r=TEST.rate,mins=(TEST.tEnd-TEST.t0)/60000;
+  if(r==null){notice(box,'warn','Not enough data',['The battery level needs to change by at least 2 % to measure a rate. Run the test longer: 15–30 minutes works well.']);return;}
+  if(TEST.mode==='charge'){
+    const t=100/r;
+    const cls=t>4?'warn':'ok';
+    notice(box,cls,'Charging speed: about '+fmtN(r,0)+' % per hour',[
+      'A full charge would take about '+fmtDur(t*3600)+'. Most laptops charge from 0 to 80 % in 1–2 hours and then slow down for the last 20 %.',
+      t>4?'That\'s slow. The charger may be weaker than the laptop needs (check the watts on its label), a USB-C charger or cable that can\'t deliver full power, or the laptop is busy while charging.':'That\'s a normal charging speed.']);
+    return;
+  }
+  const full=100/r,lines=['At this workload a full charge would last about '+fmtDur(full*3600)+' (measured over '+fmtDur(mins*60)+').'];
+  let cls='ok',head='Battery life: about '+fmtDur(full*3600);
+  const lim=load==='heavy'?1:load==='mid'?2.5:3.5;
+  if(full<lim){cls='warn';lines.push('That\'s short for this workload. A worn battery, a lot of background apps or a bright screen are the usual causes. Compare with the health % in step 2.');}
+  else lines.push(load==='heavy'?'Under full load, 1–2 hours is typical even for a healthy battery.':'Compare with what the laptop was advertised to last: a healthy battery gets about health % × the original battery life.');
+  if(mins<10)lines.push('This was a short test, so the estimate is rough. Run it longer for a better number.');
+  notice(box,cls,head,lines);
+}
+
+// ---------- 2: health report ----------
+const intOf=s=>{if(s==null)return null;const t=String(s).replace(/\D/g,'');return t?parseInt(t,10):null;};
+const floatOf=s=>{if(s==null)return null;const m=String(s).match(/-?\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(',','.')):null;};
+const norm=s=>String(s||'').replace(/\s+/g,' ').trim().toUpperCase();
+const durOf=s=>{const m=String(s||'').match(/(\d+):(\d\d):(\d\d)/);return m?(+m[1])*3600+(+m[2])*60+(+m[3]):null;};
+const CHEM={LION:'Lithium-ion','LI-ION':'Lithium-ion',LIP:'Lithium-polymer',LIPO:'Lithium-polymer','LI-POLY':'Lithium-polymer',PBAC:'Lead acid',NIMH:'Nickel-metal hydride',NICD:'Nickel-cadmium','LI-I':'Lithium-ion'};
+const chemName=c=>c?(CHEM[norm(c).replace(/\s/g,'')]||c):null;
+
+function parseWinHtml(text){
+  const doc=new DOMParser().parseFromString(text,'text/html');
+  const rows=[...doc.querySelectorAll('tr')];
+  const get=lbl=>{for(const r of rows){const c=r.cells;if(c.length>=2&&norm(c[0].textContent)===lbl)return[...c].slice(1).map(x=>x.textContent.replace(/\s+/g,' ').trim());}return null;};
+  const des=get('DESIGN CAPACITY'),full=get('FULL CHARGE CAPACITY');
+  if(!des||!full)return{error:'win-lang'};
+  const names=get('NAME'),man=get('MANUFACTURER'),chem=get('CHEMISTRY'),cyc=get('CYCLE COUNT');
+  const batteries=des.map((d,i)=>({name:names&&names[i],manufacturer:man&&man[i],chemistry:chemName(chem&&chem[i]),design:intOf(d),full:intOf(full[i]),cycles:intOf(cyc&&cyc[i]),unit:'mWh'})).filter(b=>b.design);
+  const history=[];
+  for(const r of rows){
+    const c=r.cells;if(c.length!==3)continue;
+    const a=c[1].textContent,b=c[2].textContent;if(!/mWh/i.test(a)||!/mWh/i.test(b))continue;
+    const dm=c[0].textContent.match(/(\d{4})-(\d{2})-(\d{2})/);if(!dm)continue;
+    const f=intOf(a),d=intOf(b);if(f&&d)history.push({date:new Date(+dm[1],dm[2]-1,+dm[3]),full:f,design:d});
+  }
+  let life=null;
+  for(const r of rows){const c=r.cells;if(c.length>=4&&/SINCE OS INSTALL/.test(norm(c[0].textContent))){const v=[...c].slice(1).map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);life={full:durOf(v[0]),design:durOf(v[2])};}}
+  const first=l=>{const v=get(l);return v&&v[0]||null;};
+  return{source:'Windows battery report',os:'win',batteries,history,life,system:{product:first('SYSTEM PRODUCT NAME'),bios:first('BIOS'),os:first('OS BUILD'),time:first('REPORT TIME')}};
+}
+function parseWinXml(text){
+  const doc=new DOMParser().parseFromString(text,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length)return null;
+  const all=n=>[...doc.getElementsByTagNameNS('*',n)];
+  const kid=(e,n)=>{if(!e)return null;for(const c of e.children)if(c.localName===n)return c.textContent.trim();return null;};
+  const batteries=all('Battery').map(b=>{const rel=kid(b,'RelativeCapacity')==='1';return{name:kid(b,'Id'),manufacturer:kid(b,'Manufacturer'),chemistry:chemName(kid(b,'Chemistry')),design:intOf(kid(b,'DesignCapacity')),full:intOf(kid(b,'FullChargeCapacity')),cycles:intOf(kid(b,'CycleCount')),unit:rel?'':'mWh'};}).filter(b=>b.design);
+  if(!batteries.length)return null;
+  const history=all('HistoryEntry').map(h=>{const s=h.getAttribute('LocalStartDate')||h.getAttribute('StartDate')||'';const m=s.match(/(\d{4})-(\d{2})-(\d{2})/);return m?{date:new Date(+m[1],m[2]-1,+m[3]),full:intOf(h.getAttribute('FullChargeCapacity')),design:intOf(h.getAttribute('DesignCapacity'))}:null;}).filter(h=>h&&h.full&&h.design);
+  const si=all('SystemInformation')[0],ri=all('ReportInformation')[0];
+  return{source:'Windows battery report (XML)',os:'win',batteries,history,system:{product:kid(si,'SystemProductName'),bios:kid(si,'BIOSVersion'),os:kid(si,'OSBuild'),time:kid(ri,'LocalScanTime')||kid(ri,'ScanTime')}};
+}
+function parseMac(t){
+  const io=k=>{const m=t.match(new RegExp('"'+k+'" = (\\d+)'))||t.match(new RegExp('"'+k+'"\\s*=\\s*(\\d+)'));return m?+m[1]:null;};
+  const sp=k=>{const m=t.match(new RegExp('^[ \\t]*'+k+'[ \\t]*:[ \\t]*(.+)$','mi'));return m?m[1].trim():null;};
+  const design=io('DesignCapacity'),raw=io('AppleRawMaxCapacity'),maxc=io('MaxCapacity'),nominal=io('NominalChargeCapacity');
+  const macPct=floatOf(sp('Maximum Capacity'))??(maxc!=null&&maxc<=110?maxc:null);
+  const full=raw??(maxc!=null&&maxc>110?maxc:null)??intOf(sp('Full Charge Capacity \\(mAh\\)'))??nominal;
+  const cycles=io('CycleCount')??intOf(sp('Cycle Count'));
+  if(design==null&&full==null&&cycles==null&&macPct==null)return null;
+  let temp=io('Temperature');temp=temp!=null&&temp/100>0&&temp/100<90?temp/100:null;
+  const v=io('Voltage');
+  return{source:'macOS',os:'mac',batteries:[{name:sp('Device Name'),manufacturer:sp('Manufacturer'),chemistry:null,design,full,cycles,rated:io('DesignCycleCount9C')||1000,ratedKnown:!!io('DesignCycleCount9C'),unit:'mAh',voltV:v?v/1000:null,temp,osHealth:macPct,condition:sp('Condition')}],history:[],system:{}};
+}
+function parseLinux(t){
+  const out=[];
+  const blocks=t.split(/(?=POWER_SUPPLY_NAME=)/).filter(b=>/POWER_SUPPLY_/.test(b));
+  for(const b of blocks){
+    const g=k=>{const m=b.match(new RegExp('POWER_SUPPLY_'+k+'=(.*)'));return m?m[1].trim():null;};
+    if(g('TYPE')&&!/battery/i.test(g('TYPE')))continue;
+    const efd=intOf(g('ENERGY_FULL_DESIGN')),ef=intOf(g('ENERGY_FULL')),cfd=intOf(g('CHARGE_FULL_DESIGN')),cf=intOf(g('CHARGE_FULL'));
+    const vmin=intOf(g('VOLTAGE_MIN_DESIGN')),vnow=intOf(g('VOLTAGE_NOW'));let cyc=intOf(g('CYCLE_COUNT'));
+    const base={limit:intOf(g('CHARGE_CONTROL_END_THRESHOLD')),name:[g('MANUFACTURER'),g('MODEL_NAME')].filter(Boolean).join(' ')||g('NAME'),manufacturer:g('MANUFACTURER'),chemistry:chemName(g('TECHNOLOGY')),cycles:cyc,cycleZero:cyc===0};
+    if(efd&&ef)out.push(Object.assign(base,{design:Math.round(efd/1000),full:Math.round(ef/1000),unit:'mWh'}));
+    else if(cfd&&cf)out.push(Object.assign(base,{design:Math.round(cfd/1000),full:Math.round(cf/1000),unit:'mAh',voltV:(vmin||vnow)?(vmin||vnow)/1e6:null}));
+  }
+  const up=[];
+  for(const b of t.split(/\n(?=\s*native-path:)/)){
+    const g=k=>{const m=b.match(new RegExp('^\\s*'+k+':\\s*(.+)$','mi'));return m?m[1].trim():null;};
+    const efd=floatOf(g('energy-full-design')),ef=floatOf(g('energy-full'));if(!efd||!ef)continue;
+    const cyc=g('charge-cycles');
+    up.push({limit:intOf(g('charge-end-threshold')),name:[g('vendor'),g('model')].filter(Boolean).join(' '),manufacturer:g('vendor'),chemistry:chemName(g('technology')),design:Math.round(efd*1000),full:Math.round(ef*1000),cycles:cyc&&/\d/.test(cyc)?intOf(cyc):null,unit:'mWh'});
+  }
+  let batteries=out.length?out:up;
+  if(out.length&&up.length)batteries.forEach((b,i)=>{const u=up[i];if(u&&b.cycles==null)b.cycles=u.cycles;if(u&&b.limit==null)b.limit=u.limit;});
+  if(!batteries.length)return null;
+  return{source:'Linux',os:'linux',batteries,history:[],system:{}};
+}
+function parseCros(t){
+  const g=k=>{const m=t.match(new RegExp(k+'\\s*:\\s*([\\d.,]+)','i'));return m?floatOf(m[1]):null;};
+  const fd=g('full charge design \\(Ah\\)'),f=g('full charge \\(Ah\\)'),v=g('voltage min design \\(V\\)')||g('voltage \\(V\\)');
+  if(!fd||!f)return null;
+  const vend=(t.match(/vendor\s*:\s*(.+)/i)||[])[1],model=(t.match(/model name\s*:\s*(.+)/i)||[])[1],tech=(t.match(/technology\s*:\s*(.+)/i)||[])[1];
+  return{source:'ChromeOS',os:'cros',batteries:[{name:[vend,model].filter(Boolean).join(' ').trim(),manufacturer:vend&&vend.trim(),chemistry:chemName(tech&&tech.trim()),design:Math.round(fd*1000),full:Math.round(f*1000),cycles:g('cycle count'),unit:'mAh',voltV:v}],history:[],system:{}};
+}
+function parseGeneric(t){
+  const d=t.match(/design(?:ed)?[ _-]?capacity[^\d\n]{0,30}([\d.,]+)\s*(mWh|mAh|Wh)?/i),f=t.match(/full[ _-]?charge(?:d)?[ _-]?capacity[^\d\n]{0,30}([\d.,]+)\s*(mWh|mAh|Wh)?/i);
+  if(!d||!f)return null;
+  const c=t.match(/cycle[ _-]?count[^\d\n]{0,20}(\d+)/i);
+  const unit=(d[2]||f[2]||'mWh');const k=/^Wh$/i.test(unit)?1000:1;
+  return{source:'pasted text',os:'other',batteries:[{design:Math.round(floatOf(d[1].replace(/[.,](?=\d{3}\b)/g,''))*k),full:Math.round(floatOf(f[1].replace(/[.,](?=\d{3}\b)/g,''))*k),cycles:c?+c[1]:null,unit:k===1000?'mWh':unit}],history:[],system:{}};
+}
+function parseAny(text){
+  if(/<BatteryReport\b|<Batteries>/.test(text))return parseWinXml(text)||{error:'bad'};
+  if(/<html|<table/i.test(text)&&/battery|powercfg/i.test(text))return parseWinHtml(text);
+  if(/POWER_SUPPLY_|energy-full-design/.test(text))return parseLinux(text)||parseGeneric(text)||{error:'bad'};
+  if(/full charge design/i.test(text))return parseCros(text)||{error:'bad'};
+  if(/AppleRawMaxCapacity|AppleSmartBattery|"DesignCapacity"|Cycle Count:|Maximum Capacity:|SPPowerDataType|Battery Information:/i.test(text))return parseMac(text)||{error:'bad'};
+  if(/DESIGN CAPACITY/.test(text)&&/FULL CHARGE CAPACITY/.test(text)){const r=parseGeneric(text);if(r){r.source='Windows battery report (text)';r.os='win';}return r||{error:'bad'};}
+  return parseGeneric(text)||{error:'bad'};
+}
+
+function grade(h){
+  if(h==null)return['Unknown','',''];
+  if(h>=90)return['Excellent','ok','The battery holds nearly all of its original charge. Nothing to worry about.'];
+  if(h>=80)return['Good','ok','Normal wear for a used laptop. Battery life is a little shorter than new, but it doesn\'t need replacing.'];
+  if(h>=70)return['Fair','warn','Battery life is noticeably shorter than new. Still usable, but expect to replace the battery within a year or two. Worth bringing up on price.'];
+  if(h>=50)return['Worn','warn','Battery life is much shorter than new and it will need replacing soon. If you\'re buying, ask for the cost of a replacement battery off the price.'];
+  return['Poor','err','The battery is near the end of its life. It may shut down suddenly or barely last away from the charger. Plan to replace it right away.'];
+}
+const fmtCap=(v,u)=>v==null?'–':u==='mWh'&&v>=1000?fmtN(v/1000,1)+' Wh':fmtN(v)+(u?' '+u:'');
+
+let REP=null;
+function analyze(res){
+  const bs=res.batteries;
+  const unit=bs[0].unit,same=bs.every(b=>b.unit===unit);
+  const main=bs.length>1&&same?{design:bs.reduce((a,b)=>a+b.design,0),full:bs.reduce((a,b)=>a+(b.full||0),0),cycles:Math.max(...bs.map(b=>b.cycles??-1))<0?null:Math.max(...bs.map(b=>b.cycles??0)),unit,name:bs.length+' batteries combined',combined:true}:bs[0];
+  bs.forEach(b=>{b.health=b.design&&b.full?b.full/b.design*100:(b.osHealth??null);});
+  main.health=main.design&&main.full?main.full/main.design*100:(main.osHealth??null);
+  if(!main.voltV&&bs[0].voltV)main.voltV=bs[0].voltV;
+  res.main=main;REP=res;render(res);
+  if(TEST.on||TEST.t0)tick();
+}
+function render(res){
+  const m=res.main,h=m.health,[gName,gCls,gText]=grade(h);
+  $('result').classList.remove('hidden');
+  $('resTitle').textContent='Result · '+res.source+(res.system.product?' · '+res.system.product:'');
+  $('verdict').className='notice'+(gCls?' '+gCls:'');
+  $('vPct').textContent='';$('vPct').append(h!=null?fmtN(h,0):'–',el('small',null,' %'));
+  $('vHead').textContent='Battery health: '+gName;
+  $('vText').textContent=gText;
+  $('meter').className='meter'+(gCls&&gCls!=='ok'?' '+gCls:'');$('meterFill').style.width=Math.min(100,Math.max(0,h||0))+'%';
+
+  const S=$('resStats');S.textContent='';
+  const stat=(lab,val,small)=>{const d=el('div','stat');d.append(el('span','lab',lab),el('b',null,val),el('small',null,small||'\u00a0'));S.appendChild(d);};
+  const os=res.os,rated=m.rated||(os==='mac'?1000:500);
+  stat('Holds now (full charge)',fmtCap(m.full,m.unit),'at 100 %');
+  stat('When new (design)',fmtCap(m.design,m.unit),'original capacity');
+  if(m.design&&m.full)stat('Capacity lost',fmtCap(Math.max(0,m.design-m.full),m.unit),fmtN(Math.max(0,100-h),0)+' % wear');
+  stat('Cycle count',m.cycles!=null&&!(m.cycles===0&&h<95)?fmtN(m.cycles):'not reported',m.cycles!=null?(m.ratedKnown?'rated for '+fmtN(rated):'typically rated ~'+fmtN(rated)):'battery doesn\'t report it');
+  const b0=res.batteries[0];
+  if(b0.osHealth!=null&&os==='mac')stat('macOS says',fmtN(b0.osHealth,0)+' %','"Maximum Capacity" in Settings');
+  if(b0.condition)stat('Condition',b0.condition,'as reported by macOS');
+  if(b0.chemistry)stat('Type',b0.chemistry,'battery chemistry');
+  if(b0.manufacturer||b0.name){const mdl=b0.manufacturer&&b0.name?b0.name.replace(b0.manufacturer,'').trim():'';stat('Battery',(b0.manufacturer||b0.name),mdl&&b0.manufacturer?'model '+mdl:'manufacturer');}
+  if(b0.temp!=null)stat('Temperature',fmtN(b0.temp,1)+' °C',b0.temp>40?'warm':'normal');
+  if(res.life&&res.life.full)stat('Windows estimate',fmtDur(res.life.full),res.life.design?'was '+fmtDur(res.life.design)+' when new':'on a full charge');
+
+  const M=$('multi');M.textContent='';
+  if(res.batteries.length>1){
+    const box=el('div','logbox');const t=el('table','log');const th=el('thead');const tr=el('tr');['Battery','Full charge','Design','Health','Cycles'].forEach(x=>tr.appendChild(el('th',null,x)));th.appendChild(tr);t.appendChild(th);
+    const tb=el('tbody');res.batteries.forEach((b,i)=>{const r=el('tr');[b.name||('Battery '+(i+1)),fmtCap(b.full,b.unit),fmtCap(b.design,b.unit),b.health!=null?fmtN(b.health,0)+' %':'–',b.cycles!=null?fmtN(b.cycles):'–'].forEach(x=>r.appendChild(el('td',null,x)));tb.appendChild(r);});
+    t.appendChild(tb);box.appendChild(t);M.append(el('h3','sub','This laptop has '+res.batteries.length+' batteries'),box);
+  }
+
+  // flags
+  const F=[];const add=(cls,label,head,text)=>F.push({cls,label,head,text});
+  const c=m.cycles;
+  if(c==null)add('','info','No cycle count','This battery doesn\'t report how many times it has been charged (shows "-" in many Windows reports). That\'s common and not a problem: go by the health % and the drain test.');
+  else if(c===0&&h!=null&&h<95)add('warn','check','Cycle count shows 0','But the battery has lost capacity, so the counter is probably not supported, or the battery or its firmware was replaced.');
+  else if(c>rated)add('warn','high',fmtN(c)+' cycles: past its rated life','Batteries like this are '+(m.ratedKnown?'rated':'typically rated')+' for about '+fmtN(rated)+' cycles. It can keep working, but capacity tends to drop faster from here.');
+  else if(c>rated*.7)add('warn','fair',fmtN(c)+' cycles: well used','That\'s about '+fmtN(c/rated*100,0)+' % of the ~'+fmtN(rated)+' cycles batteries like this are rated for.');
+  else add('ok','ok',fmtN(c)+' cycles: '+(c<rated*.3?'lightly used':'moderate use'),'About '+fmtN(c/rated*100,0)+' % of the ~'+fmtN(rated)+' cycles batteries like this are rated for.');
+  if(h!=null&&h<80&&c!=null&&c>0&&c<rated*.3)add('warn','check','Lost more capacity than its cycle count suggests','Only '+fmtN(c)+' cycles but '+fmtN(100-h,0)+' % worn. Usually heat, age (batteries wear out over the years even when barely used), being kept at 100 % all the time, or a replacement battery whose counter started over.');
+  if(h!=null&&h>102)add('ok','new','Above design capacity','Normal for a new or recently replaced battery. Batteries are often made slightly above spec. Some aftermarket batteries also report optimistic numbers.');
+  const b0c=b0.condition;
+  if(b0c){if(/normal|good/i.test(b0c))add('ok','ok','macOS: condition "'+b0c+'"','macOS doesn\'t see a problem with the battery.');else add(/now|service battery/i.test(b0c)?'err':'warn','service','macOS: "'+b0c+'"','macOS recommends having the battery serviced. Settings → Battery shows the same warning.');}
+  if(b0.osHealth!=null&&b0.design&&b0.full&&Math.abs(b0.osHealth-b0.health)>5)add('','info','macOS shows '+fmtN(b0.osHealth,0)+' %, the raw numbers say '+fmtN(b0.health,0)+' %','Apple bases "Maximum Capacity" on a slightly different capacity reading than the raw value from the battery chip. Both are valid. Plan around the lower one.');
+  if(b0.temp!=null&&b0.temp>40)add('warn','warm','Battery is warm ('+fmtN(b0.temp,1)+' °C)','Heat is the main thing that wears out a battery. Check that the fans and vents aren\'t blocked.');
+  if(b0.limit&&b0.limit<100)add('','info','Charge limit on: stops at '+b0.limit+' %','The laptop is set to stop charging at '+b0.limit+' % to make the battery last longer, so "plugged in, not charging" below 100 % is expected.');
+  if(res.batteries.some(b=>b.unit===''))add('warn','check','Capacity is reported as a relative value','This battery doesn\'t report real capacity numbers, so health % is only an estimate.');
+
+  // history
+  const H=res.history.slice().sort((a,b)=>a.date-b.date);
+  if(H.length>=2){
+    const pts=H.map(e=>({x:e.date.getTime(),y:e.full/e.design*100,e}));
+    const first=H[0].date,last=H[H.length-1].date,spanD=(last-first)/864e5;
+    if(spanD<60)add('warn','check','Only '+Math.max(1,Math.round(spanD))+' days of history','Windows keeps battery history only since it was installed. A short history usually means Windows was reinstalled or reset recently, which is common before a laptop is sold. The battery may be older than it looks.');
+    else add('','info','History since '+fmtDate(first),'Windows was probably installed around then. That\'s about '+(spanD>540?fmtN(spanD/365,1)+' years':Math.round(spanD/30.4)+' months')+' of history.');
+    for(let i=1;i<pts.length;i++){
+      if(H[i].design!==H[i-1].design){add('','info','Battery changed on '+fmtDate(H[i].date),'The design capacity changed, so a different battery was fitted then.');break;}
+      if(pts[i].y-pts[i-1].y>10){add('','info','Capacity jumped up on '+fmtDate(H[i].date),'From '+fmtN(pts[i-1].y,0)+' % to '+fmtN(pts[i].y,0)+' %. Usually the battery was replaced or recalibrated then.');break;}
+    }
+    if(spanD>=90){
+      const n=pts.length,yr=p=>(p.x-pts[0].x)/31557600000,mx=pts.reduce((a,p)=>a+yr(p),0)/n,my=pts.reduce((a,p)=>a+p.y,0)/n;
+      let sxy=0,sxx=0;pts.forEach(p=>{sxy+=(yr(p)-mx)*(p.y-my);sxx+=(yr(p)-mx)**2;});
+      const loss=sxx?-sxy/sxx:0;
+      if(loss>.5){
+        const parts=['Losing about '+fmtN(loss,1)+' % of capacity per year.'];
+        if(h>80)parts.push('At this rate it reaches 80 % in about '+yrs((h-80)/loss)+' and 60 % in about '+yrs((h-60)/loss)+'.');
+        else if(h>60)parts.push('At this rate it reaches 60 % in about '+yrs((h-60)/loss)+'.');
+        add(loss>8?'warn':'','trend','Wear rate: '+fmtN(loss,1)+' % per year',parts.join(' ')+' Typical is 3–8 % per year.');
+      }else add('ok','trend','Capacity has been steady','Little or no capacity lost over the history Windows has.');
+    }
+    $('histWrap').classList.remove('hidden');
+    const ys=pts.map(p=>p.y);
+    histChart.set({pts,xTime:true,xMin:pts[0].x,xMax:pts[pts.length-1].x,yMin:Math.min(50,Math.floor((Math.min(...ys)-5)/10)*10),yMax:Math.max(105,Math.ceil((Math.max(...ys)+3)/5)*5),
+      ref:{y:80,label:'80 %'},xFmt:v=>new Date(v).toLocaleDateString([], {year:'2-digit',month:'short'}),yFmt:v=>Math.round(v)+' %',
+      tip:p=>[fmtN(p.y,1)+' %','week of '+fmtDate(p.e.date),fmtCap(p.e.full,'mWh')+' of '+fmtCap(p.e.design,'mWh')]});
+    const tb=$('histTable');tb.textContent='';
+    H.slice().reverse().forEach(e=>{const r=el('tr');[fmtDate(e.date),fmtN(e.full)+' mWh',fmtN(e.design)+' mWh',fmtN(e.full/e.design*100,1)+' %'].forEach(x=>r.appendChild(el('td',null,x)));tb.appendChild(r);});
+  }else $('histWrap').classList.add('hidden');
+  if(res.life&&res.life.full&&res.life.design)add('','info','Windows estimates '+fmtDur(res.life.full)+' of active use on a full charge','When the battery was new it would have been about '+fmtDur(res.life.design)+'. Based on how this laptop has been used since Windows was installed.');
+
+  const FL=$('flags');FL.textContent='';
+  for(const f of F){const li=el('li',f.cls||null);li.appendChild(el('span','pill'+(f.cls?' '+f.cls:' mute'),f.label));const d=el('div');d.append(el('b',null,f.head),document.createTextNode(' '+f.text));li.appendChild(d);FL.appendChild(li);}
+  res.flags=F;
+  $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+const yrs=y=>{if(y<1){const m=Math.max(1,Math.round(y*12));return m+(m===1?' month':' months');}return fmtN(y,1)+' years';};
+
+function summaryText(){
+  const r=REP;if(!r)return'';const m=r.main,b0=r.batteries[0],[g]=grade(m.health);
+  const L=['Battery health check','',
+    'Health: '+(m.health!=null?fmtN(m.health,0)+' % ('+g+')':'unknown'),
+    'Holds now: '+fmtCap(m.full,m.unit)+'  ·  when new: '+fmtCap(m.design,m.unit),
+    'Cycle count: '+(m.cycles!=null?fmtN(m.cycles):'not reported')];
+  if(b0.condition)L.push('macOS condition: '+b0.condition);
+  if(b0.chemistry)L.push('Type: '+b0.chemistry);
+  if(b0.manufacturer||b0.name)L.push('Battery: '+[b0.manufacturer,b0.name].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · '));
+  if(r.system.product)L.push('Laptop: '+r.system.product);
+  if(r.history.length>=2){const H=r.history.slice().sort((a,b)=>a.date-b.date);L.push('History: '+fmtDate(H[0].date)+' → '+fmtDate(H[H.length-1].date)+' ('+H.length+' entries)');}
+  if(r.life&&r.life.full)L.push('Windows runtime estimate: '+fmtDur(r.life.full)+(r.life.design?' (new: '+fmtDur(r.life.design)+')':''));
+  if(TEST.rate&&TEST.mode==='drain')L.push('Measured battery life: ~'+fmtDur(100/TEST.rate*3600)+' ('+(load==='heavy'?'heavy load':load==='mid'?'medium load':'light use')+')');
+  L.push('','Notes:');for(const f of r.flags||[])L.push('- '+f.head);
+  L.push('','Source: '+r.source+(r.system.time?' · '+r.system.time:'')+' · checked '+new Date().toLocaleString());
+  return L.join('\n');
+}
+$('btnCopySum').onclick=()=>copyText(summaryText());
+$('btnDlSum').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([summaryText()],{type:'text/plain'}));a.download='battery-health.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+
+function run(text,fromFile){
+  text=(text||'').trim();
+  if(!text){setStatus('repStatus','Drop a report or paste the battery info first.','warn');return;}
+  let res;try{res=parseAny(text);}catch(e){res={error:'bad'};}
+  if(!res||res.error||!res.batteries||!res.batteries.length){
+    $('result').classList.add('hidden');
+    setStatus('repStatus',res&&res.error==='win-lang'?'This Windows report isn\'t in English. Run "powercfg /batteryreport /xml" and drop battery-report.xml instead.':fromFile?'Couldn\'t find battery details in this file. Is it the battery report?':'Couldn\'t find battery details. Paste the full output of the command for your system.','err');
+    return;
+  }
+  setStatus('repStatus','Read '+res.source+(res.batteries.length>1?' · '+res.batteries.length+' batteries':''),'ok');
+  analyze(res);
+}
+function decode(buf){
+  const u=new Uint8Array(buf);
+  if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(u);
+  if(u[0]===0xFE&&u[1]===0xFF)return new TextDecoder('utf-16be').decode(u);
+  let z=0;for(let i=1;i<Math.min(u.length,400);i+=2)if(u[i]===0)z++;
+  if(z>100)return new TextDecoder('utf-16le').decode(u);
+  return new TextDecoder('utf-8').decode(u);
+}
+function readFile(f){
+  if(!f)return;
+  if(f.size>30*1024*1024){setStatus('repStatus','That file is too big to be a battery report.','err');return;}
+  f.arrayBuffer().then(b=>{$('paste').value='';run(decode(b),true);}).catch(()=>setStatus('repStatus','Couldn\'t read that file.','err'));
+}
+$('file').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
+const drop=$('drop');
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0]);});
+$('btnAnalyze').onclick=()=>run($('paste').value,false);
+$('paste').addEventListener('paste',()=>setTimeout(()=>run($('paste').value,false),0));
+$('btnSample').onclick=()=>{
+  const rows=[];const d=new Date();d.setDate(d.getDate()-7*110);
+  for(let i=0;i<110;i++){const x=new Date(d.getTime()+i*7*864e5);const f=Math.round(56800-i*95-Math.random()*500);rows.push('<tr><td>'+x.toISOString().slice(0,10)+' - '+new Date(x.getTime()+6*864e5).toISOString().slice(0,10)+'</td><td>'+f.toLocaleString('en-US')+' mWh</td><td>57,000 mWh</td></tr>');}
+  const html='<html><body><h1>Battery report</h1><table><tr><td><span class="label">SYSTEM PRODUCT NAME</span></td><td>Example Laptop 14</td></tr></table><table><tr><td><span class="label">NAME</span></td><td>5B10W13930</td></tr><tr><td><span class="label">MANUFACTURER</span></td><td>SMP</td></tr><tr><td><span class="label">CHEMISTRY</span></td><td>LiP</td></tr><tr><td><span class="label">DESIGN CAPACITY</span></td><td>57,000 mWh</td></tr><tr><td><span class="label">FULL CHARGE CAPACITY</span></td><td>45,870 mWh</td></tr><tr><td><span class="label">CYCLE COUNT</span></td><td>341</td></tr></table><table><tr><th>PERIOD</th><th>FULL CHARGE CAPACITY</th><th>DESIGN CAPACITY</th></tr>'+rows.join('')+'</table><table><tr><td>Since OS install</td><td>6:48:12</td><td>-</td><td>8:26:40</td><td>-</td></tr></table></body></html>';
+  $('paste').value='';run(html,true);setStatus('repStatus','Showing an example Windows report (made-up numbers)','');
+};
+
+// os tabs
+function setOS(os){
+  document.querySelectorAll('#osSeg [data-os]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===os));
+  document.querySelectorAll('[data-osp]').forEach(p=>p.classList.toggle('hidden',p.dataset.osp!==os));
+}
+document.querySelectorAll('#osSeg [data-os]').forEach(b=>b.onclick=()=>setOS(b.dataset.os));
+(function(){const ua=navigator.userAgent,p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+  setOS(/CrOS/.test(ua)||/chrome ?os/i.test(p)?'cros':/mac/i.test(p)?'mac':/linux/i.test(p)&&!/android/i.test(ua)?'linux':'win');})();
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(b.dataset.copy));
+document.querySelectorAll('[data-copy-el]').forEach(b=>b.onclick=()=>copyText($(b.dataset.copyEl).textContent));
+
+// ---------- 5: checklist ----------
+const CHECKS=[
+  ['health','Health is 80 % or more','Or the price is lower to cover a new battery. Step 2 shows it.'],
+  ['swell','No sign of a swollen battery','The laptop sits flat without rocking, the touchpad isn\'t raised and clicks normally, the keyboard doesn\'t bulge, and there are no gaps in the case. A swollen battery is a fire risk: don\'t buy it or keep using it.'],
+  ['charger','The right charger is included','The watts on the charger label match or exceed what the laptop needs (on its bottom or in the manual). Cheap or weaker chargers charge slowly or not at all under load.'],
+  ['charges','It charges, and the plug doesn\'t flicker','Step 4: plugging in shows up right away, and wiggling the plug causes no new events.'],
+  ['drain','The percentage drops smoothly on battery','Use it unplugged for 10–15 minutes (step 3). No sudden jumps like 40 % → 10 %.'],
+  ['shutdown','It doesn\'t shut off before 0 %','Ask the seller, or run it down if you have time. Shutting off at 20–30 % means the battery can\'t deliver power under load.'],
+  ['warning','No "replace battery" warning','Windows: a red ✕ or warning on the battery icon. macOS: Settings → Battery → "Service Recommended". Some laptops also show a warning at startup (BIOS).'],
+  ['heat','The bottom doesn\'t get very hot near the battery','Warm while charging is normal. Too hot to touch is not.'],
+  ['history','Ask about the battery\'s history','Has it been replaced? Was it an original or a third-party battery? Was the laptop kept plugged in all the time? Check the receipt if there is one.']
+];
+let ck={};try{ck=JSON.parse(localStorage.getItem('battest.check')||'{}');}catch(e){}
+function renderChecks(){
+  const ul=$('checks');ul.textContent='';
+  CHECKS.forEach(([id,h,s])=>{const li=el('li',ck[id]?'done':null),lb=el('label','chk'),cb=el('input');cb.type='checkbox';cb.checked=!!ck[id];
+    cb.onchange=()=>{ck[id]=cb.checked;try{localStorage.setItem('battest.check',JSON.stringify(ck));}catch(e){}li.classList.toggle('done',cb.checked);count();};
+    const sp=el('span');sp.append(el('b',null,h),el('small',null,s));lb.append(cb,sp);li.appendChild(lb);ul.appendChild(li);});
+  count();
+}
+function count(){const n=CHECKS.filter(c=>ck[c[0]]).length;$('ckCount').textContent=n+' of '+CHECKS.length+' checked'+(n===CHECKS.length?' · all good':'');$('ckProg').style.width=(n/CHECKS.length*100)+'%';}
+$('btnCkReset').onclick=()=>{ck={};try{localStorage.removeItem('battest.check');}catch(e){}renderChecks();};
+renderChecks();
+
+initBattery();
+})();
+</script>
+</body>
+</html>

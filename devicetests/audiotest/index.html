@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker &amp; Headphone Test</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 110px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"],button.ghost.live{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button.danger,button[data-on][aria-pressed="true"]:not(.ghost){background:var(--err);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.big{padding:12px 24px;font-size:1rem}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=number],select{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+label output{float:right;font:700 12.5px "Courier New",monospace;color:var(--accent)}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice p{margin:0;font-size:13.5px}
+.notice ul{margin:0;padding:0;list-style:none;font-size:13.5px}
+.notice li{position:relative;padding-left:22px;margin-top:4px}
+.notice li::before{position:absolute;left:2px;top:0;font-weight:700}
+.notice li.keep::before{content:"✓";color:var(--ok)}
+.notice li.chg::before{content:"!";left:6px;color:var(--warn)}
+.notice li.tip::before{content:"→";color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.stat{padding:12px 14px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.stat .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{font-size:1.25rem;color:var(--heading);font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font:700 12px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.err{background:var(--err-soft);color:var(--err)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;color:var(--heading);overflow-wrap:anywhere}
+.prog{height:8px;border-radius:99px;background:var(--field);border:1px solid var(--border);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--accent)}
+.big-hz{font:700 2rem "Courier New",monospace;color:var(--heading);font-variant-numeric:tabular-nums;line-height:1.2}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fmts div{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13px}
+.fmts b{display:block;color:var(--heading);font-size:.95rem;margin-bottom:2px}
+/* stereo stage */
+.stage{display:grid;grid-template-columns:64px 1fr 64px;gap:14px;align-items:center;margin-top:14px;padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.spk{position:relative;height:64px;border-radius:12px;border:2px solid var(--border);display:grid;place-items:center;font:700 18px "Courier New",monospace;color:var(--muted);transition:border-color .1s,background .1s,color .1s}
+.spk.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.track{position:relative;height:6px;border-radius:99px;background:var(--border)}
+.track i{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--accent);left:50%;opacity:0}
+.track span{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+/* sync test */
+.sync{display:flex;align-items:center;gap:20px;margin-top:14px;padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--field);flex-wrap:wrap}
+.flash{width:84px;height:84px;border-radius:50%;background:var(--border);flex:none}
+.flash.on{background:var(--accent);box-shadow:0 0 0 10px var(--accent-soft)}
+/* now playing bar */
+.nowbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;background:var(--card);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);max-width:calc(100% - 24px)}
+.nowbar .t{font-size:13.5px;font-weight:600;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nowbar canvas{width:140px;height:30px;flex:none}
+.play-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.25}}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+@media(max-width:640px){section.card{padding:18px 16px}.nowbar canvas{display:none}.stage{grid-template-columns:48px 1fr 48px}.spk{height:48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <script>if(/[?&]from=fulltest\b/.test(location.search)){(function(a){a.href='../fulltest/index.html';a.lastChild.textContent=' Back to full device test';})(document.currentScript.previousElementSibling);}</script>
+  <header>
+    <h1>Speaker &amp; Headphone Test</h1>
+    <p>Check that your speakers, headphones, earbuds or soundbar work. Test left and right, surround channels, bass and treble, find rattles, check your hearing range and measure Bluetooth audio delay.</p>
+    <span class="badge-local">runs 100% in your browser · all sounds are generated on your device</span>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Pick your output and play a test sound</h2>
+    <div class="notice warn" style="margin-top:0"><p><b>Start quiet.</b> Turn your system volume down before you begin, especially with headphones, then raise it slowly. Some tests use sharp tones that can be loud.</p></div>
+    <div class="grid2" style="margin-top:16px">
+      <div>
+        <label for="dev">Output device</label>
+        <select id="dev"><option value="">System default output</option></select>
+        <div class="row" style="margin-top:8px">
+          <button class="ghost mini hidden" id="btnNames">Show device names</button>
+          <button class="ghost mini hidden" id="btnPick">Choose output device…</button>
+        </div>
+        <p class="hint" id="devHint"></p>
+      </div>
+      <div>
+        <label for="vol">Test volume <output id="volV">40%</output></label>
+        <input type="range" id="vol" min="0" max="100" step="1" value="40">
+        <p class="hint">This only changes the test sounds on this page. Your system volume still applies on top.</p>
+      </div>
+    </div>
+    <div class="row">
+      <button class="big" data-play="quick" data-on="■ Stop" data-off="▶ Play test sound">▶ Play test sound</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <div class="notice hidden" id="ask" aria-live="polite">
+      <h3>Did you hear the chime?</h3>
+      <div class="row" style="margin-top:6px"><button class="mini" id="askYes">Yes</button><button class="ghost mini" id="askNo">No, nothing</button></div>
+    </div>
+    <div class="notice hidden" id="askRes" aria-live="polite"></div>
+    <div class="notice err hidden" id="errBox"></div>
+
+    <h3 class="sub">Output details</h3>
+    <dl class="kv" id="details"></dl>
+  </section>
+
+  <section class="card" id="s2">
+    <h2><span class="n">2</span> Left &amp; right channels</h2>
+    <p class="hint" style="margin-top:0">Each sound should come only from the side shown. If left and right are swapped, your headphones may be on backwards or the speaker cables are crossed.</p>
+    <div class="row">
+      <label style="margin:0">Sound</label>
+      <div class="seg" role="group" aria-label="Test sound">
+        <button class="ghost mini" data-chk="chime" aria-pressed="true">Chime</button>
+        <button class="ghost mini" data-chk="noise" aria-pressed="false">Noise</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="ghost" data-play="left">◀ Left</button>
+      <button class="ghost" data-play="center">Both (center)</button>
+      <button class="ghost" data-play="right">Right ▶</button>
+      <button class="ghost" data-play="alt">Alternate L / R</button>
+      <button class="ghost" data-play="pan" id="btnPan">Sweep L ↔ R</button>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="spk" id="spkL">L</div>
+      <div class="track"><i id="dot"></i><span id="stageT">nothing playing</span></div>
+      <div class="spk" id="spkR">R</div>
+    </div>
+    <p class="hint">"Both" should sound like it comes from straight in front of you, between the speakers or in the middle of your head. During the sweep the sound should glide smoothly from side to side without jumps or dropouts.</p>
+
+    <h3 class="sub">Speaker wiring (phase) check</h3>
+    <div class="row" style="margin-top:0">
+      <button class="ghost" data-play="phIn">In phase</button>
+      <button class="ghost" data-play="phOut">Out of phase</button>
+    </div>
+    <p class="hint">Play both and compare. <b>In phase</b> should sound focused and full, right in the middle. <b>Out of phase</b> should sound thin, spread out or "inside your head" with less bass. If it's the other way round, the + and − wires on one speaker are swapped.</p>
+  </section>
+
+  <section class="card" id="s3">
+    <h2><span class="n">3</span> Surround channels</h2>
+    <p class="hint" style="margin-top:0" id="surNote"></p>
+    <div class="row" id="surBtns"></div>
+    <div class="row"><button class="ghost" data-play="surCycle" id="btnCycle">Cycle through all channels</button></div>
+    <p class="hint">The subwoofer (LFE) channel plays a low rumble instead of a chime, because subwoofers don't play high sounds.</p>
+  </section>
+
+  <section class="card" id="s4">
+    <h2><span class="n">4</span> Tone &amp; noise generator</h2>
+    <div class="grid2">
+      <div>
+        <label for="hzR">Frequency <output id="hzV">440 Hz · A4</output></label>
+        <input type="range" id="hzR" min="0" max="1000" step="1">
+        <div class="row" style="margin-top:8px">
+          <input type="number" id="hzN" min="20" max="20000" step="1" value="440" style="width:110px" aria-label="Frequency in hertz">
+          <button class="ghost mini" id="hzDown" title="One octave down">÷2</button>
+          <button class="ghost mini" id="hzUp" title="One octave up">×2</button>
+        </div>
+        <div class="seg" style="margin-top:8px" id="presets"></div>
+      </div>
+      <div>
+        <label>Signal</label>
+        <div class="seg" role="group" aria-label="Signal">
+          <button class="ghost mini" data-sig="tone" aria-pressed="true">Tone</button>
+          <button class="ghost mini" data-sig="white" aria-pressed="false">White noise</button>
+          <button class="ghost mini" data-sig="pink" aria-pressed="false">Pink noise</button>
+          <button class="ghost mini" data-sig="brown" aria-pressed="false">Brown noise</button>
+        </div>
+        <label style="margin-top:12px">Waveform</label>
+        <div class="seg" role="group" aria-label="Waveform">
+          <button class="ghost mini" data-wave="sine" aria-pressed="true">Sine</button>
+          <button class="ghost mini" data-wave="square" aria-pressed="false">Square</button>
+          <button class="ghost mini" data-wave="sawtooth" aria-pressed="false">Sawtooth</button>
+          <button class="ghost mini" data-wave="triangle" aria-pressed="false">Triangle</button>
+        </div>
+        <label style="margin-top:12px">Play on</label>
+        <div class="seg" role="group" aria-label="Channel">
+          <button class="ghost mini" data-tch="both" aria-pressed="true">Both</button>
+          <button class="ghost mini" data-tch="left" aria-pressed="false">Left only</button>
+          <button class="ghost mini" data-tch="right" aria-pressed="false">Right only</button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="big" data-play="tone" data-on="■ Stop" data-off="▶ Play">▶ Play</button>
+      <span class="hint" style="margin:0">Change the frequency while it plays.</span>
+    </div>
+    <p class="hint"><b>Sine</b> is a pure tone, best for finding rattles and dead spots. <b>Pink noise</b> sounds even across all pitches: good for comparing speakers or checking that both sides sound the same. <b>Brown noise</b> is deep and soft, handy for testing bass.</p>
+  </section>
+
+  <section class="card" id="s5">
+    <h2><span class="n">5</span> Frequency sweep &amp; hearing range</h2>
+    <p class="hint" style="margin-top:0">A sweep glides a tone from low to high. Listen for buzzing, rattling or distortion, and for where the sound fades in and out. Press <b>Mark</b> to note a frequency.</p>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <label for="swRange">Range</label>
+        <select id="swRange">
+          <option value="20,20000">Full range · 20 Hz – 20 kHz</option>
+          <option value="20,250">Bass &amp; rattle check · 20 – 250 Hz</option>
+          <option value="200,4000">Voice range · 200 Hz – 4 kHz</option>
+          <option value="2000,20000">Treble · 2 – 20 kHz</option>
+        </select>
+      </div>
+      <div>
+        <label for="swDur">Duration</label>
+        <select id="swDur"><option value="10">10 seconds</option><option value="20" selected>20 seconds</option><option value="40">40 seconds</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <button class="big" data-play="sweep" data-on="■ Stop sweep" data-off="▶ Start sweep">▶ Start sweep</button>
+      <button class="ghost" id="btnMark" disabled>Mark</button>
+      <span class="big-hz" id="swHz">–</span>
+    </div>
+    <div class="prog"><i id="swP"></i></div>
+    <div class="marks" id="marks"></div>
+
+    <h3 class="sub">Hearing range</h3>
+    <p class="hint" style="margin-top:0">Finds the highest and lowest tones you (and your speakers) can hear. Use headphones in a quiet room at a comfortable volume. This is a fun check, not a medical hearing test.</p>
+    <div class="row">
+      <button class="ghost" data-play="hi">Find my highest tone</button>
+      <button class="ghost" data-play="lo">Find my lowest tone</button>
+      <button class="big hidden" id="btnCant">I can't hear it anymore</button>
+      <span class="big-hz hidden" id="hrHz"></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Highest tone heard</span><b id="rHi">–</b><small id="rHiS">not tested yet</small></div>
+      <div class="stat"><span class="lab">Lowest tone heard</span><b id="rLo">–</b><small id="rLoS">not tested yet</small></div>
+    </div>
+  </section>
+
+  <section class="card" id="s6">
+    <h2><span class="n">6</span> Audio delay (Bluetooth lag)</h2>
+    <p class="hint" style="margin-top:0">Wireless headphones and some TVs play sound later than the picture. Start the test, then move the slider until the flash and the beep happen at exactly the same moment. The slider value is your audio delay.</p>
+    <div class="row">
+      <button class="big" data-play="lat" data-on="■ Stop" data-off="▶ Start sync test">▶ Start sync test</button>
+    </div>
+    <div class="sync">
+      <div class="flash" id="flash" aria-hidden="true"></div>
+      <div style="flex:1;min-width:200px">
+        <label for="lag">Delay the flash by <output id="lagV">0 ms</output></label>
+        <input type="range" id="lag" min="0" max="600" step="5" value="0">
+        <p class="hint">If the beep comes after the flash, move right. Wired headphones and built-in speakers are usually 0–40 ms. Bluetooth is often 100–300 ms.</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Your measured delay</span><b id="lagRes">–</b><small id="lagResS">move the slider</small></div>
+      <div class="stat"><span class="lab">Browser's estimate</span><b id="lagEst">–</b><small>what the system reports</small></div>
+    </div>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> How the audio test works</h2>
+    <p>Every sound on this page is generated live by your browser's audio engine. Nothing is downloaded or uploaded, and no microphone is needed. The tests work with laptop speakers, desktop speakers, soundbars, TVs over HDMI, wired headphones, Bluetooth earbuds and surround systems.</p>
+    <h3>What the tests tell you</h3>
+    <div class="fmts">
+      <div><b>Left &amp; right</b>Confirms that both channels work and aren't swapped. A dead side usually means a loose plug, a broken cable or the balance slider set to one side.</div>
+      <div><b>Phase</b>Speakers wired with one + and − reversed sound thin and lose bass. Swap the two wires on one speaker to fix it.</div>
+      <div><b>Frequency sweep</b>Small speakers can't play deep bass: laptops typically start around 150–300 Hz, headphones 20–40 Hz. Buzzing at one pitch means something is loose or vibrating.</div>
+      <div><b>Hearing range</b>Young people often hear up to 17–20 kHz. The top end drops naturally with age, so 12–15 kHz is normal for many adults. Speakers can limit the result too.</div>
+      <div><b>Audio delay</b>Above about 100 ms you'll notice lips and sound being out of sync in videos. Many video players let you add an audio offset to correct it.</div>
+    </div>
+
+    <h3>No sound?</h3>
+    <ul>
+      <li><b>Check the waveform:</b> the bar at the bottom shows a moving line while a sound plays. If it moves but you hear nothing, the browser is sending sound and the problem is the volume, the selected device or the cable.</li>
+      <li><b>Volume and mute:</b> check the system volume, mute keys on your keyboard, the volume wheel on your headphones or speakers, and that this browser tab isn't muted (right-click the tab).</li>
+      <li><b>Wrong device:</b> sound may be going to a monitor (HDMI/DisplayPort), a Bluetooth device in another room, or a virtual device. Choose the right output above or in your system sound settings.</li>
+      <li><b>Windows:</b> Settings → System → Sound → Output. Also check the volume mixer, where each app has its own level.</li>
+      <li><b>macOS:</b> System Settings → Sound → Output, or click the sound icon in Control Center.</li>
+      <li><b>Linux:</b> open your sound settings or <code>pavucontrol</code>, pick the output device and check the right profile (e.g. "Analog Stereo" or "HDMI").</li>
+      <li><b>iPhone / iPad:</b> turn off the silent switch (or Silent mode) and raise the volume. Older iOS versions mute web audio in silent mode.</li>
+      <li><b>Bluetooth:</b> make sure it's connected for audio (not just for calls), and that it's chosen as the output. Reconnecting often helps.</li>
+      <li><b>One side is silent:</b> check the balance slider in your system sound settings, and try another cable or pushing the plug fully in.</li>
+    </ul>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li>Device names only show after you grant microphone access once. That's a browser privacy rule. The microphone is switched off again right away and nothing is recorded.</li>
+      <li>Choosing an output on this page works in Chrome and Edge, and in Firefox via "Choose output device". Safari always uses the system output.</li>
+      <li>Surround channels only appear when your system reports more than two output channels, e.g. a 5.1 or 7.1 sound card or HDMI receiver set to surround.</li>
+      <li>Press <b>Esc</b> to stop any sound.</li>
+    </ul>
+  </section>
+
+  <footer>Speaker &amp; Headphone Test · static page, works offline once saved</footer>
+</div>
+
+<div class="nowbar hidden" id="bar" role="status">
+  <span class="play-dot"></span>
+  <span class="t" id="barT"></span>
+  <canvas id="barCv"></canvas>
+  <button class="danger mini" id="barStop">Stop <span style="opacity:.75">(Esc)</span></button>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const NOTES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const noteOf=f=>{const n=Math.round(12*Math.log2(f/440)+69);return NOTES[(n%12+12)%12]+(Math.floor(n/12)-1);};
+const fmtHz=f=>f>=1000?(f/1000).toFixed(f>=10000?1:2).replace(/\.?0+$/,'')+' kHz':Math.round(f)+' Hz';
+const AC=window.AudioContext||window.webkitAudioContext;
+const canCtxSink=!!(AC&&'setSinkId' in AC.prototype);
+const canElSink=typeof HTMLMediaElement!=='undefined'&&'setSinkId' in HTMLMediaElement.prototype;
+const P=1.4; // chime pattern length (s)
+
+let ctx=null,master=null,an=null,msd=null,sinkEl=null,sinkId='',elRoute=false;
+let cur=null,raf=0,bellWave=null,noiseBufs={},tbuf=null;
+let chKind='chime',toneHz=440,toneSig='tone',toneWave='sine',toneCh='both';
+let marks=[];
+
+function showErr(title,body){const b=$('errBox');b.classList.remove('hidden');b.innerHTML='';b.append(el('h3',null,title),el('p',null,body));}
+function setStatus(t,c){const s=$('status');s.className='status'+(c?' '+c:'');s.textContent=t;}
+
+// ---------- audio engine ----------
+function initCtx(){
+  if(ctx)return ctx;
+  if(!AC){showErr('Your browser can\'t generate sound','This page needs the Web Audio API. Open it in a current version of Chrome, Edge, Firefox or Safari.');return null;}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){} // iOS: play even in silent mode
+  ctx=new AC({latencyHint:'interactive'});
+  master=ctx.createGain();master.gain.value=volGain();
+  an=ctx.createAnalyser();an.fftSize=2048;tbuf=new Float32Array(an.fftSize);
+  master.connect(an);an.connect(ctx.destination);
+  setChannels();
+  ctx.onstatechange=showDetails;
+  if('onsinkchange' in ctx)ctx.addEventListener('sinkchange',()=>{noiseBufs={};setChannels();renderSurround();showDetails();});
+  bellWave=ctx.createPeriodicWave(new Float32Array([0,0,0,0,0]),new Float32Array([0,1,.35,.12,.05]));
+  return ctx;
+}
+function setChannels(){
+  const mc=elRoute?2:(ctx.destination.maxChannelCount||2);
+  try{ctx.destination.channelCount=Math.max(2,mc);}catch(e){}
+}
+function outChannels(){return ctx&&!elRoute?Math.max(2,ctx.destination.maxChannelCount||2):2;}
+function ready(){
+  if(!initCtx())return false;
+  if(ctx.state!=='running')ctx.resume().catch(()=>{});
+  return true;
+}
+const volGain=()=>Math.pow(+$('vol').value/100,1.6);
+$('vol').oninput=()=>{$('volV').textContent=$('vol').value+'%';if(master)master.gain.setTargetAtTime(volGain(),ctx.currentTime,.02);};
+
+function noiseBuf(kind){
+  if(noiseBufs[kind])return noiseBufs[kind];
+  const sr=ctx.sampleRate,n=sr*4,b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,last=0;
+  for(let i=0;i<n;i++){
+    const w=Math.random()*2-1;
+    if(kind==='white')d[i]=w;
+    else if(kind==='pink'){b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=b0+b1+b2+b3+b4+b5+b6+w*.5362;b6=w*.115926;}
+    else{last=(last+.02*w)/1.02;d[i]=last;}
+  }
+  // remove drift so the loop point doesn't click, then normalise loudness
+  const dr=d[n-1]-d[0];let mean=0;
+  for(let i=0;i<n;i++){d[i]-=dr*i/(n-1);mean+=d[i];}
+  mean/=n;let s=0;for(let i=0;i<n;i++){d[i]-=mean;s+=d[i]*d[i];}
+  const k=.16/Math.sqrt(s/n);for(let i=0;i<n;i++)d[i]=clamp(d[i]*k,-1,1);
+  return noiseBufs[kind]=b;
+}
+
+// building blocks; every sound is a "voice" v with its own fade gain v.out
+function merger(v,n){const m=ctx.createChannelMerger(n);m.connect(v.out);v.nodes.push(m);return m;}
+function route(v,node,chans,n){const m=merger(v,n||2);for(const c of chans)node.connect(m,0,c);}
+function noiseSrc(v,t,kind){const s=ctx.createBufferSource();s.buffer=noiseBuf(kind);s.loop=true;s.start(t);v.srcs.push(s);return s;}
+function bell(bus,t){
+  [523.25,659.25,783.99].forEach((f,i)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain(),s=t+i*.16;
+    o.setPeriodicWave(bellWave);o.frequency.value=f;
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.36,s+.008);g.gain.exponentialRampToValueAtTime(.001,s+.9);
+    o.connect(g);g.connect(bus);o.start(s);o.stop(s+.95);o.onended=()=>{o.disconnect();g.disconnect();};
+  });
+}
+function every(v,t,period,fn){let next=t,k=0;const sch=()=>{while(next<ctx.currentTime+.4){fn(next,k++);next+=period;}};sch();v.iv.push(setInterval(sch,120));}
+function chimeSrc(v,t){const bus=ctx.createGain();v.nodes.push(bus);every(v,t,P,s=>bell(bus,s));return bus;}
+function lowSrc(v,t){ // pulsed 50 Hz rumble for subwoofers
+  const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=50;g.gain.value=0;o.connect(g);o.start(t);v.srcs.push(o);v.nodes.push(g);
+  every(v,t,P,s=>{g.gain.setTargetAtTime(.6,s,.03);g.gain.setTargetAtTime(0,s+.7,.06);});
+  return g;
+}
+const monoSrc=(v,t)=>chKind==='noise'?noiseSrc(v,t,'pink'):chimeSrc(v,t);
+function stepper(v,t,gains){gains.forEach(g=>g.gain.value=0);every(v,t,P,(s,k)=>gains.forEach((g,i)=>g.gain.setTargetAtTime(i===k%gains.length?1:0,s,.006)));}
+const slot=(t,n)=>Math.floor(Math.max(0,ctx.currentTime-t)/P)%n;
+function sweep(v,t,f0,f1,dur){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.value=.35;o.connect(g);o.start(t);v.srcs.push(o);v.nodes.push(g);route(v,g,[0,1]);
+  v.prog=()=>clamp((ctx.currentTime-t)/dur,0,1);
+  v.freq=()=>f0*Math.pow(f1/f0,v.prog());
+}
+
+// ---------- sound definitions ----------
+const AMP={sine:.35,triangle:.35,square:.16,sawtooth:.2};
+const TCH={both:[0,1],left:[0],right:[1]};
+const LAYOUT={4:['Front left','Front right','Rear left','Rear right'],
+  6:['Front left','Front right','Center','Subwoofer (LFE)','Surround left','Surround right'],
+  8:['Front left','Front right','Center','Subwoofer (LFE)','Rear left','Rear right','Side left','Side right']};
+const chLabels=n=>LAYOUT[n]||Array.from({length:n},(_,i)=>i<2?['Left','Right'][i]:`Channel ${i+1}`);
+const lfeIdx=n=>n===6||n===8?3:-1;
+
+function def(id){
+  const D={
+    quick:{label:'Test chime · both speakers',dur:4,build:(v,t)=>{route(v,chimeSrc(v,t),[0,1]);v.stage=[1,1,'both'];},
+      onstart:()=>{$('ask').classList.remove('hidden');$('askRes').classList.add('hidden');}},
+    left:{label:'Left channel',dur:4,build:(v,t)=>{route(v,monoSrc(v,t),[0]);v.stage=[1,0,'left only'];}},
+    right:{label:'Right channel',dur:4,build:(v,t)=>{route(v,monoSrc(v,t),[1]);v.stage=[0,1,'right only'];}},
+    center:{label:'Both channels (center)',dur:4,build:(v,t)=>{route(v,monoSrc(v,t),[0,1]);v.stage=[1,1,'both · center'];}},
+    alt:{label:'Alternating left / right',build:(v,t)=>{
+      const s=monoSrc(v,t),gL=ctx.createGain(),gR=ctx.createGain(),m=merger(v,2);
+      s.connect(gL);s.connect(gR);gL.connect(m,0,0);gR.connect(m,0,1);v.nodes.push(gL,gR);stepper(v,t,[gL,gR]);
+      v.tick=()=>{const k=slot(t,2);setStage(k===0,k===1,k?'right':'left');};}},
+    pan:{label:'Sweeping left ↔ right',build:(v,t)=>{
+      const s=monoSrc(v,t),p=ctx.createStereoPanner(),l=ctx.createOscillator();
+      l.frequency.value=1/6;p.pan.value=0;l.connect(p.pan);l.start(t);v.srcs.push(l);s.connect(p);p.connect(v.out);v.nodes.push(p);
+      v.tick=()=>{const x=Math.sin(2*Math.PI*Math.max(0,ctx.currentTime-t)/6);setStage(x<.3?1:0,x>-.3?1:0,x<-.3?'left':x>.3?'right':'center',x);};}},
+    phIn:{label:'Pink noise · in phase',build:(v,t)=>{route(v,noiseSrc(v,t,'pink'),[0,1]);v.stage=[1,1,'in phase'];}},
+    phOut:{label:'Pink noise · out of phase',build:(v,t)=>{
+      const s=noiseSrc(v,t,'pink'),inv=ctx.createGain(),m=merger(v,2);inv.gain.value=-1;v.nodes.push(inv);
+      s.connect(m,0,0);s.connect(inv);inv.connect(m,0,1);v.stage=[1,1,'out of phase'];}},
+    tone:{label:'',build:(v,t)=>{
+      let node;
+      if(toneSig==='tone'){
+        const o=ctx.createOscillator(),g=ctx.createGain();o.type=toneWave;o.frequency.value=toneHz;g.gain.value=AMP[toneWave];
+        o.connect(g);o.start(t);v.srcs.push(o);v.nodes.push(g);v.osc=o;v.amp=g;node=g;
+      }else node=noiseSrc(v,t,toneSig);
+      route(v,node,TCH[toneCh]);v.label=toneLabel();}},
+    sweep:{label:'Frequency sweep',build:(v,t)=>{
+      const [f0,f1]=$('swRange').value.split(',').map(Number),dur=+$('swDur').value;
+      sweep(v,t,f0,Math.min(f1,ctx.sampleRate/2*.95),dur);v.dur=dur+.1;
+      v.tick=()=>{$('swHz').textContent=fmtHz(v.freq());$('swP').style.width=v.prog()*100+'%';};},
+      onstart:()=>{$('btnMark').disabled=false;},onstop:()=>{$('btnMark').disabled=true;}},
+    hi:{label:'Hearing test · rising tone',build:(v,t)=>{sweep(v,t,8000,Math.min(20000,ctx.sampleRate/2*.95),40);v.dur=40.1;hearTick(v);},
+      onstart:()=>hearUI(true),onstop:(v,why)=>{hearUI(false);hearResult('hi',v,why);}},
+    lo:{label:'Hearing test · falling tone',build:(v,t)=>{sweep(v,t,250,15,30);v.dur=30.1;hearTick(v);},
+      onstart:()=>hearUI(true),onstop:(v,why)=>{hearUI(false);hearResult('lo',v,why);}},
+    lat:{label:'Sync test · beep + flash every second',build:(v,t)=>{
+      const q=[];let until=0;
+      every(v,t,1,s=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=1500;
+        g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.5,s+.002);g.gain.exponentialRampToValueAtTime(.001,s+.06);
+        o.connect(g);g.connect(v.out);o.start(s);o.stop(s+.07);o.onended=()=>{o.disconnect();g.disconnect();};
+        q.push(performance.now()+(s-ctx.currentTime)*1000);
+      });
+      v.tick=()=>{const now=performance.now(),lag=+$('lag').value;
+        while(q.length&&q[0]+lag<=now){q.shift();until=now+90;}
+        $('flash').classList.toggle('on',now<until);};
+      v.cleanupUI=()=>$('flash').classList.remove('on');}}
+  };
+  if(D[id])return D[id];
+  const n=outChannels(),names=chLabels(n),lfe=lfeIdx(n);
+  if(id==='surCycle')return {label:'Cycling through all channels',build:(v,t)=>{
+    const m=merger(v,n),c=chimeSrc(v,t),low=lfe>=0?lowSrc(v,t):null,gains=[];
+    for(let i=0;i<n;i++){const g=ctx.createGain();(i===lfe?low:c).connect(g);g.connect(m,0,i);gains.push(g);v.nodes.push(g);}
+    stepper(v,t,gains);
+    v.tick=()=>{const k=slot(t,n);surLive(k);$('barT').textContent='Channel '+(k+1)+' · '+names[k];};
+    v.cleanupUI=()=>surLive(-1);}};
+  const m=/^sur(\d+)$/.exec(id);
+  if(m){const i=+m[1];return {label:'Channel '+(i+1)+' · '+names[i],dur:4,build:(v,t)=>{route(v,i===lfe?lowSrc(v,t):monoSrc(v,t),[i],n);}};}
+  return null;
+}
+
+// ---------- player ----------
+function start(id){
+  stop('switch');
+  if(!ready())return;
+  const d=def(id);if(!d)return;
+  const t=ctx.currentTime+.04;
+  const v={id,label:d.label,out:ctx.createGain(),srcs:[],nodes:[],iv:[],d};
+  v.out.gain.setValueAtTime(0,ctx.currentTime);v.out.gain.linearRampToValueAtTime(1,t+.015);v.out.connect(master);
+  try{d.build(v,t);}catch(e){console.error(e);v.out.disconnect();$('bar').classList.add('hidden');markButtons();setStatus('Your browser couldn\'t play this sound: '+(e.message||e),'err');return;}
+  cur=v;
+  const dur=v.dur||d.dur;
+  if(dur)v.iv.push(setTimeout(()=>{if(cur===v)stop('end');},dur*1000+40));
+  if(d.onstart)d.onstart(v);
+  $('barT').textContent=v.label;$('bar').classList.remove('hidden');
+  markButtons();
+  setTimeout(()=>{if(cur===v&&ctx.state!=='running')setStatus('The browser has paused audio for this page. Click the play button again.','warn');
+    else if(ctx.state==='running'&&$('status').classList.contains('warn'))setStatus('');},700);
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function stop(why){
+  if(!cur)return;
+  const v=cur;cur=null;
+  const now=ctx.currentTime;
+  v.out.gain.cancelScheduledValues(now);v.out.gain.setValueAtTime(v.out.gain.value,now);v.out.gain.linearRampToValueAtTime(0,now+.04);
+  v.iv.forEach(clearInterval);
+  setTimeout(()=>{v.srcs.forEach(s=>{try{s.stop();}catch(e){}s.disconnect();});v.nodes.forEach(n=>n.disconnect());v.out.disconnect();},90);
+  if(v.cleanupUI)v.cleanupUI();
+  if(v.d.onstop)v.d.onstop(v,why||'user');
+  if(why!=='switch'){$('bar').classList.add('hidden');resetStage();}
+  markButtons();showDetails();
+}
+const toggle=id=>cur&&cur.id===id?stop():start(id);
+function markButtons(){
+  document.querySelectorAll('[data-play]').forEach(b=>{
+    const on=!!cur&&cur.id===b.dataset.play;
+    b.setAttribute('aria-pressed',on);
+    if(b.dataset.on)b.textContent=on?b.dataset.on:b.dataset.off;
+  });
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b&&!b.disabled)toggle(b.dataset.play);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)stop();});
+$('barStop').onclick=()=>stop();
+
+function loop(){
+  if(!cur){raf=0;return;}
+  raf=requestAnimationFrame(loop);
+  if(cur.tick)cur.tick();
+  else if(cur.stage)setStage(...cur.stage);
+  drawBar();
+}
+
+// ---------- visuals ----------
+function setStage(l,r,txt,pan){
+  $('spkL').classList.toggle('on',!!l);$('spkR').classList.toggle('on',!!r);
+  $('stageT').textContent=txt||'';
+  const d=$('dot');d.style.opacity=pan==null?0:1;if(pan!=null)d.style.left=(pan+1)*50+'%';
+}
+const resetStage=()=>setStage(0,0,'nothing playing');
+const bcv=$('barCv'),bg=bcv.getContext('2d');
+function drawBar(){
+  const dpr=window.devicePixelRatio||1,W=Math.round(bcv.clientWidth*dpr),H=Math.round(bcv.clientHeight*dpr);
+  if(!W)return;
+  if(bcv.width!==W||bcv.height!==H){bcv.width=W;bcv.height=H;}
+  an.getFloatTimeDomainData(tbuf);
+  const cs=getComputedStyle(document.documentElement);
+  bg.clearRect(0,0,W,H);bg.fillStyle=cs.getPropertyValue('--border');bg.fillRect(0,H/2,W,1);
+  bg.strokeStyle=cs.getPropertyValue('--accent');bg.lineWidth=1.5*dpr;bg.beginPath();
+  const n=tbuf.length;
+  for(let x=0;x<W;x++){const s=tbuf[Math.floor(x/W*n)],y=H/2-clamp(s/Math.max(.05,volGain()),-1,1)*H*.45;x?bg.lineTo(x,y):bg.moveTo(x,y);}
+  bg.stroke();
+}
+
+// ---------- quick check ----------
+$('askYes').onclick=()=>{
+  $('ask').classList.add('hidden');const r=$('askRes');r.className='notice ok';r.innerHTML='';
+  r.append(el('h3',null,'Your sound works'),el('p',null,'Next, check that left and right are the right way round below.'));
+};
+$('askNo').onclick=()=>{
+  $('ask').classList.add('hidden');const r=$('askRes');r.className='notice err';r.innerHTML='';
+  r.append(el('h3',null,'No sound: try these'));
+  const ul=el('ul'),tips=[];
+  if(ctx&&ctx.state!=='running')tips.push('Your browser has paused audio for this page. Click "Play test sound" again, or reload the page.');
+  tips.push('Raise the system volume and check mute keys, the volume wheel on your headphones or speakers, and that this tab isn\'t muted.',
+    'Make sure the right output is selected above or in your system sound settings. Sound may be going to a monitor, TV or Bluetooth device.',
+    'Unplug and replug the headphones or speakers, or reconnect Bluetooth.',
+    'On iPhone or iPad, turn off the silent switch.',
+    'Raise the test volume slider on this page.');
+  for(const t of tips)ul.append(el('li','tip',t));
+  r.append(ul);
+};
+
+// ---------- output devices ----------
+async function listOutputs(){
+  let list=[];
+  try{list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput');}catch(e){}
+  const sel=$('dev');sel.innerHTML='';
+  const dflt=list.find(d=>d.deviceId==='default'),o0=el('option',null,'System default output');o0.value='';
+  if(dflt&&dflt.label)o0.textContent='System default · '+dflt.label.replace(/^Default\s*-\s*/i,'');
+  sel.append(o0);
+  const real=list.filter(d=>d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications');
+  real.forEach((d,i)=>{const o=el('option',null,d.label||`Output device ${i+1}`);o.value=d.deviceId;sel.append(o);});
+  if(sinkId&&!real.some(d=>d.deviceId===sinkId)){setStatus('The selected device was disconnected. Using the system default.','warn');applySink('');}
+  sel.value=sinkId;
+  const canSwitch=canCtxSink||canElSink,named=real.some(d=>d.label);
+  sel.disabled=!canSwitch;
+  $('btnPick').classList.toggle('hidden',!(navigator.mediaDevices&&navigator.mediaDevices.selectAudioOutput));
+  $('btnNames').classList.toggle('hidden',!canSwitch||named||!!(navigator.mediaDevices&&navigator.mediaDevices.selectAudioOutput)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia);
+  $('devHint').textContent=!canSwitch?'Your browser always plays through the system output. To test another device, switch it in your system sound settings.'
+    :real.length&&named?`${real.length} output device${real.length>1?'s':''} found.`
+    :real.length?'Device names are hidden until you allow access. Press "Show device names".'
+    :'Only the system default is listed. Press the button above to see other devices.';
+}
+async function applySink(id){
+  initCtx();const prev=sinkId;sinkId=id;
+  try{
+    if(canCtxSink)await ctx.setSinkId(id);
+    else if(canElSink){
+      an.disconnect();
+      if(id){
+        if(!msd){msd=ctx.createMediaStreamDestination();sinkEl=new Audio();sinkEl.srcObject=msd.stream;}
+        an.connect(msd);await sinkEl.setSinkId(id);await sinkEl.play();elRoute=true;
+      }else{an.connect(ctx.destination);if(sinkEl)sinkEl.pause();elRoute=false;}
+      setChannels();
+    }
+    if(id)setStatus('Now playing through: '+$('dev').selectedOptions[0].textContent,'ok');else setStatus('');
+  }catch(e){
+    console.error(e);sinkId=prev;$('dev').value=prev;
+    setStatus('Could not switch to that device: '+(e.message||e.name||e),'err');
+  }
+  renderSurround();showDetails();
+}
+$('dev').onchange=()=>{stop();applySink($('dev').value);};
+$('btnNames').onclick=async()=>{
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());}
+  catch(e){setStatus('Permission wasn\'t given, so device names stay hidden. You can still use the system default.','warn');}
+  listOutputs();
+};
+$('btnPick').onclick=async()=>{
+  try{const d=await navigator.mediaDevices.selectAudioOutput();await listOutputs();$('dev').value=d.deviceId;applySink(d.deviceId);}
+  catch(e){if(e.name!=='NotAllowedError'&&e.name!=='AbortError')setStatus('Could not choose a device: '+(e.message||e),'err');}
+};
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',listOutputs);
+
+function showDetails(){
+  if(!ctx)return;
+  const dl=$('details');dl.innerHTML='';
+  const n=outChannels(),ms=x=>Math.round(x*1000)+' ms';
+  const lat=(ctx.baseLatency||0)+(ctx.outputLatency||0);
+  const rows=[
+    ['Output',$('dev').selectedOptions[0]?$('dev').selectedOptions[0].textContent:'System default'],
+    ['Sample rate',(ctx.sampleRate/1000).toFixed(ctx.sampleRate%1000?1:0)+' kHz'],
+    ['Channels',n===2?'2 (stereo)':n===6?'6 (5.1 surround)':n===8?'8 (7.1 surround)':String(n)],
+    ['Latency',lat?`~${ms(lat)}`+(ctx.outputLatency?'':' (audio engine only)'):'not reported'],
+    ['Audio engine',ctx.state==='running'?'running':ctx.state==='suspended'?'waiting for a click (normal before the first sound)':ctx.state],
+    ['Choose output here',canCtxSink||canElSink?'supported':'not supported in this browser']
+  ];
+  for(const [k,v] of rows)dl.append(el('dt',null,k),el('dd',null,v));
+  $('lagEst').textContent=lat?ms(lat):'–';
+}
+
+// ---------- surround ----------
+function renderSurround(){
+  if(cur&&/^sur/.test(cur.id))stop();
+  const n=outChannels(),box=$('surBtns');box.innerHTML='';
+  const names=chLabels(n);
+  for(let i=0;i<n;i++){const b=el('button','ghost',names[i]);b.dataset.play='sur'+i;box.append(b);}
+  $('btnCycle').disabled=false;
+  $('surNote').textContent=n>2?`Your output reports ${n} channels. Each button plays a sound on one speaker only. Check that it comes from the right place.`
+    :'Your output reports 2 channels (stereo). For surround, connect a 5.1 / 7.1 system and set it to surround in your system sound settings, then reload this page.';
+  markButtons();
+}
+function surLive(k){document.querySelectorAll('#surBtns button').forEach((b,i)=>b.classList.toggle('live',i===k));}
+
+// ---------- tone generator ----------
+const hzToR=f=>Math.round(Math.log(f/20)/Math.log(1000)*1000),rToHz=r=>20*Math.pow(1000,r/1000);
+const toneLabel=()=>(toneSig==='tone'?`${fmtHz(toneHz)} ${toneWave} tone`:`${toneSig[0].toUpperCase()+toneSig.slice(1)} noise`)+(toneCh==='both'?'':` · ${toneCh} only`);
+function setHz(f,from){
+  toneHz=clamp(Math.round(f*10)/10,20,20000);
+  if(from!=='r')$('hzR').value=hzToR(toneHz);
+  if(from!=='n')$('hzN').value=Math.round(toneHz);
+  $('hzV').textContent=fmtHz(toneHz)+' · '+noteOf(toneHz);
+  if(cur&&cur.id==='tone'){if(cur.osc)cur.osc.frequency.setTargetAtTime(toneHz,ctx.currentTime,.015);cur.label=toneLabel();$('barT').textContent=cur.label;}
+}
+$('hzR').oninput=()=>setHz(rToHz(+$('hzR').value),'r');
+$('hzN').onchange=()=>{const v=+$('hzN').value;setHz(isFinite(v)&&v>0?v:440);};
+$('hzDown').onclick=()=>setHz(toneHz/2);
+$('hzUp').onclick=()=>setHz(toneHz*2);
+[50,100,250,440,1000,5000,10000,15000].forEach(f=>{const b=el('button','ghost mini',fmtHz(f));b.onclick=()=>setHz(f);$('presets').append(b);});
+function seg(attr,fn){
+  const bs=document.querySelectorAll(`[data-${attr}]`);
+  bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset[attr]);});
+}
+const restartIf=ids=>{if(cur&&ids.includes(cur.id))start(cur.id);};
+seg('sig',v=>{toneSig=v;document.querySelectorAll('[data-wave],#hzR,#hzN,#hzUp,#hzDown,#presets button').forEach(b=>b.disabled=v!=='tone');restartIf(['tone']);});
+seg('wave',v=>{toneWave=v;if(cur&&cur.id==='tone'&&cur.osc){cur.osc.type=v;cur.amp.gain.setTargetAtTime(AMP[v],ctx.currentTime,.01);cur.label=toneLabel();$('barT').textContent=cur.label;}});
+seg('tch',v=>{toneCh=v;restartIf(['tone']);});
+seg('chk',v=>{chKind=v;restartIf(['left','right','center','alt','pan'].concat([...Array(8)].map((_,i)=>'sur'+i)));});
+
+// ---------- sweep & hearing ----------
+function renderMarks(){
+  const b=$('marks');b.innerHTML='';
+  for(const f of marks)b.append(el('span','pill',fmtHz(f)));
+  if(marks.length){const c=el('button','ghost mini','Clear');c.onclick=()=>{marks=[];renderMarks();};b.append(c);}
+}
+$('btnMark').onclick=()=>{if(cur&&cur.id==='sweep'){marks.push(cur.freq());renderMarks();}};
+function hearTick(v){v.tick=()=>{$('hrHz').textContent=fmtHz(v.freq());};}
+function hearUI(on){$('btnCant').classList.toggle('hidden',!on);$('hrHz').classList.toggle('hidden',!on);if(on)$('hrHz').textContent='';}
+$('btnCant').onclick=()=>{if(cur&&(cur.id==='hi'||cur.id==='lo')){cur.heard=cur.freq();stop('mark');}};
+function hearResult(kind,v,why){
+  if(why==='switch'||why==='user')return;
+  const f=why==='mark'?v.heard:v.freq();
+  const end=why==='end';
+  let txt,c;
+  if(kind==='hi'){
+    txt=end?'heard to the end of the test':f>=17000?'excellent, typical for young ears':f>=15000?'good, typical for adults':f>=12000?'normal for many adults over 40':'lower than average, or your speakers stop here';
+    c=f>=15000||end?'ok':f>=12000?'':'warn';
+    $('rHi').textContent=fmtHz(f);$('rHiS').textContent=txt;$('rHiS').style.color=c?`var(--${c})`:'';
+  }else{
+    txt=end?'heard to the end of the test':f<=30?'excellent deep bass':f<=60?'good bass':f<=120?'typical for small speakers or earbuds':'laptop / phone speakers often stop here';
+    c=f<=60||end?'ok':f<=120?'':'warn';
+    $('rLo').textContent=fmtHz(f);$('rLoS').textContent=txt;$('rLoS').style.color=c?`var(--${c})`:'';
+  }
+}
+
+// ---------- latency ----------
+$('lag').oninput=()=>{const v=+$('lag').value;$('lagV').textContent=v+' ms';$('lagRes').textContent=v+' ms';
+  $('lagResS').textContent=v<=40?'excellent, no noticeable delay':v<=100?'small, rarely noticeable':v<=200?'noticeable in videos and games':'large: lip sync will be off';};
+
+// ---------- start ----------
+if(initCtx()){
+  showDetails();renderSurround();
+  if(!window.StereoPannerNode&&!ctx.createStereoPanner)$('btnPan').disabled=true;
+}
+setHz(440);
+listOutputs();
+window.addEventListener('pagehide',()=>{stop();});
+})();
+</script>
+</body>
+</html>

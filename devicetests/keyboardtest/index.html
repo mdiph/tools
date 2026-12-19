@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyboard Test</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],select{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+label output{float:right;font:700 12.5px "Courier New",monospace;color:var(--accent)}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end}
+.tools label{margin-bottom:4px}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice p{margin:0;font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.stat{padding:12px 14px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.stat .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{font-size:1.25rem;color:var(--heading);font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font:700 12px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.err{background:var(--err-soft);color:var(--err)}
+.pill.mute{background:var(--field);color:var(--muted);border:1px solid var(--border)}
+.pill.down{background:var(--accent);color:var(--accent-text)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;color:var(--heading);overflow-wrap:anywhere;font-family:"Courier New",monospace;font-weight:700}
+.prog{height:8px;border-radius:99px;background:var(--field);border:1px solid var(--border);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fmts div{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13px}
+.fmts b{display:block;color:var(--heading);font-size:.95rem;margin-bottom:2px}
+/* keyboard */
+.kbwrap{position:relative;margin-top:16px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--field);overflow-x:auto}
+.kbwrap:focus{outline:none}
+.kb{position:relative;margin:0 auto;--u:40px}
+.k{position:absolute;left:calc(var(--x)*var(--u) + 2px);top:calc(var(--y)*var(--u) + 2px);width:calc(var(--w)*var(--u) - 4px);height:calc(var(--h)*var(--u) - 4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--card);color:var(--heading);border:1px solid var(--border);border-bottom-width:3px;border-radius:6px;font:600 calc(var(--u)*.3)/1.05 system-ui,sans-serif;white-space:nowrap;overflow:hidden;user-select:none;transition:background .15s,border-color .15s,color .15s}
+.k small{font-size:.78em;font-weight:500;color:var(--muted)}
+.k.m{font-size:calc(var(--u)*.23);font-weight:600}
+.k.f{font-size:calc(var(--u)*.24)}
+.k.hh{font-size:calc(var(--u)*.2)}
+.k.na{border-style:dashed;color:var(--muted);background:transparent}
+.k.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.k.done small{color:var(--ok);opacity:.8}
+.k.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.k.down{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-text)!important;transform:translateY(1px);border-bottom-width:1px;transition:none}
+.k.down small{color:inherit}
+.k.iso{overflow:visible}
+.k.iso::before{content:"";position:absolute;top:-1px;left:calc(var(--u)*-.25 - 1px);width:calc(var(--u)*.25 + 4px);height:calc(var(--u) - 4px);background:inherit;border:1px solid;border-color:inherit;border-right:0;border-bottom-width:3px;border-radius:6px 0 0 6px}
+.k.iso.down::before{border-bottom-width:1px}
+.kb.heat .k[data-n]::after{content:attr(data-n);position:absolute;right:3px;top:1px;font:700 calc(var(--u)*.18) "Courier New",monospace;opacity:.85}
+.kb-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.kb-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--border);vertical-align:-2px;margin-right:5px}
+.kb-legend .lg-down{background:var(--accent);border-color:var(--accent)}
+.kb-legend .lg-ok{background:var(--ok-soft);border-color:var(--ok)}
+.kb-legend .lg-warn{background:var(--warn-soft);border-color:var(--warn)}
+.kb-legend .lg-na{border-style:dashed}
+.leds{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);font-weight:600}
+.leds span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--border);margin-right:6px;vertical-align:0}
+.leds span.on{color:var(--ok)}
+.leds span.on::before{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.bigkey{display:grid;place-items:center;min-height:130px;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--field);text-align:center}
+.bigkey b{font:700 2.6rem/1.1 "Courier New",monospace;color:var(--heading);overflow-wrap:anywhere}
+.bigkey small{display:block;color:var(--muted);font-size:12.5px;margin-top:6px}
+.logbox{max-height:300px;overflow:auto;margin-top:12px;border:1px solid var(--border);border-radius:10px}
+table.log{width:100%;border-collapse:collapse;font:13px "Courier New",monospace}
+table.log th{position:sticky;top:0;background:var(--card);text-align:left;font:600 12px system-ui,sans-serif;color:var(--muted);padding:7px 10px;border-bottom:1px solid var(--border)}
+table.log td{padding:5px 10px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--heading)}
+table.log tr:last-child td{border-bottom:0}
+table.log tr.warn td{background:var(--warn-soft);color:var(--warn)}
+table.log tr.live td{background:var(--accent-soft)}
+table.log .empty td{color:var(--muted);font-family:system-ui,sans-serif;text-align:center;padding:16px}
+.big-n{font:700 2.6rem/1 "Courier New",monospace;color:var(--heading);font-variant-numeric:tabular-nums}
+.combo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);margin-top:8px;flex-wrap:wrap}
+.combo b{color:var(--heading);font-size:14px}
+.combo small{display:block;color:var(--muted);font-size:12.5px}
+.combo.ok{border-color:var(--ok);background:var(--ok-soft)}
+.target{margin-top:12px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--field);font:600 1.15rem/1.7 "Courier New",monospace;color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
+.target .c-ok{color:var(--ok)}
+.target .c-err{color:var(--err);background:var(--err-soft);border-radius:3px}
+.target .c-cur{border-bottom:2px solid var(--accent);color:var(--heading)}
+#typeIn{margin-top:10px;font:1.05rem "Courier New",monospace}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;padding:10px 16px;background:var(--card);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13.5px;font-weight:600;color:var(--heading);max-width:calc(100% - 24px)}
+:fullscreen{background:var(--bg);overflow:auto}
+@media(max-width:640px){section.card{padding:18px 16px}.kbwrap{padding:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <script>if(/[?&]from=fulltest\b/.test(location.search)){(function(a){a.href='../fulltest/index.html';a.lastChild.textContent=' Back to full device test';})(document.currentScript.previousElementSibling);}</script>
+  <header>
+    <h1>Keyboard Test</h1>
+    <p>Check that every key on your keyboard works. Press keys to light them up, find dead or sticky keys, check how many keys work at once (ghosting and rollover), catch keys that type twice (chatter) and make sure the right characters come out.</p>
+    <span class="badge-local">runs 100% in your browser · nothing you type is sent anywhere</span>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Press every key</h2>
+    <div class="tools">
+      <div>
+        <label>Layout</label>
+        <div class="seg" role="group" aria-label="Keyboard size">
+          <button class="ghost mini" data-opt="layout" data-v="full">Full size</button>
+          <button class="ghost mini" data-opt="layout" data-v="tkl">Tenkeyless</button>
+          <button class="ghost mini" data-opt="layout" data-v="laptop">Laptop</button>
+        </div>
+      </div>
+      <div>
+        <label>Shape</label>
+        <div class="seg" role="group" aria-label="Keyboard standard">
+          <button class="ghost mini" data-opt="std" data-v="ansi" title="US style: wide Enter, long left Shift">ANSI</button>
+          <button class="ghost mini" data-opt="std" data-v="iso" title="European style: tall Enter, extra key next to left Shift">ISO</button>
+        </div>
+      </div>
+      <div>
+        <label>Keys</label>
+        <div class="seg" role="group" aria-label="Operating system">
+          <button class="ghost mini" data-opt="os" data-v="win">Windows / Linux</button>
+          <button class="ghost mini" data-opt="os" data-v="mac">Mac</button>
+        </div>
+      </div>
+      <div>
+        <label>View</label>
+        <div class="seg" role="group" aria-label="View">
+          <button class="ghost mini" data-opt="view" data-v="prog">Tested</button>
+          <button class="ghost mini" data-opt="view" data-v="heat">Heatmap</button>
+        </div>
+      </div>
+      <div>
+        <label>Options</label>
+        <div class="seg">
+          <button class="ghost mini" data-tog="mylayout" title="Label keys with the characters of your keyboard layout (AZERTY, QWERTZ…)">My layout labels</button>
+          <button class="ghost mini" data-tog="block" title="Stop keys like Tab, F5, Space and Ctrl+S from triggering browser actions">Block shortcuts</button>
+          <button class="ghost mini" data-tog="click">Click sound</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kbwrap" id="kbwrap" tabindex="-1"><div class="kb" id="kb" aria-hidden="true"></div></div>
+    <div class="row" style="justify-content:space-between;margin-top:10px">
+      <div class="kb-legend">
+        <span><i class="lg-down"></i>pressed now</span>
+        <span><i class="lg-ok"></i>works</span>
+        <span><i class="lg-warn"></i>possible double press</span>
+        <span><i></i>not pressed yet</span>
+        <span><i class="lg-na"></i>can't be detected</span>
+      </div>
+      <div class="leds" aria-label="Lock keys">
+        <span id="ledCaps">Caps Lock</span><span id="ledNum">Num Lock</span><span id="ledScr">Scroll Lock</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="lab">Keys tested</span><b id="stTested">0 / 0</b><div class="prog"><i id="stProg"></i></div></div>
+      <div class="stat"><span class="lab">Total presses</span><b id="stTotal">0</b><small id="stTotalS">press any key</small></div>
+      <div class="stat"><span class="lab">Held right now</span><b id="stHeld">0</b><small id="stHeldS">–</small></div>
+      <div class="stat"><span class="lab">Most keys at once</span><b id="stMax">0</b><small>see section 3</small></div>
+      <div class="stat"><span class="lab">Double presses</span><b id="stChat">0</b><small id="stChatS">none detected</small></div>
+    </div>
+
+    <div class="notice hidden" id="otherBox">
+      <h3>Other keys detected</h3>
+      <p class="hint" style="margin:0">Keys that aren't drawn on this layout, like media keys, extra function keys or keys your keyboard sends through Fn.</p>
+      <div class="marks" id="other"></div>
+    </div>
+
+    <div class="row">
+      <button class="ghost" id="btnUntested">Show keys not pressed yet</button>
+      <button class="ghost" id="btnFs">Fullscreen &amp; capture system keys</button>
+      <button class="ghost" id="btnCopy">Copy report</button>
+      <button class="ghost" id="btnReset">Reset everything</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <div class="marks hidden" id="untested"></div>
+    <p class="hint">Some keys never reach a web page because your system uses them first: <b>Fn</b>, the <b>Windows</b> key, <b>Alt+Tab</b>, <b>Ctrl+Alt+Del</b>, brightness keys and many media keys. In Chrome and Edge, <b>Fullscreen &amp; capture system keys</b> lets this page see Esc, Alt+Tab, the Windows key and more.</p>
+  </section>
+
+  <section class="card" id="s2">
+    <h2><span class="n">2</span> What your keyboard sends</h2>
+    <div class="grid2">
+      <div class="bigkey"><div><b id="lastKey">–</b><small id="lastKeyS">press a key</small></div></div>
+      <dl class="kv" id="lastKv">
+        <dt>key</dt><dd id="kvKey">–</dd>
+        <dt>code</dt><dd id="kvCode">–</dd>
+        <dt>keyCode</dt><dd id="kvKc">–</dd>
+        <dt>location</dt><dd id="kvLoc">–</dd>
+        <dt>modifiers</dt><dd id="kvMods">–</dd>
+        <dt>held for</dt><dd id="kvHeld">–</dd>
+        <dt>auto-repeats</dt><dd id="kvRep">–</dd>
+      </dl>
+    </div>
+    <p class="hint"><b>key</b> is the character or action your layout produces. <b>code</b> is the physical key, the same whatever layout you use. <b>keyCode</b> is the older number some games and apps still use.</p>
+    <div class="row">
+      <h3 class="sub" style="margin:0;flex:1">Event log</h3>
+      <button class="ghost mini" id="btnClearLog">Clear log</button>
+    </div>
+    <div class="logbox">
+      <table class="log">
+        <thead><tr><th>#</th><th>key</th><th>code</th><th>keyCode</th><th>location</th><th>modifiers</th><th>held</th><th>since last release</th></tr></thead>
+        <tbody id="log"><tr class="empty"><td colspan="8">Key presses will show up here</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="s3">
+    <h2><span class="n">3</span> Many keys at once (rollover &amp; ghosting)</h2>
+    <p class="hint" style="margin-top:0">Hold down as many keys as you can at the same time. Cheaper keyboards stop registering keys after 2–6, or show "ghost" keys you didn't press. Gamers notice this when moving, running and jumping together.</p>
+    <div class="grid2" style="margin-top:12px">
+      <div class="stat">
+        <span class="lab">Held right now</span>
+        <div class="big-n" id="roNow">0</div>
+        <div class="marks" id="roKeys"></div>
+      </div>
+      <div class="stat">
+        <span class="lab">Most keys registered at once</span>
+        <div class="big-n" id="roMax">0</div>
+        <small id="roMaxS" style="margin-top:6px">hold several keys together</small>
+      </div>
+    </div>
+    <h3 class="sub">Try these combinations</h3>
+    <p class="hint" style="margin-top:0">Hold all keys of a combination together. Keys are by position (US layout names). If a combination never reaches the full count, your keyboard can't handle it.</p>
+    <div id="combos"></div>
+  </section>
+
+  <section class="card" id="s4">
+    <h2><span class="n">4</span> Double presses (key chatter)</h2>
+    <p class="hint" style="margin-top:0">A worn or dirty switch can send two presses when you press once, so you type "hello" and get "helllo". Tap each key at a normal speed a few times. When a key is released and pressed again faster than a finger can, it gets flagged here and turns orange on the keyboard.</p>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <label for="th">Flag re-presses faster than <output id="thV">40 ms</output></label>
+        <input type="range" id="th" min="10" max="100" step="5" value="40">
+        <p class="hint">Most people can't press the same key again within 60–80 ms. Real chatter is usually under 30 ms. Applies to new presses.</p>
+      </div>
+      <div class="stats" style="margin-top:0">
+        <div class="stat"><span class="lab">Keys flagged</span><b id="chKeys">0</b><small id="chKeysS">none so far</small></div>
+        <div class="stat"><span class="lab">Fastest re-press</span><b id="chFast">–</b><small id="chFastS">same key, release → press</small></div>
+      </div>
+    </div>
+    <div class="notice" id="chBox"><p>No double presses detected so far.</p></div>
+  </section>
+
+  <section class="card" id="s5">
+    <h2><span class="n">5</span> Typing check</h2>
+    <p class="hint" style="margin-top:0">Type the sentence below to check that the right characters come out. If a symbol comes out wrong (for example <b>"</b> gives <b>@</b>), your system is set to a different keyboard layout than the one printed on your keys.</p>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Sentence">
+        <button class="ghost mini" data-txt="fox">Every letter</button>
+        <button class="ghost mini" data-txt="sph">Letters &amp; punctuation</button>
+        <button class="ghost mini" data-txt="num">Numbers</button>
+        <button class="ghost mini" data-txt="sym">Symbols</button>
+      </div>
+    </div>
+    <div class="target" id="target"></div>
+    <input type="text" id="typeIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Click here and start typing…" aria-label="Type the sentence">
+    <div class="stats">
+      <div class="stat"><span class="lab">Speed</span><b id="tyWpm">–</b><small>words per minute</small></div>
+      <div class="stat"><span class="lab">Accuracy</span><b id="tyAcc">–</b><small id="tyAccS">correct characters</small></div>
+      <div class="stat"><span class="lab">Mistakes</span><b id="tyErr">0</b><small>wrong characters typed</small></div>
+    </div>
+    <div class="notice hidden" id="tyBox"></div>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> How the keyboard test works</h2>
+    <p>Each key press is read by your browser as it happens. Nothing is recorded, saved or uploaded: close the tab and it's gone. The test works with USB, Bluetooth and wireless keyboards, laptop keyboards and mechanical keyboards. Touchscreen keyboards on phones don't report which key was pressed, so they can't be tested here.</p>
+    <h3>What the tests tell you</h3>
+    <div class="fmts">
+      <div><b>Dead key</b>A key that never lights up isn't sending anything. Try it in another app to rule out this page, then clean under it or check the switch.</div>
+      <div><b>Sticky key</b>A key that stays blue after you let go, or shows a long "held" time in the log, is physically stuck or the keyboard missed the release.</div>
+      <div><b>Rollover</b>6 keys at once is plenty for typing. Many gaming keyboards handle 10 or more (N-key rollover, NKRO).</div>
+      <div><b>Ghosting</b>If a combination never reaches its full count, or a key you didn't press lights up, the keyboard's wiring can't tell those keys apart.</div>
+      <div><b>Chatter</b>A worn switch "bounces" and types a letter twice. Compressed air, a switch cleaner or a new switch usually fixes it. Some keyboards have a debounce setting in their software.</div>
+    </div>
+
+    <h3>A key doesn't work?</h3>
+    <ul>
+      <li><b>Check the log:</b> if a key appears in the log but with a different <b>code</b> than expected, it works and your layout or keyboard software has remapped it.</li>
+      <li><b>F1–F12 do something else:</b> many laptops send brightness or volume instead. Hold <b>Fn</b>, or toggle Fn Lock (often <b>Fn + Esc</b>).</li>
+      <li><b>Number pad does nothing or moves the cursor:</b> turn on <b>Num Lock</b>. The numpad keys light up either way, but they only type numbers with Num Lock on.</li>
+      <li><b>Keys respond late or only when held:</b> turn off <b>Filter Keys</b> (Windows: Settings → Accessibility → Keyboard) or <b>Slow Keys</b> (macOS: System Settings → Accessibility → Keyboard).</li>
+      <li><b>Modifiers seem stuck on:</b> check <b>Sticky Keys</b> isn't enabled (pressing Shift five times turns it on in Windows).</li>
+      <li><b>Wireless keyboard:</b> missed or repeated keys are often low batteries or interference. Move the receiver closer, use a USB extension cable, or reconnect Bluetooth.</li>
+      <li><b>Several keys in a row dead:</b> usually liquid damage or a loose ribbon cable on laptops, not individual switches.</li>
+    </ul>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li>Print Screen on Windows often only sends the release, so it lights up only briefly. That still means it works.</li>
+      <li>On a Mac, the browser doesn't get key releases while ⌘ is held, so releasing ⌘ also releases the other keys on this page.</li>
+      <li>If you switch to another window while holding a key, the release never arrives. The page releases all keys when it loses focus.</li>
+      <li><b>My layout labels</b> uses your system's keyboard layout in Chrome and Edge. In other browsers the labels update as you press keys.</li>
+    </ul>
+  </section>
+
+  <footer>Keyboard Test · static page, works offline once saved</footer>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const plat=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+const IS_MAC=/mac|iphone|ipad/i.test(plat);
+const fmtMs=ms=>!isFinite(ms)?'–':ms<1000?Math.round(ms)+' ms':(ms/1000).toFixed(2)+' s';
+
+// ---------- options ----------
+const opt={layout:'full',std:'ansi',os:IS_MAC?'mac':'win',view:'prog',mylayout:true,block:true,click:false,th:40};
+try{Object.assign(opt,JSON.parse(localStorage.getItem('kbtest.opt')||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem('kbtest.opt',JSON.stringify(opt));}catch(e){}};
+
+function setStatus(t,c){const s=$('status');s.className='status'+(c?' '+c:'');s.textContent=t;}
+let toastT=0;
+function toast(t){const b=$('toast');b.textContent=t;b.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>b.classList.add('hidden'),3500);}
+
+// ---------- layout ----------
+const NUMROW=[['Backquote','`','~'],['Digit1','1','!'],['Digit2','2','@'],['Digit3','3','#'],['Digit4','4','$'],['Digit5','5','%'],['Digit6','6','^'],['Digit7','7','&'],['Digit8','8','*'],['Digit9','9','('],['Digit0','0',')'],['Minus','-','_'],['Equal','=','+']];
+const LET=s=>[...s].map(c=>['Key'+c,c]);
+const PRINTABLE=/^(Key[A-Z]|Digit\d|Backquote|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Comma|Period|Slash|IntlBackslash)$/;
+
+function build(){
+  const L=[],mac=opt.os==='mac',lap=opt.layout==='laptop',iso=opt.std==='iso';
+  // a: [code,label,shiftLabel,width,height,class]
+  const add=(x,y,a)=>{L.push({code:a[0],t:a[1],s:a[2]||'',x,y,w:a[3]||1,h:a[4]||1,cls:a[5]||''});return x+(a[3]||1);};
+  const seq=(x,y,arr)=>{for(const a of arr)x=add(x,y,a);return x;};
+  const F=(a,b,w,h)=>{const r=[];for(let i=a;i<=b;i++)r.push(['F'+i,'F'+i,'',w,h,'f']);return r;};
+  const M=(code,t,w,h,extra)=>[code,t,'',w,h,'m'+(extra?' '+extra:'')];
+  let Y;
+  if(!lap){
+    add(0,0,M('Escape',mac?'esc':'Esc'));
+    seq(2,0,F(1,4));seq(6.5,0,F(5,8));seq(11,0,F(9,12));
+    seq(15.25,0,mac?[M('F13','F13'),M('F14','F14'),M('F15','F15')]:[M('PrintScreen','PrtSc'),M('ScrollLock','ScrLk'),M('Pause','Pause')]);
+    Y=1.25;
+  }else{
+    const h=.75;
+    add(0,0,M('Escape',mac?'esc':'Esc',1.5,h));
+    if(mac)seq(1.5,0,F(1,12,1.125,h));
+    else{seq(1.5,0,F(1,12,1,h));add(13.5,0,M('Delete','Del',1.5,h));}
+    Y=.75;
+  }
+  // number row
+  seq(0,Y,NUMROW);add(13,Y,M('Backspace',mac?'delete':'Backspace',2));
+  // top letter row
+  add(0,Y+1,M('Tab',mac?'tab':'Tab',1.5));
+  seq(1.5,Y+1,[...LET('QWERTYUIOP'),['BracketLeft','[','{'],['BracketRight',']','}']]);
+  if(iso)add(13.75,Y+1,M('Enter',mac?'return':'Enter',1.25,2,'iso'));
+  else add(13.5,Y+1,['Backslash','\\','|',1.5]);
+  // home row
+  add(0,Y+2,M('CapsLock',mac?'caps lock':'Caps Lock',1.75));
+  seq(1.75,Y+2,[...LET('ASDFGHJKL'),['Semicolon',';',':'],['Quote',"'",'"']]);
+  if(iso)add(12.75,Y+2,['Backslash','#','~']);
+  else add(12.75,Y+2,M('Enter',mac?'return':'Enter',2.25));
+  // bottom letter row
+  let x;
+  if(iso){add(0,Y+3,M('ShiftLeft',mac?'shift':'Shift',1.25));x=add(1.25,Y+3,['IntlBackslash','\\','|']);}
+  else x=add(0,Y+3,M('ShiftLeft',mac?'shift':'Shift',2.25));
+  x=seq(x,Y+3,[...LET('ZXCVBNM'),['Comma',',','<'],['Period','.','>'],['Slash','/','?']]);
+  add(x,Y+3,M('ShiftRight',mac?'shift':'Shift',2.75));
+  // space row
+  const B=Y+4;
+  if(lap){
+    seq(0,B,mac
+      ?[M('Fn','fn',1,1,'na'),M('ControlLeft','control'),M('AltLeft','option'),M('MetaLeft','⌘ cmd',1.25),['Space','','',5.5],M('MetaRight','⌘ cmd',1.25),M('AltRight','option')]
+      :[M('ControlLeft','Ctrl',1.25),M('Fn','Fn',1,1,'na'),M('MetaLeft','Win'),M('AltLeft','Alt',1.25),['Space','','',5.25],M('AltRight','Alt',1.25),M('ControlRight','Ctrl')]);
+    add(12,B+.5,['ArrowLeft','←','',1,.5,'hh']);
+    add(13,B,['ArrowUp','↑','',1,.5,'hh']);
+    add(13,B+.5,['ArrowDown','↓','',1,.5,'hh']);
+    add(14,B+.5,['ArrowRight','→','',1,.5,'hh']);
+  }else{
+    seq(0,B,mac
+      ?[M('ControlLeft','control',1.25),M('AltLeft','option',1.25),M('MetaLeft','⌘ cmd',1.5),['Space','','',7],M('MetaRight','⌘ cmd',1.5),M('AltRight','option',1.25),M('ControlRight','control',1.25)]
+      :[M('ControlLeft','Ctrl',1.25),M('MetaLeft','Win',1.25),M('AltLeft','Alt',1.25),['Space','','',6.25],M('AltRight','Alt',1.25),M('MetaRight','Win',1.25),M('ContextMenu','Menu',1.25),M('ControlRight','Ctrl',1.25)]);
+    // navigation cluster
+    seq(15.25,Y,mac?[M('Fn','fn',1,1,'na'),M('Home','home'),M('PageUp','pg up')]:[M('Insert','Ins'),M('Home','Home'),M('PageUp','PgUp')]);
+    seq(15.25,Y+1,[M('Delete',mac?'del ⌦':'Del'),M('End',mac?'end':'End'),M('PageDown',mac?'pg dn':'PgDn')]);
+    add(16.25,Y+3,['ArrowUp','↑']);
+    seq(15.25,B,[['ArrowLeft','←'],['ArrowDown','↓'],['ArrowRight','→']]);
+    if(opt.layout==='full'){
+      const N=18.5;
+      seq(N,Y,[M('NumLock',mac?'clear':'Num'),['NumpadDivide','/'],['NumpadMultiply','*'],['NumpadSubtract','−']]);
+      seq(N,Y+1,[['Numpad7','7'],['Numpad8','8'],['Numpad9','9']]);add(N+3,Y+1,['NumpadAdd','+','',1,2]);
+      seq(N,Y+2,[['Numpad4','4'],['Numpad5','5'],['Numpad6','6']]);
+      seq(N,Y+3,[['Numpad1','1'],['Numpad2','2'],['Numpad3','3']]);add(N+3,Y+3,M('NumpadEnter',mac?'enter':'Enter',1,2));
+      seq(N,B,[['Numpad0','0','',2],['NumpadDecimal','.']]);
+    }
+  }
+  return L;
+}
+
+// ---------- state ----------
+const st=new Map(),held=new Set(),learned={};
+const S=c=>{let s=st.get(c);if(!s){s={n:0,down:false,t0:0,lastUp:0,rep:0,chatter:0,minGap:Infinity,key:'',row:null};st.set(c,s);}return s;};
+const MODS=new Set(['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight','CapsLock','Fn']);
+let layout=[],keyEls=new Map(),labelOf={},layoutMap=null,W=15,H=6;
+let total=0,maxHeld=0,pressNo=0,chatterTotal=0,fastest={ms:Infinity,code:''},isoSwitched=false;
+const others=new Map();
+
+const kb=$('kb');
+function render(){
+  layout=build();kb.innerHTML='';keyEls=new Map();labelOf={};W=0;H=0;
+  for(const k of layout){
+    const d=el('div','k'+(k.cls?' '+k.cls:''));
+    d.style.cssText=`--x:${k.x};--y:${k.y};--w:${k.w};--h:${k.h}`;
+    let t=k.t,s=k.s;
+    if(opt.mylayout&&PRINTABLE.test(k.code)){
+      const ch=(layoutMap&&layoutMap.get(k.code))||learned[k.code];
+      if(ch){const up=ch.toLocaleUpperCase();t=up.length===1?up:ch;s='';}
+    }
+    if(s)d.append(el('small',null,s));
+    d.append(el('span',null,t));
+    labelOf[k.code]=k.code==='Space'?'Space':(t||k.code);
+    if(k.cls.includes('na'))d.title=k.t+' is handled inside the keyboard and is never sent to the computer';
+    kb.append(d);
+    if(!keyEls.has(k.code))keyEls.set(k.code,[]);
+    keyEls.get(k.code).push({d,na:k.cls.includes('na')});
+    W=Math.max(W,k.x+k.w);H=Math.max(H,k.y+k.h);
+  }
+  kb.classList.toggle('heat',opt.view==='heat');
+  size();paintAll();
+  for(const c of others.keys())if(keyEls.has(c)){others.get(c).remove();others.delete(c);}
+  for(const c of st.keys())if(!keyEls.has(c)&&st.get(c).n)addOther(c);
+  $('otherBox').classList.toggle('hidden',!others.size);
+  updStats();
+}
+function size(){
+  const avail=$('kbwrap').clientWidth-26;
+  const u=Math.max(26,Math.min(50,Math.floor(avail/W)));
+  kb.style.setProperty('--u',u+'px');kb.style.width=W*u+'px';kb.style.height=H*u+'px';
+}
+if(window.ResizeObserver)new ResizeObserver(size).observe($('kbwrap'));else window.addEventListener('resize',size);
+
+const testable=()=>[...keyEls.entries()].filter(([,v])=>!v[0].na).map(([c])=>c);
+const keyName=c=>labelOf[c]||c.replace(/^Key|^Digit/,'');
+let maxN=1;
+function paint(c){
+  const s=st.get(c),list=keyEls.get(c);
+  if(!list){const o=others.get(c);if(o)o.classList.toggle('down',!!(s&&s.down));return;}
+  for(const {d,na} of list){
+    d.classList.toggle('down',!!(s&&s.down));
+    d.classList.toggle('done',!!(s&&s.n)&&!s.chatter&&opt.view!=='heat');
+    d.classList.toggle('warn',!!(s&&s.chatter)&&opt.view!=='heat');
+    if(na&&s&&s.n)d.classList.remove('na');
+    if(opt.view==='heat'&&s&&s.n){
+      const p=Math.round(12+88*s.n/maxN);
+      d.style.background=`color-mix(in srgb, var(--accent) ${p}%, var(--card))`;
+      d.style.color=p>55?'var(--accent-text)':'';d.style.borderColor='var(--accent)';d.dataset.n=s.n;
+    }else{d.style.background=d.style.color=d.style.borderColor='';delete d.dataset.n;}
+    if(!na)d.title=s&&s.n?`${keyName(c)} · pressed ${s.n}×`+(s.chatter?` · ${s.chatter} possible double press`:''):keyName(c)+' · not pressed yet';
+  }
+}
+function paintAll(){maxN=1;for(const s of st.values())maxN=Math.max(maxN,s.n);for(const c of keyEls.keys())paint(c);}
+
+function addOther(c){
+  if(others.has(c))return;
+  const s=st.get(c);
+  const p=el('span','pill ok',c+(s&&s.key&&s.key!==c&&s.key.length<20?' · '+(s.key===' '?'Space':s.key):''));
+  others.set(c,p);$('other').append(p);$('otherBox').classList.remove('hidden');
+}
+
+function updStats(){
+  const codes=testable(),done=codes.filter(c=>st.get(c)&&st.get(c).n).length;
+  $('stTested').textContent=done+' / '+codes.length;
+  $('stProg').style.width=(codes.length?done/codes.length*100:0)+'%';
+  $('stTotal').textContent=total;
+  $('stTotalS').textContent=done===codes.length&&codes.length?'every key works ✓':total?(codes.length-done)+' keys left':'press any key';
+  $('stTotalS').style.color=done===codes.length&&codes.length?'var(--ok)':'';
+  $('stHeld').textContent=held.size;
+  $('stHeldS').textContent=held.size?[...held].map(keyName).join(' + '):'–';
+  $('stMax').textContent=maxHeld;
+  $('stChat').textContent=chatterTotal;
+  $('stChat').style.color=chatterTotal?'var(--warn)':'';
+  $('stChatS').textContent=chatterTotal?'see section 4':'none detected';
+  if(!$('untested').classList.contains('hidden'))listUntested();
+}
+function listUntested(){
+  const box=$('untested');box.innerHTML='';
+  const left=testable().filter(c=>!(st.get(c)&&st.get(c).n));
+  if(!left.length)box.append(el('span','pill ok','All keys pressed ✓'));
+  for(const c of left)box.append(el('span','pill mute',keyName(c)));
+}
+
+// ---------- rollover ----------
+const COMBOS=[
+  {t:'W + A + Shift + Space',d:'run diagonally and jump (games)',k:['KeyW','KeyA','ShiftLeft','Space']},
+  {t:'W + D + Shift + Space',d:'run diagonally and jump (games)',k:['KeyW','KeyD','ShiftLeft','Space']},
+  {t:'↑ + ← + Space',d:'a common failure on budget keyboards',k:['ArrowUp','ArrowLeft','Space']},
+  {t:'Q W E R + 1 2 3 4',d:'8 keys, left hand',k:['KeyQ','KeyW','KeyE','KeyR','Digit1','Digit2','Digit3','Digit4']},
+  {t:'A S D F + J K L ;',d:'both hands on the home row',k:['KeyA','KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL','Semicolon']},
+  {t:'Q W E A S D Z X C',d:'9 keys, more than 6-key rollover allows',k:['KeyQ','KeyW','KeyE','KeyA','KeyS','KeyD','KeyZ','KeyX','KeyC']}
+];
+for(const cb of COMBOS){
+  cb.best=0;cb.row=el('div','combo');
+  const l=el('div');l.append(el('b',null,cb.t),el('small',null,cb.d));
+  cb.pill=el('span','pill mute','not tried');
+  cb.row.append(l,cb.pill);$('combos').append(cb.row);
+}
+function updCombos(){
+  for(const cb of COMBOS){
+    const n=cb.k.filter(c=>held.has(c)).length;
+    if(n>cb.best){cb.best=n;}
+    const full=cb.best===cb.k.length;
+    cb.row.classList.toggle('ok',full);
+    cb.pill.className='pill '+(full?'ok':cb.best?'warn':'mute');
+    cb.pill.textContent=full?'✓ all '+cb.k.length+' registered':cb.best?'best: '+cb.best+' / '+cb.k.length:'not tried';
+    if(n&&!full)cb.pill.textContent='now: '+n+' / '+cb.k.length+(cb.best>n?' · best '+cb.best:'');
+  }
+}
+function updHeld(){
+  $('roNow').textContent=held.size;$('roMax').textContent=maxHeld;
+  const box=$('roKeys');box.innerHTML='';
+  for(const c of held)box.append(el('span','pill down',keyName(c)));
+  $('roMaxS').textContent=maxHeld>=10?'N-key rollover (NKRO) or close to it, excellent':maxHeld>=6?'at least 6-key rollover, fine for typing and gaming':maxHeld>=3?'if you held more keys than this, your keyboard has limited rollover':'hold several keys together';
+  updCombos();
+}
+
+// ---------- chatter ----------
+function updChatter(){
+  const flagged=[...st.entries()].filter(([,s])=>s.chatter);
+  $('chKeys').textContent=flagged.length;
+  $('chKeys').style.color=flagged.length?'var(--warn)':'';
+  $('chKeysS').textContent=flagged.length?chatterTotal+' double press'+(chatterTotal>1?'es':''):'none so far';
+  $('chFast').textContent=fmtMs(fastest.ms);
+  $('chFastS').textContent=fastest.code?keyName(fastest.code)+' · release → press again':'same key, release → press';
+  const b=$('chBox');b.innerHTML='';
+  if(!flagged.length){b.className='notice';b.append(el('p',null,'No double presses detected so far.'));return;}
+  b.className='notice warn';
+  b.append(el('h3',null,'Possible chatter on '+flagged.length+' key'+(flagged.length>1?'s':'')));
+  b.append(el('p',null,'These keys were pressed again very quickly after being released. If you didn\'t tap them that fast on purpose, the switch is probably bouncing. Test a few more times to confirm.'));
+  const m=el('div','marks');
+  for(const [c,s] of flagged.sort((a,b)=>b[1].chatter-a[1].chatter))m.append(el('span','pill warn',`${keyName(c)} ×${s.chatter} · ${fmtMs(s.minGap)}`));
+  b.append(m);
+}
+$('th').value=opt.th;$('thV').textContent=opt.th+' ms';
+$('th').oninput=()=>{opt.th=+$('th').value;$('thV').textContent=opt.th+' ms';save();};
+
+// ---------- log ----------
+const LOC=['standard','left','right','numpad'];
+const MAX_ROWS=150;
+function mods(e){
+  const m=[];
+  if(e.ctrlKey)m.push('Ctrl');if(e.shiftKey)m.push('Shift');if(e.altKey)m.push(IS_MAC?'Option':'Alt');if(e.metaKey)m.push(IS_MAC?'Cmd':'Meta');
+  if(e.getModifierState&&e.getModifierState('AltGraph'))m.push('AltGr');
+  return m.join('+')||'–';
+}
+const showKey=k=>k===' '?'Space':k===''||k==null?'–':k;
+function addRow(e,c,gap,chat){
+  const body=$('log');const emp=body.querySelector('.empty');if(emp)emp.remove();
+  const tr=el('tr',chat?'warn':'live');
+  const cells=[++pressNo,showKey(e.key),c,e.keyCode||e.which||'–',LOC[e.location]||e.location,mods(e),'…',gap<5000?fmtMs(gap)+(chat?' ⚠':''):'–'];
+  const tds=cells.map(v=>el('td',null,String(v)));tr.append(...tds);
+  body.prepend(tr);
+  while(body.children.length>MAX_ROWS)body.lastChild.remove();
+  return {tr,held:tds[6],chat};
+}
+function setHeld(row,txt){if(!row)return;row.held.textContent=txt;if(!row.chat)row.tr.className='';}
+$('btnClearLog').onclick=()=>{$('log').innerHTML='<tr class="empty"><td colspan="8">Key presses will show up here</td></tr>';for(const s of st.values())s.row=null;};
+
+function showLast(e,c){
+  const k=e.key;
+  $('lastKey').textContent=k===' '?'Space':k==='Dead'?'Dead key':k&&k!=='Unidentified'?k:c;
+  $('lastKeyS').textContent=c+(e.location===3?' · numpad':e.location===1?' · left side':e.location===2?' · right side':'');
+  $('kvKey').textContent=JSON.stringify(k);
+  $('kvCode').textContent=c;
+  $('kvKc').textContent=e.keyCode||e.which||'–';
+  $('kvLoc').textContent=(LOC[e.location]||'–')+' ('+e.location+')';
+  $('kvMods').textContent=mods(e);
+  $('kvHeld').textContent='holding…';$('kvRep').textContent='0';
+}
+
+// ---------- sound ----------
+let actx=null;
+function click(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    actx=actx||new AC();if(actx.state!=='running')actx.resume();
+    const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+    o.type='square';o.frequency.setValueAtTime(2200,t);o.frequency.exponentialRampToValueAtTime(500,t+.025);
+    g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.05);
+  }catch(e){}
+}
+
+// ---------- key events ----------
+const codeOf=e=>{let c=e.code;if(c==='OSLeft')c='MetaLeft';if(c==='OSRight')c='MetaRight';return c&&c!=='Unidentified'?c:'Key:'+(e.key||e.keyCode||'?');};
+const editable=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+function locks(e){
+  if(!e.getModifierState)return;
+  $('ledCaps').classList.toggle('on',e.getModifierState('CapsLock'));
+  $('ledNum').classList.toggle('on',e.getModifierState('NumLock'));
+  $('ledScr').classList.toggle('on',e.getModifierState('ScrollLock'));
+}
+function learn(e,c){
+  if(!PRINTABLE.test(c)||layoutMap||e.key.length!==1||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+  if(e.getModifierState&&(e.getModifierState('AltGraph')||e.getModifierState('CapsLock')))return;
+  if(learned[c]===e.key)return;
+  learned[c]=e.key;
+  if(opt.mylayout){const list=keyEls.get(c);if(list)for(const {d} of list){d.innerHTML='';const up=e.key.toLocaleUpperCase();d.append(el('span',null,up.length===1?up:e.key));labelOf[c]=up;}}
+}
+function press(e,c,ts){
+  const s=S(c);
+  const gap=s.lastUp?ts-s.lastUp:Infinity;
+  const chat=gap<opt.th;
+  s.n++;total++;s.down=true;s.t0=ts;s.rep=0;s.key=e.key;
+  if(gap<s.minGap)s.minGap=gap;
+  if(gap<fastest.ms)fastest={ms:gap,code:c};
+  if(chat){s.chatter++;chatterTotal++;}
+  held.add(c);if(held.size>maxHeld)maxHeld=held.size;
+  s.row=addRow(e,c,gap,chat);
+  return s;
+}
+function release(c,ts,lost){
+  const s=S(c);if(!s.down)return;
+  s.down=false;s.lastUp=lost?0:ts;held.delete(c);
+  setHeld(s.row,lost?'released (lost)':fmtMs(ts-s.t0)+(s.rep?' · '+s.rep+' repeats':''));
+  if(s.row===lastRow&&!lost)$('kvHeld').textContent=fmtMs(ts-s.t0);
+  paint(c);
+}
+let lastRow=null;
+function afterChange(c){
+  if(opt.view==='heat')paintAll();else paint(c);
+  updStats();updHeld();updChatter();
+}
+
+window.addEventListener('keydown',e=>{
+  const c=codeOf(e),ed=editable(e.target);
+  if(opt.block&&!ed)e.preventDefault();
+  locks(e);
+  const s=S(c),ts=e.timeStamp||performance.now();
+  if(e.repeat&&s.down){s.rep++;$('kvRep').textContent=s.rep;if(s.row)s.row.held.textContent='held… ('+s.rep+' repeats)';return;}
+  if(s.down)release(c,ts,true);
+  press(e,c,ts);lastRow=s.row;
+  learn(e,c);showLast(e,c);
+  if(opt.click)click();
+  if(!keyEls.has(c))addOther(c);
+  if(c==='IntlBackslash'&&opt.std==='ansi'&&!isoSwitched){
+    isoSwitched=true;opt.std='iso';save();syncButtons();render();
+    toast('Switched to the ISO layout: your keyboard has the extra key next to left Shift.');
+  }
+  afterChange(c);
+},true);
+
+window.addEventListener('keyup',e=>{
+  const c=codeOf(e);
+  if(opt.block&&!editable(e.target))e.preventDefault();
+  locks(e);
+  const s=S(c),ts=e.timeStamp||performance.now();
+  if(!s.down){
+    // release without a press (e.g. Print Screen on Windows): the key still works
+    press(e,c,ts);lastRow=s.row;showLast(e,c);
+    if(!keyEls.has(c))addOther(c);
+    afterChange(c);
+    setTimeout(()=>{release(c,ts,false);setHeld(s.row,'release only');updStats();updHeld();},150);
+    return;
+  }
+  release(c,ts,false);
+  // macOS doesn't send keyup for other keys while Cmd is held
+  if(IS_MAC&&(c==='MetaLeft'||c==='MetaRight'))for(const h of [...held])if(!MODS.has(h))release(h,ts,true);
+  afterChange(c);
+},true);
+
+window.addEventListener('blur',()=>{
+  if(!held.size)return;
+  for(const h of [...held])release(h,0,true);
+  updStats();updHeld();
+  setStatus('The page lost focus, so held keys were released.','warn');
+});
+// keep clicks on buttons from stealing keyboard focus (Space/Enter would trigger the button)
+document.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault();});
+
+// ---------- controls ----------
+function syncButtons(){
+  document.querySelectorAll('[data-opt]').forEach(b=>b.setAttribute('aria-pressed',String(opt[b.dataset.opt]===b.dataset.v)));
+  document.querySelectorAll('[data-tog]').forEach(b=>b.setAttribute('aria-pressed',String(!!opt[b.dataset.tog])));
+}
+document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{opt[b.dataset.opt]=b.dataset.v;if(b.dataset.opt==='std')isoSwitched=true;save();syncButtons();render();});
+document.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{opt[b.dataset.tog]=!opt[b.dataset.tog];save();syncButtons();if(b.dataset.tog==='mylayout')render();if(b.dataset.tog==='click'&&opt.click)click();});
+
+$('btnUntested').onclick=()=>{
+  const box=$('untested'),show=box.classList.contains('hidden');
+  box.classList.toggle('hidden',!show);
+  $('btnUntested').textContent=show?'Hide keys not pressed yet':'Show keys not pressed yet';
+  if(show)listUntested();
+};
+$('btnReset').onclick=()=>{
+  st.clear();held.clear();total=maxHeld=chatterTotal=pressNo=0;fastest={ms:Infinity,code:''};lastRow=null;
+  for(const p of others.values())p.remove();others.clear();$('otherBox').classList.add('hidden');
+  for(const cb of COMBOS)cb.best=0;
+  $('btnClearLog').onclick();
+  for(const id of ['lastKey','kvKey','kvCode','kvKc','kvLoc','kvMods','kvHeld','kvRep'])$(id).textContent='–';
+  $('lastKeyS').textContent='press a key';
+  render();updHeld();updChatter();setStatus('Reset. Start pressing keys.','ok');
+};
+
+const fsEl=document.documentElement;
+$('btnFs').onclick=async()=>{
+  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return;}
+  if(!fsEl.requestFullscreen){setStatus('Your browser doesn\'t support fullscreen here.','err');return;}
+  try{
+    await fsEl.requestFullscreen();
+    if(navigator.keyboard&&navigator.keyboard.lock){
+      await navigator.keyboard.lock();
+      setStatus('System keys captured. Press and hold Esc to leave fullscreen.','ok');
+    }else setStatus('Fullscreen on, but this browser can\'t capture system keys (Chrome and Edge can). Press Esc to leave.','warn');
+  }catch(err){setStatus('Couldn\'t enter fullscreen: '+err.message,'err');}
+};
+document.addEventListener('fullscreenchange',()=>{
+  const on=!!document.fullscreenElement;
+  $('btnFs').textContent=on?'Exit fullscreen':'Fullscreen & capture system keys';
+  if(!on){if(navigator.keyboard&&navigator.keyboard.unlock)navigator.keyboard.unlock();setStatus('');}
+  setTimeout(size,50);
+});
+
+$('btnCopy').onclick=async()=>{
+  const codes=testable(),left=codes.filter(c=>!(st.get(c)&&st.get(c).n));
+  const flagged=[...st.entries()].filter(([,s])=>s.chatter);
+  const L={full:'Full size',tkl:'Tenkeyless',laptop:'Laptop'};
+  const lines=[
+    'Keyboard test report · '+new Date().toLocaleString(),
+    'Layout: '+L[opt.layout]+', '+opt.std.toUpperCase()+', '+(opt.os==='mac'?'Mac':'Windows/Linux')+' keys',
+    'Keys tested: '+(codes.length-left.length)+' / '+codes.length+' ('+total+' presses)',
+    'Not pressed: '+(left.length?left.map(keyName).join(', '):'none'),
+    'Other keys: '+(others.size?[...others.keys()].join(', '):'none'),
+    'Most keys at once: '+maxHeld,
+    'Combinations: '+COMBOS.map(cb=>cb.t+' '+cb.best+'/'+cb.k.length).join('; '),
+    'Possible chatter: '+(flagged.length?flagged.map(([c,s])=>keyName(c)+' x'+s.chatter+' ('+fmtMs(s.minGap)+')').join(', '):'none')+' (threshold '+opt.th+' ms)',
+    'Browser: '+navigator.userAgent
+  ];
+  try{await navigator.clipboard.writeText(lines.join('\n'));setStatus('Report copied to clipboard.','ok');}
+  catch(e){setStatus('Couldn\'t copy. Your browser blocked clipboard access.','err');}
+};
+
+// ---------- typing check ----------
+const TEXTS={
+  fox:'The quick brown fox jumps over the lazy dog.',
+  sph:'Sphinx of black quartz, judge my vow! "Yes," she said; it\'s (mostly) true?',
+  num:'1234567890 0987654321 13579 24680',
+  sym:'~ ! @ # $ % ^ & * ( ) _ + ` - = [ ] { } \\ | ; : \' " , . < > / ?'
+};
+let txtKey='fox',tyStart=0,tyErrs=0,tyPrevLen=0,wrong={};
+function setText(k){
+  txtKey=k;document.querySelectorAll('[data-txt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.txt===k)));
+  $('typeIn').value='';tyStart=0;tyErrs=0;tyPrevLen=0;wrong={};$('tyBox').classList.add('hidden');
+  $('tyWpm').textContent='–';$('tyAcc').textContent='–';$('tyErr').textContent='0';$('typeIn').disabled=false;
+  drawTarget('');
+}
+function drawTarget(v){
+  const t=TEXTS[txtKey],box=$('target');box.innerHTML='';
+  for(let i=0;i<t.length;i++){
+    const sp=el('span',i<v.length?(v[i]===t[i]?'c-ok':'c-err'):i===v.length?'c-cur':null,t[i]);
+    box.append(sp);
+  }
+}
+$('typeIn').addEventListener('input',()=>{
+  const inp=$('typeIn'),v=inp.value,t=TEXTS[txtKey];
+  if(!tyStart&&v)tyStart=performance.now();
+  if(v.length>tyPrevLen){
+    for(let i=tyPrevLen;i<v.length;i++)if(v[i]!==t[i]&&i<t.length){tyErrs++;const k=t[i]+'→'+v[i];wrong[k]=(wrong[k]||0)+1;}
+  }
+  tyPrevLen=v.length;
+  drawTarget(v);
+  let ok=0;for(let i=0;i<v.length;i++)if(v[i]===t[i])ok++;
+  const mins=(performance.now()-tyStart)/60000;
+  $('tyWpm').textContent=v&&mins>0.02?Math.round(ok/5/mins):'–';
+  $('tyAcc').textContent=v?Math.round(ok/Math.max(v.length,1)*100)+'%':'–';
+  $('tyErr').textContent=tyErrs;
+  const box=$('tyBox');
+  const ws=Object.entries(wrong).sort((a,b)=>b[1]-a[1]);
+  if(v===t){
+    box.className='notice '+(tyErrs?'warn':'ok');box.innerHTML='';
+    box.append(el('h3',null,tyErrs?'Done, with '+tyErrs+' mistake'+(tyErrs>1?'s':''):'Perfect! Every character came out right.'));
+    box.append(el('p',null,tyErrs?'Characters that came out differently are listed below. The same wrong symbol every time usually means a layout mismatch, not a broken key.':'Your keys produce the characters you expect.'));
+    if(ws.length){const m=el('div','marks');for(const [k,n] of ws)m.append(el('span','pill warn','expected '+k.replace('→',' got ')+(n>1?' ×'+n:'')));box.append(m);}
+    box.append(el('div','row',null));
+    const again=el('button','ghost mini','Try again');again.onclick=()=>{setText(txtKey);$('typeIn').focus();};
+    box.lastChild.append(again);
+  }else if(ws.length){
+    box.className='notice';box.innerHTML='';
+    box.append(el('h3',null,'Characters that came out differently'));
+    const m=el('div','marks');for(const [k,n] of ws.slice(0,12))m.append(el('span','pill warn','expected '+k.replace('→',' got ')+(n>1?' ×'+n:'')));box.append(m);
+  }else box.classList.add('hidden');
+});
+document.querySelectorAll('[data-txt]').forEach(b=>b.onclick=()=>{setText(b.dataset.txt);$('typeIn').focus();});
+
+// ---------- start ----------
+syncButtons();render();updHeld();updChatter();setText('fox');
+if(navigator.keyboard&&navigator.keyboard.getLayoutMap){
+  navigator.keyboard.getLayoutMap().then(m=>{layoutMap=m;if(opt.mylayout)render();}).catch(()=>{});
+}
+if(!window.matchMedia('(pointer:fine)').matches)setStatus('No physical keyboard? Connect one: on-screen keyboards can\'t be tested.','warn');
+})();
+</script>
+</body>
+</html>

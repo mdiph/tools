@@ -275,6 +275,39 @@
     .footer-inner p { margin: 0; }
     .footer-inner strong { color: var(--text); font-weight: 600; }
 
+    /* Update banner */
+    .update {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: max-content;
+      max-width: calc(100% - 32px);
+      padding: 12px 12px 12px 18px;
+      color: var(--heading);
+      background: var(--card);
+      border: 1px solid var(--accent-line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      font-size: 0.95rem;
+    }
+    .update p { margin: 0; }
+    .update button {
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .update .reload { color: var(--accent-text); background: var(--accent); border: 1px solid var(--accent); }
+    .update .later { color: var(--muted); background: transparent; border: 1px solid var(--border); }
+    .update button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
     @media (max-width: 720px) {
       .intro { grid-template-columns: 1fr; gap: 24px; }
       h1 { font-size: 1.85rem; }
@@ -328,19 +361,61 @@
     <section class="group" data-group="devices" aria-labelledby="g-devices">
       <div class="group-head">
         <h2 id="g-devices">Devices</h2>
-        <span>2 tools</span>
+        <span>9 tools</span>
       </div>
       <div class="grid">
+        <a class="card" href="devicetests/fulltest/index.html" data-keywords="full device test checklist all tests complete inspection used second hand secondhand refurbished buying buy laptop phone tablet desktop computer macbook iphone android check before you buy seller marketplace step by step summary report">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></div>
+          <h3>Full Device Test</h3>
+          <p>Buying a used laptop or phone? A step-by-step checklist that runs every device test, plus ports, specs and account locks.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
         <a class="card" href="devicetests/mictest/index.html" data-keywords="microphone mic test check audio input sound headset headphones laptop webcam usb record playback level meter volume noise echo zoom teams meet discord not working">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4M8 22h8"/></svg></div>
           <h3>Microphone Test</h3>
           <p>Check your mic with a live level meter, playback, recording and a quality check.</p>
           <span class="open">Open <span aria-hidden="true">→</span></span>
         </a>
+        <a class="card" href="devicetests/audiotest/index.html" data-keywords="speaker speakers headphone headphones earbuds airpods audio sound output test check left right stereo channel surround 5.1 7.1 subwoofer bass treble tone generator frequency sweep hearing test pink white noise bluetooth delay latency lip sync phase volume no sound not working">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></div>
+          <h3>Speaker &amp; Headphone Test</h3>
+          <p>Test left/right and surround channels, bass, tones and sweeps, your hearing range and Bluetooth delay.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="card" href="devicetests/keyboardtest/index.html" data-keywords="keyboard keys key test check tester typing laptop mechanical wireless bluetooth usb dead key stuck sticky key ghosting rollover nkro 6kro anti-ghosting chatter double typing debounce keycode key code event numpad function keys fn layout qwerty azerty qwertz iso ansi wpm not working">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M10 13h4M7 16h10"/></svg></div>
+          <h3>Keyboard Test</h3>
+          <p>Check every key, find dead or sticky keys, test ghosting and rollover, catch double presses and see key codes.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="card" href="devicetests/mousetest/index.html" data-keywords="mouse mice touchpad trackpad trackball click test check tester left right middle button side buttons back forward double click fault chatter debounce scroll wheel skip jumping tilt horizontal scroll pinch zoom gesture polling rate hz report rate dpi cpi sensitivity jitter drift cursor moving by itself drag drop cps clicks per second click speed aim wireless bluetooth gaming laptop not working">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/></svg></div>
+          <h3>Mouse &amp; Touchpad Test</h3>
+          <p>Test every button and the scroll wheel, catch double-click faults and wheel skips, and check polling rate, DPI, jitter and click speed.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
         <a class="card" href="devicetests/webcamtest/index.html" data-keywords="webcam camera cam test check video laptop usb external front selfie picture image resolution 720p 1080p 4k fps frame rate lighting focus blurry black screen snapshot photo record zoom teams meet skype not working mirror">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></div>
           <h3>Webcam Test</h3>
           <p>Check your camera's picture, real resolution and frame rate, lighting and focus, and record a clip.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="card" href="devicetests/screentest/index.html" data-keywords="screen display monitor lcd led oled ips tv laptop phone tablet test check dead pixel stuck pixel fixer hot pixel bright dot black dot color colour brightness contrast black level white level gamma calibration calibrate banding gradient uniformity backlight bleed ips glow clouding mura sharpness text clarity native resolution scaling aspect ratio geometry overscan refresh rate hz 60 120 144 240 fps frame skipping ghosting motion blur response time overdrive ppi dpi pixel density hdr wide gamut p3 not working">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <h3>Screen Test</h3>
+          <p>Find dead and stuck pixels, check brightness, gamma, colors, backlight bleed and sharpness, and measure refresh rate and motion blur.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="card" href="devicetests/touchscreentest/index.html" data-keywords="touchscreen touch screen test check tester phone tablet ipad android iphone laptop 2-in-1 surface touch monitor digitizer multi-touch multitouch fingers touch points dead zone dead spot unresponsive area edges corners calibration calibrate tap accuracy offset swipe gesture pinch zoom rotate long press double tap drawing line stylus pen pressure ghost touch phantom touch jumping broken stroke sample rate hz not working">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></div>
+          <h3>Touchscreen Test</h3>
+          <p>Test multi-touch, find dead zones and bad edges, check tap accuracy, broken or wobbly lines, gestures and ghost touches.</p>
+          <span class="open">Open <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="card" href="devicetests/batterytest/index.html" data-keywords="battery health test check laptop notebook macbook used second hand secondhand refurbished buying cycle count wear level design capacity full charge capacity mwh mah powercfg batteryreport battery report coconutbattery upower ioreg replace battery life runtime drain rate discharge charging speed charger adapter port loose not charging plugged in swollen">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><path d="m11 9-2 3h3l-2 3"/></svg></div>
+          <h3>Battery Test</h3>
+          <p>Check laptop battery health and cycle count, measure real battery life and charging speed, and test the charger and port.</p>
           <span class="open">Open <span aria-hidden="true">→</span></span>
         </a>
       </div>
@@ -481,6 +556,12 @@
       <p>Files are processed locally and never uploaded.</p>
     </div>
   </footer>
+  <div class="update" role="status" aria-live="polite" hidden>
+    <p>New tools and updates are available.</p>
+    <button type="button" class="reload">Refresh</button>
+    <button type="button" class="later" aria-label="Dismiss">Later</button>
+  </div>
+
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -527,6 +608,46 @@
     document.addEventListener('keydown', e => {
       if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
     });
+
+    // Update checker: compares the copy of this page the browser has cached
+    // (what the user is looking at) with a fresh copy from the server.
+    // If they differ, the site was updated, so offer a refresh.
+    (() => {
+      const banner = document.querySelector('.update');
+      const url = location.href.split('#')[0];
+      let checking = false, dismissed = false;
+
+      async function check() {
+        if (checking || dismissed || !banner.hidden) return;
+        checking = true;
+        try {
+          const [cached, fresh] = await Promise.all([
+            fetch(url, { cache: 'force-cache' }).then(r => r.ok ? r.text() : null),
+            fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.text() : null)
+          ]);
+          if (cached && fresh && cached !== fresh) banner.hidden = false;
+        } catch (e) { /* offline or blocked: ignore */ }
+        checking = false;
+      }
+
+      banner.querySelector('.reload').addEventListener('click', async () => {
+        // Overwrite the stale cached copy first, then reload.
+        try { await fetch(url, { cache: 'reload' }); } catch (e) {}
+        location.reload();
+      });
+      banner.querySelector('.later').addEventListener('click', () => {
+        dismissed = true;
+        banner.hidden = true;
+      });
+
+      if (location.protocol.startsWith('http')) {
+        check();
+        // Re-check when the user comes back to a tab left open.
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') check();
+        });
+      }
+    })();
   </script>
 </body>
 </html>

@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mouse &amp; Touchpad Test</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],input[type=number],select{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+label output{float:right;font:700 12.5px "Courier New",monospace;color:var(--accent)}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end}
+.tools label{margin-bottom:4px}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice p{margin:0;font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.stat{padding:12px 14px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.stat .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{font-size:1.25rem;color:var(--heading);font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font:700 12px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.err{background:var(--err-soft);color:var(--err)}
+.pill.mute{background:var(--field);color:var(--muted);border:1px solid var(--border)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin:0;align-content:start}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;color:var(--heading);overflow-wrap:anywhere;font-family:"Courier New",monospace;font-weight:700}
+.prog{height:8px;border-radius:99px;background:var(--field);border:1px solid var(--border);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fmts div{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13px}
+.fmts b{display:block;color:var(--heading);font-size:.95rem;margin-bottom:2px}
+.logbox{max-height:300px;overflow:auto;margin-top:12px;border:1px solid var(--border);border-radius:10px}
+table.log{width:100%;border-collapse:collapse;font:13px "Courier New",monospace}
+table.log th{position:sticky;top:0;background:var(--card);text-align:left;font:600 12px system-ui,sans-serif;color:var(--muted);padding:7px 10px;border-bottom:1px solid var(--border)}
+table.log td{padding:5px 10px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--heading)}
+table.log tr:last-child td{border-bottom:0}
+table.log tr.warn td{background:var(--warn-soft);color:var(--warn)}
+table.log tr.live td{background:var(--accent-soft)}
+table.log .empty td{color:var(--muted);font-family:system-ui,sans-serif;text-align:center;padding:16px}
+.big-n{font:700 2.6rem/1 "Courier New",monospace;color:var(--heading);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;padding:10px 16px;background:var(--card);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13.5px;font-weight:600;color:var(--heading);max-width:calc(100% - 24px)}
+/* click pad + mouse drawing */
+.pad{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:center;margin-top:14px;padding:18px;border:2px dashed var(--border);border-radius:12px;background:var(--field);user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
+.pad:hover{border-color:var(--accent)}
+.mouse{display:block;width:100%;max-width:170px;margin:0 auto;overflow:visible}
+.mouse .mbody{fill:var(--card);stroke:var(--border);stroke-width:2}
+.mp path,.mp rect{fill:var(--card);stroke:var(--muted);stroke-opacity:.55;stroke-width:1.5;transition:fill .15s,stroke .15s}
+.mouse text{font:700 18px system-ui,sans-serif;fill:var(--muted);text-anchor:middle;pointer-events:none}
+.mp.done path,.mp.done rect{fill:var(--ok-soft);stroke:var(--ok);stroke-opacity:1}
+.mp.done text{fill:var(--ok)}
+.mp.warn path,.mp.warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-opacity:1}
+.mp.warn text{fill:var(--warn)}
+.mp.down path,.mp.down rect{fill:var(--accent);stroke:var(--accent);stroke-opacity:1;transition:none}
+.mp.down text{fill:var(--accent-text)}
+.arr{fill:var(--border);transition:fill .2s}
+.arr.on{fill:var(--accent);transition:none}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.btile{padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;transition:border-color .15s,background .15s}
+.btile .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.btile b{font-size:1.25rem;color:var(--heading);font-variant-numeric:tabular-nums}
+.btile small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btile.done{border-color:var(--ok)} .btile.done .lab{color:var(--ok)}
+.btile.warn{border-color:var(--warn);background:var(--warn-soft)} .btile.warn .lab{color:var(--warn)}
+.btile.down{border-color:var(--accent);background:var(--accent-soft);transition:none} .btile.down .lab{color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--border);vertical-align:-2px;margin-right:5px}
+.legend .lg-down{background:var(--accent);border-color:var(--accent)}
+.legend .lg-ok{background:var(--ok-soft);border-color:var(--ok)}
+.legend .lg-warn{background:var(--warn-soft);border-color:var(--warn)}
+/* drag rail */
+.rail{position:relative;height:60px;margin-top:10px;border:1px solid var(--border);border-radius:99px;background:var(--field);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.rail .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent-soft)}
+.rail .goal{position:absolute;right:6px;top:6px;bottom:6px;width:96px;border:2px dashed var(--ok);border-radius:99px;display:grid;place-items:center;color:var(--ok);font-size:12px;font-weight:700}
+.rail.won .goal{background:var(--ok-soft);border-style:solid}
+.knob{position:absolute;left:6px;top:6px;width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-size:18px;cursor:grab;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.knob.grab{cursor:grabbing;transform:scale(1.06)}
+.rail.dropped .knob{background:var(--warn)}
+/* wheel */
+.wheelpad{position:relative;height:260px;margin-top:14px;border:2px dashed var(--border);border-radius:12px;overflow:hidden;background-color:var(--field);background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;touch-action:none;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+.wheelpad:hover{border-color:var(--accent)}
+.wcenter{position:relative;z-index:1;min-width:190px;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-radius:12px;text-align:center}
+.wcenter b{display:block;font:700 1.6rem/1.2 "Courier New",monospace;color:var(--heading)}
+.wcenter small{display:block;color:var(--muted);font-size:12.5px}
+.wzoom{width:46px;height:46px;margin:10px auto 4px;border:2px solid var(--accent);border-radius:8px;background:var(--accent-soft);transition:transform .08s}
+.wa{position:absolute;font:700 30px/1 system-ui,sans-serif;color:var(--border);transition:color .25s;pointer-events:none}
+.wa.on{color:var(--accent);transition:none}
+.wa[data-w=up]{top:12px;left:50%;transform:translateX(-50%)}
+.wa[data-w=down]{bottom:12px;left:50%;transform:translateX(-50%)}
+.wa[data-w=left]{left:16px;top:50%;transform:translateY(-50%)}
+.wa[data-w=right]{right:16px;top:50%;transform:translateY(-50%)}
+/* movement canvas */
+.mcwrap{position:relative;height:340px;margin-top:14px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--field)}
+.mcwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cvTrail{touch-action:none;cursor:crosshair}
+.mchint{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;pointer-events:none;text-align:center;padding:20px}
+.dpibox{margin-top:12px;padding:18px;border:2px dashed var(--border);border-radius:12px;background:var(--field);text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none}
+.dpibox:hover{border-color:var(--accent)}
+.dpibox.live{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+.dpibox b{display:block;font:700 2rem/1.2 "Courier New",monospace;color:var(--heading)}
+.dpibox small{display:block;color:var(--muted);font-size:13px}
+.dpi-in{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.dpi-in input{width:110px}
+/* arena */
+.arena{position:relative;height:320px;margin-top:14px;border:2px dashed var(--border);border-radius:12px;background:var(--field);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;display:grid;place-items:center;text-align:center;cursor:pointer}
+.arena:hover{border-color:var(--accent)}
+.arena.live{border-style:solid;border-color:var(--accent);cursor:crosshair}
+.amsg{pointer-events:none;padding:16px}
+.amsg b{display:block;font:700 1.6rem/1.25 system-ui,sans-serif;color:var(--heading)}
+.amsg .huge{font:700 3.4rem/1.1 "Courier New",monospace;font-variant-numeric:tabular-nums}
+.amsg small{display:block;color:var(--muted);font-size:13.5px;margin-top:4px}
+.tgt{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--accent) 0 16%,var(--card) 17% 38%,var(--accent) 39% 62%,var(--card) 63% 78%,var(--accent) 79%);animation:pop .12s ease-out;pointer-events:none}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3)}}
+.rip{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:rip .45s ease-out forwards}
+.rip.miss{border-color:var(--err)}
+@keyframes rip{to{transform:scale(2.2);opacity:0}}
+@media(max-width:640px){section.card{padding:18px 16px}.pad{grid-template-columns:1fr}.mouse{max-width:120px}.mcwrap{height:280px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <script>if(/[?&]from=fulltest\b/.test(location.search)){(function(a){a.href='../fulltest/index.html';a.lastChild.textContent=' Back to full device test';})(document.currentScript.previousElementSibling);}</script>
+  <header>
+    <h1>Mouse &amp; Touchpad Test</h1>
+    <p>Check that every mouse button, the scroll wheel and your touchpad work. Find double-click faults and buttons that let go while dragging, catch a skipping scroll wheel, see your polling rate, check for cursor jitter, measure your DPI and test your click speed and aim.</p>
+    <span class="badge-local">runs 100% in your browser · nothing is sent anywhere</span>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Click every button</h2>
+    <p class="hint" style="margin-top:0">Click, right-click and middle-click (press the scroll wheel down) inside the box, then try the side buttons. On a touchpad, try a tap, a physical press and a two-finger tap (right-click).</p>
+
+    <div class="pad" id="pad" title="Click any button here">
+      <svg class="mouse" viewBox="0 0 200 300" aria-hidden="true">
+        <g class="mp" data-b="4"><title>Forward (side button)</title><rect x="6" y="146" width="18" height="36" rx="6"/></g>
+        <g class="mp" data-b="3"><title>Back (side button)</title><rect x="6" y="188" width="18" height="36" rx="6"/></g>
+        <path class="mbody" d="M100 8C152 8 182 42 182 104V196C182 256 146 292 100 292S18 256 18 196V104C18 42 48 8 100 8Z"/>
+        <g class="mp" data-b="0"><title>Left button</title><path d="M96 13C54 15 23 46 23 104V132H96Z"/><text x="58" y="112">L</text></g>
+        <g class="mp" data-b="2"><title>Right button</title><path d="M104 13C146 15 177 46 177 104V132H104Z"/><text x="142" y="112">R</text></g>
+        <g class="mp" data-b="1"><title>Middle button (press the wheel)</title><rect x="88" y="40" width="24" height="52" rx="12"/></g>
+        <path class="arr" data-w="up" d="M100 22l-8 9h16z"/>
+        <path class="arr" data-w="down" d="M100 110l-8-9h16z"/>
+        <path class="arr" data-w="left" d="M74 66l9-8v16z"/>
+        <path class="arr" data-w="right" d="M126 66l-9-8v16z"/>
+      </svg>
+      <div>
+        <div class="btns" id="btns"></div>
+        <p class="hint">Inside this box the right-click menu, middle-click scrolling and Back/Forward navigation are blocked, so every button can be tested safely.</p>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="lg-down"></i>pressed now</span>
+      <span><i class="lg-ok"></i>works</span>
+      <span><i class="lg-warn"></i>possible double click fault</span>
+      <span><i></i>not clicked yet</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="lab">Buttons tested</span><b id="stTested">0 / 5</b><div class="prog"><i id="stProg"></i></div><small id="stTestedS" style="margin-top:4px">click inside the box</small></div>
+      <div class="stat"><span class="lab">Total clicks</span><b id="stTotal">0</b><small id="stTotalS">all buttons</small></div>
+      <div class="stat"><span class="lab">Double-clicks</span><b id="stDbl">0</b><small id="stDblS">double-click in the box</small></div>
+      <div class="stat"><span class="lab">Double click faults</span><b id="stChat">0</b><small id="stChatS">none detected</small></div>
+      <div class="stat"><span class="lab">Longest hold</span><b id="stHold">–</b><small id="stHoldS">press and hold</small></div>
+    </div>
+
+    <div class="row">
+      <button class="ghost" id="btnCopy">Copy report</button>
+      <button class="ghost" id="btnReset">Reset everything</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+
+    <h3 class="sub">Double click faults (click chatter)</h3>
+    <p class="hint" style="margin-top:0">A worn switch can register two clicks when you click once: files open when you meant to select them, or a drag drops halfway. Single-click each button at a normal pace about 20 times. A button that is released and pressed again faster than a finger can gets flagged here.</p>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <label for="th">Flag re-clicks faster than <output id="thV">40 ms</output></label>
+        <input type="range" id="th" min="10" max="100" step="5" value="40">
+        <p class="hint">Even a very fast double-click leaves 50 ms or more between letting go and pressing again. A bouncing switch is usually under 30 ms. Applies to new clicks.</p>
+      </div>
+      <div class="stats" style="margin-top:0">
+        <div class="stat"><span class="lab">Buttons flagged</span><b id="chBtns">0</b><small id="chBtnsS">none so far</small></div>
+        <div class="stat"><span class="lab">Fastest re-click</span><b id="chFast">–</b><small id="chFastS">same button, release → press</small></div>
+      </div>
+    </div>
+    <div class="notice" id="chBox"><p>No double click faults detected so far.</p></div>
+
+    <h3 class="sub">Hold &amp; drag check</h3>
+    <p class="hint" style="margin-top:0">Grab the ball and drag it slowly all the way to the target without letting go. If it drops on its own, your button (or touchpad drag) is losing contact while held. Tests left-click dragging, tap-and-drag and three-finger drag.</p>
+    <div class="rail" id="rail"><div class="fill" id="railFill"></div><div class="goal">drop zone</div><div class="knob" id="knob" aria-hidden="true">⇢</div></div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Completed drags</span><b id="drDone">0</b><small id="drDoneS">reach the drop zone</small></div>
+      <div class="stat"><span class="lab">Dropped early</span><b id="drDrop">0</b><small id="drDropS">let go before the end</small></div>
+      <div class="stat"><span class="lab">Hold broke by itself</span><b id="drBreak">0</b><small id="drBreakS">re-grabbed within 150 ms</small></div>
+    </div>
+    <div class="notice hidden" id="drBox"></div>
+
+    <div class="row" style="margin-top:22px">
+      <h3 class="sub" style="margin:0;flex:1">Click log</h3>
+      <button class="ghost mini" id="btnClearLog">Clear log</button>
+    </div>
+    <div class="logbox">
+      <table class="log">
+        <thead><tr><th>#</th><th>button</th><th>held</th><th>since last release</th><th>position</th><th>input</th></tr></thead>
+        <tbody id="log"><tr class="empty"><td colspan="6">Clicks inside the box will show up here</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="s2">
+    <h2><span class="n">2</span> Scroll wheel &amp; touchpad gestures</h2>
+    <p class="hint" style="margin-top:0">Scroll up and down over the grid, tilt the wheel (or use two fingers) left and right, and pinch to zoom on a touchpad. The page itself won't scroll or zoom while the pointer is over the grid.</p>
+    <div class="wheelpad" id="wheelpad">
+      <span class="wa" data-w="up">↑</span><span class="wa" data-w="down">↓</span><span class="wa" data-w="left">←</span><span class="wa" data-w="right">→</span>
+      <div class="wcenter"><b id="wLast">–</b><small id="wLastS">scroll or pinch here</small><div class="wzoom" id="wZoom"></div><small id="wZoomS">zoom 100%</small></div>
+    </div>
+    <div class="marks" id="gestures"></div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="stats" style="margin-top:0">
+        <div class="stat"><span class="lab">Scroll up</span><b id="wUp">0</b><small>steps</small></div>
+        <div class="stat"><span class="lab">Scroll down</span><b id="wDown">0</b><small>steps</small></div>
+        <div class="stat"><span class="lab">Left / right</span><b id="wLR">0 / 0</b><small>tilt or two fingers</small></div>
+        <div class="stat"><span class="lab">Wheel skips</span><b id="wGlitch">0</b><small id="wGlitchS">none detected</small></div>
+      </div>
+      <dl class="kv">
+        <dt>scroll type</dt><dd id="wType">–</dd>
+        <dt>deltaY</dt><dd id="wDy">–</dd>
+        <dt>deltaX</dt><dd id="wDx">–</dd>
+        <dt>deltaMode</dt><dd id="wMode">–</dd>
+        <dt>step size</dt><dd id="wStep">–</dd>
+        <dt>events</dt><dd id="wEv">0</dd>
+        <dt>pinch / Ctrl+wheel</dt><dd id="wPinch">0 in · 0 out</dd>
+      </dl>
+    </div>
+    <div class="notice hidden" id="wBox"></div>
+    <p class="hint">A <b>wheel skip</b> is a single step in the wrong direction in the middle of scrolling one way, so the page jumps back. That's the classic sign of a dirty or worn wheel encoder.</p>
+  </section>
+
+  <section class="card" id="s3">
+    <h2><span class="n">3</span> Movement, polling rate &amp; tracking</h2>
+    <div class="tools">
+      <div>
+        <label>Mode</label>
+        <div class="seg" role="group" aria-label="Canvas mode">
+          <button class="ghost mini" data-opt="trail" data-v="trail" title="Show a fading trail of where the pointer went">Trail</button>
+          <button class="ghost mini" data-opt="trail" data-v="draw" title="Draw while a button is held: a good test for touchpad dragging and pens">Draw</button>
+        </div>
+      </div>
+      <div>
+        <label>Options</label>
+        <div class="seg">
+          <button class="ghost mini" data-tog="dots" title="Draw a dot for every position report: gaps show missed or slow reports">Show each report</button>
+          <button class="ghost mini" id="btnClearCv">Clear drawing</button>
+        </div>
+      </div>
+    </div>
+    <div class="mcwrap" id="mcwrap">
+      <canvas id="cvDraw"></canvas>
+      <canvas id="cvTrail"></canvas>
+      <div class="mchint" id="mchint">Move your mouse or finger here. Draw fast circles to measure the polling rate.</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Polling rate</span><b id="mvHz">–</b><small id="mvHzS">move in fast circles</small></div>
+      <div class="stat"><span class="lab">Peak polling rate</span><b id="mvPeak">–</b><small id="mvPeakS">highest steady rate</small></div>
+      <div class="stat"><span class="lab">Speed</span><b id="mvSpd">0</b><small id="mvSpdS">px/s · max 0</small></div>
+      <div class="stat"><span class="lab">Distance moved</span><b id="mvDist">0 px</b><small id="mvDistS">on screen</small></div>
+    </div>
+    <div class="notice hidden" id="hzBox"></div>
+    <div class="grid2" style="margin-top:14px">
+      <dl class="kv">
+        <dt>pointer type</dt><dd id="piType">–</dd>
+        <dt>position</dt><dd id="piPos">–</dd>
+        <dt>buttons</dt><dd id="piBtn">–</dd>
+        <dt>pressure</dt><dd id="piPress">–</dd>
+        <dt>contact size</dt><dd id="piSize">–</dd>
+        <dt>tilt</dt><dd id="piTilt">–</dd>
+        <dt>touch points</dt><dd id="piTouch">–</dd>
+      </dl>
+      <div>
+        <b style="color:var(--heading);font-size:.95rem">Hold-still check</b>
+        <p class="hint" style="margin-top:2px">Let go of the mouse (or lift your fingers off the touchpad) and keep the desk still. Any movement reported in the next 5 seconds is sensor jitter or a ghost touch.</p>
+        <div class="row" style="margin-top:8px"><button class="ghost" id="btnStill">Start hold-still check</button></div>
+      </div>
+    </div>
+    <div class="notice hidden" id="stillBox"></div>
+
+    <h3 class="sub">Measure your DPI</h3>
+    <p class="hint" style="margin-top:0">Put a ruler next to your mouse. Click the box below (it hides the cursor), move the mouse exactly the distance you set to the right, then click again. Repeat a few times for a reliable average.</p>
+    <div class="dpi-in" style="margin-top:10px">
+      <div><label for="dpiDist">Distance</label><input type="number" id="dpiDist" min="1" max="100" step="0.5" value="10"></div>
+      <div class="seg" role="group" aria-label="Unit" style="padding-bottom:6px">
+        <button class="ghost mini" data-opt="unit" data-v="cm">cm</button>
+        <button class="ghost mini" data-opt="unit" data-v="in">inches</button>
+      </div>
+    </div>
+    <div class="dpibox" id="dpiBox" tabindex="0" role="button" aria-label="Start DPI measurement"><b id="dpiCount">Click to start</b><small id="dpiMsg">the cursor will be hidden until you click again or press Esc</small></div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Measured DPI</span><b id="dpiAvg">–</b><small id="dpiAvgS">average of your tries</small></div>
+      <div class="stat"><span class="lab">Raw input</span><b id="dpiRaw">–</b><small id="dpiRawS">bypasses pointer acceleration</small></div>
+    </div>
+    <div class="marks" id="dpiRes"></div>
+  </section>
+
+  <section class="card" id="s4">
+    <h2><span class="n">4</span> Click speed &amp; aim</h2>
+    <div class="tools">
+      <div>
+        <label>Test</label>
+        <div class="seg" role="group" aria-label="Test">
+          <button class="ghost mini" data-opt="mode" data-v="cps">Clicks per second</button>
+          <button class="ghost mini" data-opt="mode" data-v="aim">Aim targets</button>
+        </div>
+      </div>
+      <div id="cpsOpts">
+        <label>Duration</label>
+        <div class="seg" role="group" aria-label="Duration">
+          <button class="ghost mini" data-opt="cpsDur" data-v="5">5 s</button>
+          <button class="ghost mini" data-opt="cpsDur" data-v="10">10 s</button>
+          <button class="ghost mini" data-opt="cpsDur" data-v="30">30 s</button>
+        </div>
+      </div>
+      <div id="aimOpts">
+        <label>Targets</label>
+        <div class="seg" role="group" aria-label="Targets">
+          <button class="ghost mini" data-opt="aimN" data-v="10">10</button>
+          <button class="ghost mini" data-opt="aimN" data-v="20">20</button>
+          <button class="ghost mini" data-opt="aimN" data-v="30">30</button>
+        </div>
+      </div>
+      <div id="aimOpts2">
+        <label>Size</label>
+        <div class="seg" role="group" aria-label="Target size">
+          <button class="ghost mini" data-opt="aimSize" data-v="l">Large</button>
+          <button class="ghost mini" data-opt="aimSize" data-v="m">Medium</button>
+          <button class="ghost mini" data-opt="aimSize" data-v="s">Small</button>
+        </div>
+      </div>
+    </div>
+    <div class="arena" id="arena"><div class="amsg" id="amsg"></div></div>
+    <div class="stats">
+      <div class="stat"><span class="lab" id="aL1"></span><b id="aV1">–</b><small id="aS1"></small></div>
+      <div class="stat"><span class="lab" id="aL2"></span><b id="aV2">–</b><small id="aS2"></small></div>
+      <div class="stat"><span class="lab" id="aL3"></span><b id="aV3">–</b><small id="aS3"></small></div>
+      <div class="stat"><span class="lab" id="aL4"></span><b id="aV4">–</b><small id="aS4"></small></div>
+    </div>
+    <div class="row"><button class="ghost" id="btnArena">Restart</button><button class="ghost" id="btnBest">Clear best scores</button></div>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> How the mouse test works</h2>
+    <p>Every click, scroll and movement is read by your browser as it happens. Nothing is recorded, saved or uploaded: close the tab and it's gone (only your options and best scores are kept on this device). It works with USB, Bluetooth and wireless mice, laptop touchpads, trackballs, pens and touchscreens.</p>
+    <h3>What the tests tell you</h3>
+    <div class="fmts">
+      <div><b>Dead button</b>A button that never lights up isn't sending a click. Check it in another app, then check the mouse software hasn't remapped it.</div>
+      <div><b>Double click fault</b>A worn switch "bounces" and sends two clicks. Files open instead of selecting, and drags drop. Common on older mice and usually needs a new switch or mouse.</div>
+      <div><b>Wheel skips</b>The page jumps back while you scroll. Blow compressed air around the wheel, or turn up the wheel's debounce in the mouse software if it has one.</div>
+      <div><b>Polling rate</b>How often the mouse reports its position. 125 Hz is standard for office mice, gaming mice do 500–8000 Hz. Higher feels smoother.</div>
+      <div><b>Jitter</b>The cursor moving on its own means a dirty sensor, a shiny or glass surface, or (on touchpads) moisture, a palm, or electrical noise from a charger.</div>
+      <div><b>DPI</b>How many counts the mouse sends per inch moved. It's not "better" when higher: it's how far the cursor goes per hand movement.</div>
+    </div>
+
+    <h3>Something doesn't work?</h3>
+    <ul>
+      <li><b>Side buttons do nothing:</b> Safari on Mac doesn't pass Back/Forward to web pages. Try Chrome, Edge or Firefox, or check the buttons aren't reassigned in your mouse software (Logitech Options, Razer Synapse…).</li>
+      <li><b>Middle click missing on a touchpad:</b> many touchpads have none. On Linux a three-finger tap usually acts as middle click; on Windows set it in Settings → Bluetooth &amp; devices → Touchpad.</li>
+      <li><b>Touchpad taps don't register:</b> turn on <b>Tap to click</b> in your touchpad settings. Two-finger tap for right-click is a separate setting.</li>
+      <li><b>Cursor stutters or lags:</b> on wireless mice, charge or replace the battery and move the receiver closer, ideally on a USB extension cable on the desk. USB 3 ports and Wi-Fi routers can interfere with 2.4 GHz receivers.</li>
+      <li><b>Polling rate stuck at 60, 120 or 144:</b> some browsers only report movement once per screen refresh. Chrome and Edge show the real rate.</li>
+      <li><b>DPI seems off:</b> turn off <b>Enhance pointer precision</b> (Windows) or pointer acceleration (macOS/Linux) if "Raw input" says no, and move in a straight horizontal line.</li>
+    </ul>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li>A touchpad doesn't tell the browser whether you tapped or pressed: both show as a left click.</li>
+      <li>Two-finger scrolling and pinching on a touchpad arrive as scroll events, so they're tested in section 2. Pinching on a touchscreen shows several touch points in section 3.</li>
+      <li>If you release a button outside the browser window, the release may never arrive. The page lets go of all buttons when it loses focus.</li>
+    </ul>
+  </section>
+
+  <footer>Mouse &amp; Touchpad Test · static page, works offline once saved</footer>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const fmtMs=ms=>!isFinite(ms)?'–':ms<1000?Math.round(ms)+' ms':(ms/1000).toFixed(2)+' s';
+const fmtN=n=>Math.round(n).toLocaleString();
+const now=()=>performance.now();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+// ---------- options ----------
+const opt={th:40,trail:'trail',dots:false,unit:'cm',dist:10,mode:'cps',cpsDur:'10',aimN:'20',aimSize:'m'};
+try{Object.assign(opt,JSON.parse(localStorage.getItem('mousetest.opt')||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem('mousetest.opt',JSON.stringify(opt));}catch(e){}};
+let best={};
+try{best=JSON.parse(localStorage.getItem('mousetest.best')||'{}')||{};}catch(e){}
+const saveBest=()=>{try{localStorage.setItem('mousetest.best',JSON.stringify(best));}catch(e){}};
+
+function setStatus(t,c){const s=$('status');s.className='status'+(c?' '+c:'');s.textContent=t;}
+let toastT=0;
+function toast(t){const b=$('toast');b.textContent=t;b.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>b.classList.add('hidden'),3500);}
+function notice(box,cls,title,text,pills){
+  box.className='notice'+(cls?' '+cls:'');box.innerHTML='';
+  if(title)box.append(el('h3',null,title));
+  if(text)box.append(el('p',null,text));
+  if(pills&&pills.length){const m=el('div','marks');for(const [t,c] of pills)m.append(el('span','pill '+(c||''),t));box.append(m);}
+}
+
+// ======================================================================
+// 1. buttons
+// ======================================================================
+const STD=[0,2,1,3,4];
+const BNAME={0:'Left',1:'Middle',2:'Right',3:'Back',4:'Forward'};
+const BBIT={0:1,1:4,2:2,3:8,4:16};
+const bName=b=>BNAME[b]||'Button '+(b+1);
+const bs=new Map(),held=new Set(),tiles=new Map(),parts=new Map();
+const B=b=>{let s=bs.get(b);if(!s){s={n:0,down:false,t0:0,lastUp:0,lastDown:0,prevDown:0,lastHold:0,chatter:0,minGap:Infinity,row:null};bs.set(b,s);}return s;};
+let total=0,chatterTotal=0,pressNo=0,longest={ms:0,b:-1},fastest={ms:Infinity,b:-1},dbl={n:0,last:0},lastPtr='mouse',inPad=false,lastSide=0;
+document.querySelectorAll('.mp').forEach(g=>parts.set(+g.dataset.b,g));
+
+function addTile(b){
+  const t=el('div','btile'),n=el('b',null,'0'),sm=el('small',null,'not clicked yet');
+  t.append(el('span','lab',bName(b)),n,sm);$('btns').append(t);tiles.set(b,{t,n,sm});
+}
+function paintBtn(b){
+  const s=bs.get(b),down=!!(s&&s.down),done=!!(s&&s.n),warn=!!(s&&s.chatter);
+  const g=parts.get(b);
+  if(g){g.classList.toggle('down',down);g.classList.toggle('done',done&&!warn);g.classList.toggle('warn',warn);}
+  const t=tiles.get(b);if(!t)return;
+  t.t.classList.toggle('down',down);t.t.classList.toggle('done',done&&!warn);t.t.classList.toggle('warn',warn);
+  t.n.textContent=s?s.n:0;
+  if(!done)t.sm.textContent=b===3||b===4?'side button':'not clicked yet';
+  else if(down)t.sm.textContent='holding…';
+  else t.sm.textContent=warn?s.chatter+' fault'+(s.chatter>1?'s':'')+' · '+fmtMs(s.minGap):'works · held '+fmtMs(s.lastHold);
+  t.t.title=done?`${bName(b)} · clicked ${s.n}×`+(warn?` · ${s.chatter} possible double click fault`:''):bName(b)+' · not clicked yet';
+}
+function paintAllBtns(){for(const b of tiles.keys())paintBtn(b);}
+
+function updBtnStats(){
+  const done=STD.filter(b=>bs.get(b)&&bs.get(b).n),left=STD.filter(b=>!done.includes(b));
+  $('stTested').textContent=done.length+' / 5';
+  $('stProg').style.width=done.length/5*100+'%';
+  $('stTestedS').textContent=!done.length?'click inside the box':left.length?'left: '+left.map(bName).join(', '):'every button works ✓';
+  $('stTestedS').style.color=left.length?'':'var(--ok)';
+  $('stTotal').textContent=total;
+  const extra=[...bs.keys()].filter(b=>b>4&&bs.get(b).n);
+  $('stTotalS').textContent=extra.length?'incl. '+extra.map(bName).join(', '):'all buttons';
+  $('stDbl').textContent=dbl.n;
+  $('stDblS').textContent=dbl.n?'last: '+fmtMs(dbl.last)+' between clicks':'double-click in the box';
+  $('stChat').textContent=chatterTotal;
+  $('stChat').style.color=chatterTotal?'var(--warn)':'';
+  $('stChatS').textContent=chatterTotal?'see below':'none detected';
+  $('stHold').textContent=longest.ms?fmtMs(longest.ms):'–';
+  $('stHoldS').textContent=longest.ms?bName(longest.b)+' button':'press and hold';
+}
+
+function updChatter(){
+  const flagged=[...bs.entries()].filter(([,s])=>s.chatter);
+  $('chBtns').textContent=flagged.length;
+  $('chBtns').style.color=flagged.length?'var(--warn)':'';
+  $('chBtnsS').textContent=flagged.length?chatterTotal+' fault'+(chatterTotal>1?'s':''):'none so far';
+  $('chFast').textContent=fmtMs(fastest.ms);
+  $('chFastS').textContent=fastest.b>=0?bName(fastest.b)+' · release → press again':'same button, release → press';
+  const box=$('chBox');
+  if(!flagged.length){notice(box,'',null,'No double click faults detected so far.');return;}
+  notice(box,'warn','Possible double click fault on '+flagged.map(([b])=>bName(b)).join(', '),
+    'These buttons were pressed again almost instantly after being released. If you weren\'t clicking that fast on purpose, the switch is probably bouncing. Click slowly a few more times to confirm.',
+    flagged.sort((a,b)=>b[1].chatter-a[1].chatter).map(([b,s])=>[`${bName(b)} ×${s.chatter} · ${fmtMs(s.minGap)}`,'warn']));
+}
+$('th').value=opt.th;$('thV').textContent=opt.th+' ms';
+$('th').oninput=()=>{opt.th=+$('th').value;$('thV').textContent=opt.th+' ms';save();};
+
+// log
+const MAX_ROWS=150;
+function addRow(b,gap,chat,info){
+  const body=$('log'),emp=body.querySelector('.empty');if(emp)emp.remove();
+  const tr=el('tr',chat?'warn':'live');
+  const cells=[++pressNo,bName(b)+' ('+b+')','…',gap<5000?fmtMs(gap)+(chat?' ⚠':''):'–',info.pos||'–',info.type||'–'];
+  const tds=cells.map(v=>el('td',null,String(v)));tr.append(...tds);
+  body.prepend(tr);
+  while(body.children.length>MAX_ROWS)body.lastChild.remove();
+  return {tr,held:tds[2],chat};
+}
+function setHeld(row,txt){if(!row)return;row.held.textContent=txt;if(!row.chat)row.tr.className='';}
+function clearLog(){$('log').innerHTML='<tr class="empty"><td colspan="6">Clicks inside the box will show up here</td></tr>';for(const s of bs.values())s.row=null;}
+$('btnClearLog').onclick=clearLog;
+
+function press(b,ts,info){
+  const s=B(b);
+  if(s.down)release(b,ts,true);
+  const gap=s.lastUp?ts-s.lastUp:Infinity,chat=gap<opt.th;
+  s.n++;total++;s.down=true;s.t0=ts;s.prevDown=s.lastDown;s.lastDown=ts;
+  if(gap<s.minGap)s.minGap=gap;
+  if(gap<fastest.ms)fastest={ms:gap,b};
+  if(chat){s.chatter++;chatterTotal++;}
+  held.add(b);
+  if(b===3||b===4)lastSide=now();
+  if(!tiles.has(b))addTile(b);
+  s.row=addRow(b,gap,chat,info);
+  paintBtn(b);updBtnStats();updChatter();holdLoop();
+}
+function release(b,ts,lost){
+  const s=bs.get(b);if(!s||!s.down)return;
+  s.down=false;held.delete(b);s.lastUp=lost?0:ts;
+  const h=Math.max(0,ts-s.t0);
+  if(!lost){s.lastHold=h;if(h>longest.ms)longest={ms:h,b};}
+  setHeld(s.row,lost?'released (lost)':fmtMs(h));
+  paintBtn(b);updBtnStats();
+}
+let holdRaf=0;
+function holdLoop(){
+  if(holdRaf)return;
+  const tick=()=>{
+    holdRaf=0;if(!held.size)return;
+    const t=now();
+    for(const b of held){const s=bs.get(b),tl=tiles.get(b);if(tl)tl.sm.textContent='holding '+fmtMs(t-s.t0);}
+    holdRaf=requestAnimationFrame(tick);
+  };
+  holdRaf=requestAnimationFrame(tick);
+}
+
+const pad=$('pad');
+window.addEventListener('pointerdown',e=>{lastPtr=e.pointerType||'mouse';},true);
+pad.addEventListener('mousedown',e=>{
+  e.preventDefault(); // no text selection, no middle-click autoscroll
+  const r=pad.getBoundingClientRect();
+  press(e.button,e.timeStamp||now(),{pos:Math.round(e.clientX-r.left)+', '+Math.round(e.clientY-r.top),type:lastPtr});
+});
+const isSide=e=>e.button===3||e.button===4;
+window.addEventListener('mouseup',e=>{
+  if(isSide(e)&&inPad)e.preventDefault(); // stop Back/Forward navigation
+  release(e.button,e.timeStamp||now(),false);
+},true);
+for(const ev of ['pointerup','auxclick'])window.addEventListener(ev,e=>{if(isSide(e)&&inPad)e.preventDefault();},true);
+pad.addEventListener('contextmenu',e=>e.preventDefault());
+pad.addEventListener('dblclick',e=>{
+  e.preventDefault();
+  const s=bs.get(0);dbl.n++;dbl.last=s&&s.prevDown?s.lastDown-s.prevDown:0;updBtnStats();
+});
+pad.addEventListener('pointerenter',()=>{inPad=true;guard();});
+pad.addEventListener('pointerleave',()=>{inPad=false;});
+// when a button is released with no mouseup (released outside the window, chorded buttons)
+window.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||!held.size)return;
+  for(const b of [...held]){const bit=BBIT[b];if(bit&&!(e.buttons&bit))release(b,e.timeStamp||now(),false);}
+},true);
+window.addEventListener('blur',()=>{
+  if(!held.size)return;
+  for(const b of [...held])release(b,now(),true);
+  setStatus('The page lost focus, so held buttons were released.','warn');
+});
+
+// Back-button safety net: some browsers navigate even when the event is cancelled.
+let guarded=false;
+function guard(){
+  if(guarded||!history.pushState)return;
+  try{history.pushState({mouseGuard:1},'');guarded=true;}catch(e){}
+}
+window.addEventListener('popstate',()=>{
+  if(!guarded)return;
+  if(inPad){
+    try{history.pushState({mouseGuard:1},'');}catch(e){}
+    if(now()-lastSide>600){
+      const t=now();press(3,t,{pos:'–',type:'browser'});setTimeout(()=>release(3,t+40,false),40);
+      toast('Back button detected (your browser handled it as navigation).');
+    }
+  }else{guarded=false;history.back();}
+});
+
+STD.forEach(addTile);
+
+// ---------- hold & drag ----------
+const rail=$('rail'),knob=$('knob');
+const dr={done:0,drop:0,brk:0,lastDrop:0,minBreak:Infinity,id:null,off:0,x:6,t0:0,won:false};
+function knobTo(x){
+  dr.x=x;knob.style.left=x+'px';
+  $('railFill').style.width=(x+23)+'px';
+}
+function railMax(){return rail.clientWidth-52;}
+knob.addEventListener('pointerdown',e=>{
+  if(e.button!==0||dr.won)return;
+  e.preventDefault();
+  try{knob.setPointerCapture(e.pointerId);}catch(err){}
+  const ts=e.timeStamp||now();
+  if(dr.lastDrop&&ts-dr.lastDrop<150){
+    dr.brk++;dr.drop=Math.max(0,dr.drop-1);dr.minBreak=Math.min(dr.minBreak,ts-dr.lastDrop);
+    updDrag('err');
+  }else if(dr.x<=8)dr.t0=ts;
+  dr.lastDrop=0;
+  dr.id=e.pointerId;dr.off=e.clientX-knob.getBoundingClientRect().left;
+  knob.classList.add('grab');rail.classList.remove('dropped');
+});
+knob.addEventListener('pointermove',e=>{
+  if(dr.id!==e.pointerId)return;
+  const r=rail.getBoundingClientRect(),max=railMax();
+  knobTo(clamp(e.clientX-r.left-dr.off,6,max));
+  if(dr.x>=max-1){
+    dr.won=true;dr.done++;dr.id=null;knob.classList.remove('grab');rail.classList.add('won');
+    const took=(e.timeStamp||now())-dr.t0;
+    updDrag(dr.brk?'err':'ok',took);
+    setTimeout(()=>{dr.won=false;rail.classList.remove('won');knobTo(6);},900);
+  }
+});
+function dragEnd(e){
+  if(dr.id!==e.pointerId)return;
+  dr.id=null;knob.classList.remove('grab');
+  if(dr.won)return;
+  if(dr.x>8){dr.drop++;dr.lastDrop=e.timeStamp||now();rail.classList.add('dropped');updDrag();}
+}
+knob.addEventListener('pointerup',dragEnd);
+knob.addEventListener('pointercancel',dragEnd);
+knob.addEventListener('lostpointercapture',dragEnd);
+knob.addEventListener('contextmenu',e=>e.preventDefault());
+function updDrag(kind,took){
+  $('drDone').textContent=dr.done;
+  $('drDrop').textContent=dr.drop;
+  $('drBreak').textContent=dr.brk;
+  $('drBreak').style.color=dr.brk?'var(--err)':'';
+  $('drBreakS').textContent=dr.brk?'shortest gap '+fmtMs(dr.minBreak):'re-grabbed within 150 ms';
+  const box=$('drBox');
+  if(dr.brk)notice(box,'err','The hold broke '+dr.brk+' time'+(dr.brk>1?'s':'')+' during a drag',
+    'The ball was dropped and picked up again within '+fmtMs(dr.minBreak)+', far faster than a person can let go and press again. The button lost contact while you were holding it: a classic failing switch. On a touchpad, check your finger isn\'t lifting off during a tap-and-drag.');
+  else if(kind==='ok')notice(box,'ok','Drag completed',took&&isFinite(took)?'The button stayed pressed for the whole drag ('+fmtMs(took)+').':'The button stayed pressed for the whole drag.');
+  else if(dr.drop)notice(box,'',null,'Dropped before the end. If you didn\'t let go on purpose, try a few more slow drags: one that keeps dropping by itself points to a worn button.');
+  else box.classList.add('hidden');
+}
+new (window.ResizeObserver||function(){this.observe=()=>{};})(()=>{if(dr.x>railMax())knobTo(railMax());}).observe(rail);
+
+// ======================================================================
+// 2. wheel & gestures
+// ======================================================================
+const ws={up:0,down:0,left:0,right:0,zin:0,zout:0,glitch:0,notched:0,smooth:0,lines:0,ev:0,ox:0,oy:0,zoom:1,lastDir:0,lastTs:0,pending:null,step:0};
+const GEST=[['up','Scroll up'],['down','Scroll down'],['left','Scroll left'],['right','Scroll right'],['zin','Zoom in'],['zout','Zoom out'],['smooth','Smooth scroll']];
+const gpills={};
+for(const [k,t] of GEST){const p=el('span','pill mute',t);gpills[k]=p;$('gestures').append(p);}
+const flashT={};
+function flash(dir){
+  const els=document.querySelectorAll('[data-w="'+dir+'"]');
+  els.forEach(e=>e.classList.add('on'));
+  clearTimeout(flashT[dir]);flashT[dir]=setTimeout(()=>els.forEach(e=>e.classList.remove('on')),160);
+}
+const fmtD=v=>(Math.round(v*100)/100).toString();
+function onWheel(e){
+  e.preventDefault();
+  const ts=e.timeStamp||now(),mul=e.deltaMode===1?40:e.deltaMode===2?800:1;
+  const dx=e.deltaX*mul,dy=e.deltaY*mul;
+  $('wDy').textContent=fmtD(e.deltaY);$('wDx').textContent=fmtD(e.deltaX);
+  $('wMode').textContent=['0 · pixels','1 · lines','2 · pages'][e.deltaMode]||e.deltaMode;
+  if(e.ctrlKey){ // touchpad pinch (or Ctrl + wheel)
+    if(dy<0){ws.zin++;flash('up');}else if(dy>0){ws.zout++;flash('down');}
+    ws.zoom=clamp(ws.zoom*Math.exp(-dy/(e.deltaMode?3:120)),.25,4);
+    $('wLast').textContent=dy<0?'Zoom in':'Zoom out';
+    $('wLastS').textContent=Math.abs(e.deltaY)%1?'touchpad pinch':'pinch or Ctrl + wheel';
+    updWheel();return;
+  }
+  ws.ev++;
+  const ay=Math.abs(e.deltaY),ax=Math.abs(e.deltaX);
+  const lineMode=e.deltaMode>=1;
+  const notched=lineMode||(Number.isInteger(e.deltaY)&&Number.isInteger(e.deltaX)&&(ay>=50||ax>=50)&&(!ay||!ax));
+  if(lineMode)ws.lines++;else if(notched)ws.notched++;else ws.smooth++;
+  if(notched&&(ay||ax))ws.step=Math.max(ay,ax);
+  let dir='';
+  if(Math.abs(dy)>=Math.abs(dx)&&dy){
+    const d=dy<0?-1:1;dir=d<0?'up':'down';d<0?ws.up++:ws.down++;
+    // wheel skip: one step backwards in the middle of a fast scroll the other way
+    if(notched){
+      if(ws.pending){
+        if(d===ws.pending.orig&&ts-ws.pending.ts<200)ws.glitch++;
+        ws.pending=null;
+      }else if(ws.lastDir&&d!==ws.lastDir&&ts-ws.lastTs<120)ws.pending={orig:ws.lastDir,ts};
+      ws.lastDir=d;ws.lastTs=ts;
+    }
+  }else if(dx){dir=dx<0?'left':'right';dx<0?ws.left++:ws.right++;}
+  if(dir)flash(dir);
+  ws.ox-=dx;ws.oy-=dy;
+  $('wheelpad').style.backgroundPosition=(ws.ox%40)+'px '+(ws.oy%40)+'px';
+  $('wLast').textContent=dir?{up:'↑ Up',down:'↓ Down',left:'← Left',right:'→ Right'}[dir]:'–';
+  $('wLastS').textContent=lineMode?'line steps':notched?'wheel step':'smooth scrolling';
+  updWheel();
+}
+function updWheel(){
+  $('wUp').textContent=ws.up;$('wDown').textContent=ws.down;$('wLR').textContent=ws.left+' / '+ws.right;
+  $('wGlitch').textContent=ws.glitch;$('wGlitch').style.color=ws.glitch?'var(--err)':'';
+  $('wGlitchS').textContent=ws.glitch?'jumped backwards':'none detected';
+  $('wEv').textContent=ws.ev;
+  $('wPinch').textContent=ws.zin+' in · '+ws.zout+' out';
+  $('wStep').textContent=ws.step?fmtD(ws.step)+' px per step':ws.smooth?'variable':'–';
+  const kind=!ws.ev?'–':ws.lines>=ws.notched&&ws.lines>=ws.smooth?'Mouse wheel (line steps)':ws.notched>=ws.smooth?'Mouse wheel (notched)':'Smooth (touchpad, free-spin wheel or Magic Mouse)';
+  $('wType').textContent=kind;
+  $('wZoom').style.transform='scale('+ws.zoom+')';
+  $('wZoomS').textContent='zoom '+Math.round(ws.zoom*100)+'%';
+  for(const [k] of GEST){const n=ws[k];gpills[k].className='pill '+(n?'ok':'mute');gpills[k].textContent=GEST.find(g=>g[0]===k)[1]+(n?' ✓':'');}
+  const box=$('wBox');
+  if(ws.glitch)notice(box,'err','Your scroll wheel skipped '+ws.glitch+' time'+(ws.glitch>1?'s':''),
+    'While you were scrolling one way, a single step went the opposite way. A wheel that does this repeatedly has a dirty or worn encoder: try compressed air around the wheel while spinning it. Scroll steadily in one direction for 10 seconds to confirm.');
+  else if(ws.up>=10&&ws.down>=10)notice(box,'ok','Scrolling works','Both directions registered with no skips.'+(ws.left||ws.right?'':' Horizontal scrolling hasn\'t been tried yet.'));
+  else box.classList.add('hidden');
+}
+for(const t of [pad,$('wheelpad')])t.addEventListener('wheel',onWheel,{passive:false});
+// Safari touchpad pinch
+let g0=1;
+for(const t of [pad,$('wheelpad')]){
+  t.addEventListener('gesturestart',e=>{e.preventDefault();g0=ws.zoom;});
+  t.addEventListener('gesturechange',e=>{e.preventDefault();ws.zoom=clamp(g0*e.scale,.25,4);updWheel();});
+  t.addEventListener('gestureend',e=>{e.preventDefault();if(e.scale>1){ws.zin++;}else if(e.scale<1){ws.zout++;}$('wLast').textContent=e.scale>1?'Zoom in':'Zoom out';$('wLastS').textContent='touchpad pinch';updWheel();});
+}
+// middle-click autoscroll guard for the wheel area
+$('wheelpad').addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault();});
+
+// ======================================================================
+// 3. movement
+// ======================================================================
+const RAW='onpointerrawupdate' in window;
+const COALESCED=window.PointerEvent&&'getCoalescedEvents' in PointerEvent.prototype;
+const mv={lx:null,ly:null,lts:0,dts:[],dist:0,maxSpd:0,spd:[],peak:0,cur:0,lastMove:0,maxTouch:0};
+let still=null;
+function sample(ts,x,y,mx,my){
+  let dx=mx||0,dy=my||0;
+  if(!document.pointerLockElement&&mv.lx!==null){dx=x-mv.lx;dy=y-mv.ly;}
+  mv.lx=x;mv.ly=y;
+  if(!dx&&!dy)return;
+  if(mv.lts){const dt=ts-mv.lts;if(dt>0&&dt<40){mv.dts.push(dt);if(mv.dts.length>120)mv.dts.shift();}}
+  mv.lts=ts;mv.lastMove=now();
+  const d=Math.hypot(dx,dy);
+  if(still&&still.phase==='measure'){still.n++;still.px+=d;}
+  if(document.pointerLockElement)return;
+  mv.dist+=d;mv.spd.push([ts,d]);
+}
+if(RAW)window.addEventListener('pointerrawupdate',e=>sample(e.timeStamp,e.clientX,e.clientY,e.movementX,e.movementY),true);
+else window.addEventListener('pointermove',e=>{
+  const list=COALESCED?e.getCoalescedEvents():[];
+  for(const c of (list.length?list:[e]))sample(c.timeStamp||e.timeStamp,c.clientX,c.clientY,c.movementX,c.movementY);
+},true);
+
+const STDHZ=[125,250,500,1000,2000,4000,8000];
+function nearestStd(hz){let b=0;for(const s of STDHZ)if(Math.abs(hz-s)/s<.18)b=s;return b;}
+function median(a){const s=[...a].sort((x,y)=>x-y);return s[s.length>>1];}
+setInterval(()=>{
+  const t=now(),moving=t-mv.lastMove<250;
+  if(moving&&mv.dts.length>=20){
+    const hz=1000/median(mv.dts.slice(-60));
+    mv.cur=hz;if(mv.dts.length>=60)mv.peak=Math.max(mv.peak,hz);
+    $('mvHz').textContent=fmtN(hz)+' Hz';
+    const s=nearestStd(hz);
+    $('mvHzS').textContent=s?'≈ '+s+' Hz polling':'live, while moving';
+  }else if(!moving&&mv.cur){$('mvHzS').textContent='last reading · keep moving';}
+  if(mv.peak){$('mvPeak').textContent=fmtN(mv.peak)+' Hz';const s=nearestStd(mv.peak);$('mvPeakS').textContent=s?'your mouse is set to '+s+' Hz':'highest steady rate';}
+  const ts=mv.spd.length?mv.spd[mv.spd.length-1][0]:0;
+  while(mv.spd.length&&ts-mv.spd[0][0]>100)mv.spd.shift();
+  const spd=moving?mv.spd.reduce((a,b)=>a+b[1],0)*10:0;
+  if(spd>mv.maxSpd)mv.maxSpd=spd;
+  $('mvSpd').textContent=fmtN(spd);
+  $('mvSpdS').textContent='px/s · max '+fmtN(mv.maxSpd);
+  $('mvDist').textContent=mv.dist>=10000?(mv.dist/1000).toFixed(1)+'k px':fmtN(mv.dist)+' px';
+  $('mvDistS').textContent='≈ '+(mv.dist/96*0.0254).toFixed(2)+' m of screen';
+  const box=$('hzBox');
+  if(mv.peak&&!RAW&&!COALESCED&&mv.peak<250)notice(box,'warn',null,'This browser only reports movement once per screen refresh, so the polling rate shown is capped at your display\'s refresh rate. Open this page in Chrome or Edge to see the real rate.');
+  else box.classList.add('hidden');
+},200);
+
+// canvases
+const wrapC=$('mcwrap'),cD=$('cvDraw'),cT=$('cvTrail'),xD=cD.getContext('2d'),xT=cT.getContext('2d');
+let cw=0,ch=0;
+function sizeCv(){
+  const r=wrapC.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  if(Math.round(r.width)===Math.round(cw)&&Math.round(r.height)===Math.round(ch))return;
+  let keep=null;
+  if(cw&&ch){keep=document.createElement('canvas');keep.width=cD.width;keep.height=cD.height;keep.getContext('2d').drawImage(cD,0,0);}
+  cw=r.width;ch=r.height;
+  for(const c of [cD,cT]){c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);}
+  if(keep)xD.drawImage(keep,0,0,keep.width/dpr,keep.height/dpr);
+}
+sizeCv();
+if(window.ResizeObserver)new ResizeObserver(sizeCv).observe(wrapC);else window.addEventListener('resize',sizeCv);
+const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let COLORS=[];
+const loadColors=()=>{COLORS=['--accent','--ok','--warn','--err'].map(cssVar);};
+loadColors();
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',loadColors);
+const colorIx=new Map();
+function colorOf(id,type){if(type==='mouse')return COLORS[0];if(!colorIx.has(id))colorIx.set(id,colorIx.size);return COLORS[colorIx.get(id)%COLORS.length];}
+
+const trail=[],lastPt=new Map(),drawPt=new Map(),active=new Map();
+const LIFE=1200;
+let trRaf=0;
+function startTrail(){if(!trRaf)trRaf=requestAnimationFrame(drawTrail);}
+function drawTrail(){
+  trRaf=0;const t=now();
+  while(trail.length&&t-trail[0].t>LIFE)trail.shift();
+  if(trail.length>4000)trail.splice(0,trail.length-4000);
+  xT.clearRect(0,0,cw,ch);
+  xT.lineCap='round';xT.lineJoin='round';xT.lineWidth=2;
+  for(const p of trail){
+    const a=Math.max(0,1-(t-p.t)/LIFE);xT.globalAlpha=a;
+    if(p.px!=null){xT.strokeStyle=p.c;xT.beginPath();xT.moveTo(p.px,p.py);xT.lineTo(p.x,p.y);xT.stroke();}
+    if(opt.dots){xT.fillStyle=p.c;xT.fillRect(p.x-2,p.y-2,4,4);}
+  }
+  xT.globalAlpha=1;
+  // current pointer positions
+  for(const [id,p] of lastPt){if(t-p.t>LIFE)continue;xT.fillStyle=p.c;xT.beginPath();xT.arc(p.x,p.y,active.has(id)?7:4,0,Math.PI*2);xT.fill();}
+  if(trail.length)trRaf=requestAnimationFrame(drawTrail);
+}
+function addPt(e,c,r){
+  const x=c.clientX-r.left,y=c.clientY-r.top,t=now(),col=colorOf(e.pointerId,e.pointerType);
+  const prev=lastPt.get(e.pointerId);
+  const p={x,y,t,c:col,px:null,py:null};
+  if(prev&&t-prev.t<150){p.px=prev.x;p.py=prev.y;}
+  trail.push(p);lastPt.set(e.pointerId,{x,y,t,c:col});
+  if(opt.trail==='draw'&&(active.has(e.pointerId)||e.buttons)){
+    const dp=drawPt.get(e.pointerId);
+    const w=e.pointerType==='pen'?1+c.pressure*7:3;
+    xD.strokeStyle=col;xD.lineWidth=w;xD.lineCap='round';xD.lineJoin='round';
+    xD.beginPath();if(dp){xD.moveTo(dp.x,dp.y);}else xD.moveTo(x,y);xD.lineTo(x,y);xD.stroke();
+    drawPt.set(e.pointerId,{x,y});
+  }
+}
+let hintHidden=false;
+function info(e){
+  if(!hintHidden){$('mchint').classList.add('hidden');hintHidden=true;}
+  const r=cT.getBoundingClientRect();
+  $('piType').textContent=e.pointerType+(e.isPrimary?'':' (extra)');
+  $('piPos').textContent=Math.round(e.clientX-r.left)+', '+Math.round(e.clientY-r.top);
+  const bl=[];if(e.buttons&1)bl.push('left');if(e.buttons&4)bl.push('middle');if(e.buttons&2)bl.push('right');if(e.buttons&8)bl.push('back');if(e.buttons&16)bl.push('forward');if(e.buttons&32)bl.push('eraser');
+  $('piBtn').textContent=e.buttons+(bl.length?' · '+bl.join('+'):'');
+  $('piPress').textContent=e.pointerType==='mouse'?(e.pressure?'pressed':'0')+' (mice have none)':e.pressure.toFixed(2);
+  $('piSize').textContent=(e.width||1).toFixed(0)+' × '+(e.height||1).toFixed(0)+' px';
+  $('piTilt').textContent=e.pointerType==='pen'?(e.tiltX||0)+'° / '+(e.tiltY||0)+'°':'–';
+  const touches=[...active.values()].filter(t=>t==='touch').length;
+  $('piTouch').textContent=mv.maxTouch?touches+' now · max '+mv.maxTouch:'–';
+}
+cT.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse')e.preventDefault();
+  try{cT.setPointerCapture(e.pointerId);}catch(err){}
+  active.set(e.pointerId,e.pointerType);
+  if(e.pointerType==='touch'){const n=[...active.values()].filter(t=>t==='touch').length;mv.maxTouch=Math.max(mv.maxTouch,n);}
+  drawPt.delete(e.pointerId);
+  const r=cT.getBoundingClientRect();addPt(e,e,r);info(e);startTrail();
+});
+cT.addEventListener('pointermove',e=>{
+  const r=cT.getBoundingClientRect();
+  const list=COALESCED?e.getCoalescedEvents():[];
+  for(const c of (list.length?list:[e]))addPt(e,c,r);
+  info(e);startTrail();
+});
+function ptrEnd(e){active.delete(e.pointerId);drawPt.delete(e.pointerId);info(e);}
+cT.addEventListener('pointerup',ptrEnd);
+cT.addEventListener('pointercancel',ptrEnd);
+cT.addEventListener('contextmenu',e=>e.preventDefault());
+cT.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault();});
+$('btnClearCv').onclick=()=>{xD.clearRect(0,0,cw,ch);};
+
+// hold-still check
+$('btnStill').onclick=()=>{
+  if(still){clearInterval(still.iv);still=null;$('btnStill').textContent='Start hold-still check';$('stillBox').classList.add('hidden');return;}
+  still={phase:'ready',left:3,n:0,px:0};
+  $('btnStill').textContent='Cancel';
+  const box=$('stillBox');
+  const show=()=>{
+    if(still.phase==='ready')notice(box,'','Let go now…','Starting in '+still.left+' s. Take your hand off the mouse or touchpad.');
+    else notice(box,'','Measuring… '+still.left+' s left','Don\'t touch anything. Movements so far: '+still.n+' ('+fmtN(still.px)+' px)');
+  };
+  show();
+  still.iv=setInterval(()=>{
+    still.left--;
+    if(still.phase==='ready'&&still.left<=0){still.phase='measure';still.left=5;still.n=0;still.px=0;}
+    else if(still.phase==='measure'&&still.left<=0){
+      clearInterval(still.iv);const r=still;still=null;$('btnStill').textContent='Run again';
+      r.res=r.n===0?'no movement':r.n+' moves, '+fmtN(r.px)+' px';
+      mv.stillRes=r.res;
+      if(r.n===0)notice(box,'ok','Rock steady','No movement at all was reported in 5 seconds. Your sensor or touchpad isn\'t drifting.');
+      else if(r.px<=4)notice(box,'ok','Steady','Only '+r.n+' tiny movement report'+(r.n>1?'s':'')+' ('+fmtN(r.px)+' px). That\'s normal sensor noise, or the desk was bumped.');
+      else if(r.px<=40)notice(box,'warn','Small drift: '+fmtN(r.px)+' px','The pointer moved a little by itself ('+r.n+' reports). If nobody touched it: clean the sensor, use a mouse pad (glass and glossy desks confuse sensors), or on a touchpad make sure it\'s dry and nothing is resting on it.');
+      else notice(box,'err','The cursor moved '+fmtN(r.px)+' px on its own','That\'s a lot for a mouse nobody is touching ('+r.n+' reports). Run it again to be sure. Common causes: dirt or hair on the sensor, a shiny surface, a failing sensor or, on laptops, ghost touches from moisture or charger noise (try unplugging the charger).');
+      return;
+    }
+    show();
+  },1000);
+};
+
+// DPI
+const dpiBox=$('dpiBox');
+let dpi=null;const dpiRes=[];let dpiRawOk=null;
+$('dpiDist').value=opt.dist;
+$('dpiDist').oninput=()=>{const v=parseFloat($('dpiDist').value);if(v>0){opt.dist=v;save();}};
+function dpiStart(){
+  if(!dpiBox.requestPointerLock){setStatus('Your browser can\'t lock the pointer, so DPI can\'t be measured here.','err');return;}
+  dpiRawOk=null;
+  try{
+    const p=dpiBox.requestPointerLock({unadjustedMovement:true});
+    if(p&&p.then)p.then(()=>{dpiRawOk=true;updDpiRaw();}).catch(()=>{dpiRawOk=false;updDpiRaw();try{dpiBox.requestPointerLock();}catch(e){}});
+  }catch(err){dpiRawOk=false;dpiBox.requestPointerLock();}
+}
+function updDpiRaw(){
+  $('dpiRaw').textContent=dpiRawOk==null?'–':dpiRawOk?'yes':'no';
+  $('dpiRawS').textContent=dpiRawOk?'pointer acceleration bypassed':dpiRawOk===false?'turn off pointer acceleration for accuracy':'bypasses pointer acceleration';
+  $('dpiRaw').style.color=dpiRawOk===false?'var(--warn)':'';
+}
+dpiBox.addEventListener('mousedown',e=>{
+  e.preventDefault();
+  if(document.pointerLockElement===dpiBox)document.exitPointerLock();else dpiStart();
+});
+dpiBox.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();dpiStart();}});
+document.addEventListener('pointerlockchange',()=>{
+  if(document.pointerLockElement===dpiBox){
+    dpi={sx:0,sy:0};dpiBox.classList.add('live');
+    $('dpiCount').textContent='0 counts';
+    $('dpiMsg').textContent='Move exactly '+opt.dist+' '+(opt.unit==='cm'?'cm':'inches')+' to the right, then click';
+  }else if(dpi){
+    const r=dpi;dpi=null;dpiBox.classList.remove('live');
+    const counts=Math.abs(r.sx),inches=opt.dist/(opt.unit==='cm'?2.54:1);
+    if(counts<30){$('dpiCount').textContent='Click to try again';$('dpiMsg').textContent='Not enough movement was measured.';return;}
+    const v=Math.round(counts/inches);
+    dpiRes.push(v);
+    const avg=Math.round(dpiRes.reduce((a,b)=>a+b,0)/dpiRes.length);
+    $('dpiCount').textContent='≈ '+fmtN(v)+' DPI';
+    $('dpiMsg').textContent=fmtN(counts)+' counts over '+opt.dist+' '+opt.unit+(Math.abs(r.sy)>counts*.15?' · you drifted up/down a bit':'')+' · click to measure again';
+    $('dpiAvg').textContent=fmtN(avg);
+    const COMMON=[400,800,1000,1200,1600,2000,2400,3200,4000,6400];
+    const near=COMMON.find(c=>Math.abs(avg-c)/c<.08);
+    $('dpiAvgS').textContent=(near?'probably set to '+near+' DPI · ':'')+dpiRes.length+' tr'+(dpiRes.length>1?'ies':'y');
+    const box=$('dpiRes');box.innerHTML='';
+    for(const d of dpiRes)box.append(el('span','pill',fmtN(d)));
+  }
+});
+document.addEventListener('pointerlockerror',()=>{dpiBox.classList.remove('live');setStatus('The browser refused to lock the pointer. Click the box again.','err');});
+document.addEventListener('mousemove',e=>{
+  if(!dpi||document.pointerLockElement!==dpiBox)return;
+  if(Math.abs(e.movementX)>800||Math.abs(e.movementY)>800)return; // ignore lock-start spikes
+  dpi.sx+=e.movementX;dpi.sy+=e.movementY;
+  $('dpiCount').textContent=fmtN(Math.abs(dpi.sx))+' counts';
+});
+
+// ======================================================================
+// 4. click speed & aim
+// ======================================================================
+const arena=$('arena'),amsg=$('amsg');
+const SIZE={l:72,m:48,s:30},SIZEN={l:'large',m:'medium',s:'small'};
+let G={state:'idle'},gRaf=0;
+function msg(big,small,huge){amsg.innerHTML='';const b=el('b',huge?'huge':null,big);amsg.append(b);if(small)amsg.append(el('small',null,small));amsg.classList.remove('hidden');}
+function setStat(i,lab,val,sub){$('aL'+i).textContent=lab;$('aV'+i).textContent=val;$('aS'+i).textContent=sub||'';}
+function clearArena(){arena.querySelectorAll('.tgt,.rip').forEach(e=>e.remove());}
+const cpsKey=()=>'cps'+opt.cpsDur,aimKey=()=>'aim'+opt.aimSize+opt.aimN;
+function arenaIdle(){
+  cancelAnimationFrame(gRaf);G={state:'idle'};clearArena();arena.classList.remove('live');
+  const cps=opt.mode==='cps';
+  $('cpsOpts').classList.toggle('hidden',!cps);$('aimOpts').classList.toggle('hidden',cps);$('aimOpts2').classList.toggle('hidden',cps);
+  if(cps){
+    msg('Click here to start','then click as fast as you can for '+opt.cpsDur+' seconds');
+    setStat(1,'Clicks','–','in '+opt.cpsDur+' s');setStat(2,'Clicks per second','–');setStat(3,'Time left',opt.cpsDur+' s');
+    const b=best[cpsKey()];setStat(4,'Best ('+opt.cpsDur+' s)',b?b.toFixed(1):'–',b?'clicks per second':'no score yet');
+  }else{
+    msg('Click here to start','then click '+opt.aimN+' '+SIZEN[opt.aimSize]+' targets as fast as you can');
+    setStat(1,'Targets','0 / '+opt.aimN);setStat(2,'Average time','–','per target');setStat(3,'Accuracy','–','hits / clicks');
+    const b=best[aimKey()];setStat(4,'Best average',b?fmtMs(b):'–',b?opt.aimN+' '+SIZEN[opt.aimSize]+' targets':'no score yet');
+  }
+}
+function ripple(x,y,miss){const r=el('div','rip'+(miss?' miss':''));r.style.left=x+'px';r.style.top=y+'px';r.addEventListener('animationend',()=>r.remove());arena.append(r);}
+arena.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  e.preventDefault();
+  const r=arena.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,ts=e.timeStamp||now();
+  if(G.state==='done'){if(now()<G.lockUntil)return;arenaIdle();}
+  if(opt.mode==='cps')cpsClick(x,y,ts);else aimClick(x,y,ts,r);
+});
+arena.addEventListener('contextmenu',e=>e.preventDefault());
+
+function cpsClick(x,y,ts){
+  if(G.state==='idle'){
+    G={state:'run',t0:ts,n:0,dur:+opt.cpsDur*1000};arena.classList.add('live');
+    const loop=()=>{
+      const el2=now()-G.t0;
+      if(el2>=G.dur){cpsEnd();return;}
+      setStat(3,'Time left',((G.dur-el2)/1000).toFixed(1)+' s');
+      setStat(2,'Clicks per second',el2>300?(G.n/(el2/1000)).toFixed(1):'–','live');
+      gRaf=requestAnimationFrame(loop);
+    };
+    gRaf=requestAnimationFrame(loop);
+  }
+  if(G.state!=='run')return;
+  if(ts-G.t0>=G.dur){cpsEnd();return;}
+  G.n++;ripple(x,y);
+  msg(String(G.n),'clicks',true);
+  setStat(1,'Clicks',G.n,'in '+opt.cpsDur+' s');
+}
+function cpsEnd(){
+  if(G.state!=='run')return;
+  cancelAnimationFrame(gRaf);
+  const cps=G.n/(G.dur/1000),k=cpsKey(),prev=best[k]||0,rec=cps>prev;
+  if(rec){best[k]=cps;saveBest();}
+  G.state='done';G.lockUntil=now()+900;arena.classList.remove('live');
+  const rate=cps>=10?'very fast: jitter or butterfly clicking territory':cps>=7?'fast':cps>=5?'average':'relaxed';
+  msg(cps.toFixed(1)+' clicks per second',G.n+' clicks in '+opt.cpsDur+' s · '+rate+(rec&&prev?' · new best!':'')+' · click to try again');
+  setStat(1,'Clicks',G.n,'in '+opt.cpsDur+' s');setStat(2,'Clicks per second',cps.toFixed(1),rate);setStat(3,'Time left','0.0 s','done');
+  setStat(4,'Best ('+opt.cpsDur+' s)',best[k].toFixed(1),rec&&prev?'new best!':'clicks per second');
+}
+
+function spawn(ts,r){
+  clearArena();
+  const rad=SIZE[opt.aimSize]/2,w=r.width-4,h=r.height-4,pad2=rad+8;
+  let x,y,tries=0;
+  do{x=pad2+Math.random()*(w-2*pad2);y=pad2+Math.random()*(h-2*pad2);tries++;}
+  while(G.tx!=null&&Math.hypot(x-G.tx,y-G.ty)<Math.min(160,w/3)&&tries<25);
+  const t=el('div','tgt');t.style.cssText=`left:${x}px;top:${y}px;width:${rad*2}px;height:${rad*2}px`;
+  arena.append(t);G.tx=x;G.ty=y;G.ts=ts;G.r=rad;
+}
+function aimClick(x,y,ts,r){
+  if(G.state==='idle'){
+    G={state:'run',N:+opt.aimN,hits:0,miss:0,times:[],t0:ts,tx:null,ty:null};
+    arena.classList.add('live');amsg.classList.add('hidden');spawn(ts,r);updAim();return;
+  }
+  if(G.state!=='run')return;
+  if(Math.hypot(x-G.tx,y-G.ty)<=G.r+2){
+    G.hits++;G.times.push(ts-G.ts);ripple(x,y);
+    if(G.hits>=G.N){aimEnd();return;}
+    spawn(ts,r);
+  }else{G.miss++;ripple(x,y,true);}
+  updAim();
+}
+function updAim(){
+  const avg=G.times.length?G.times.reduce((a,b)=>a+b,0)/G.times.length:0;
+  setStat(1,'Targets',G.hits+' / '+G.N);
+  setStat(2,'Average time',avg?fmtMs(avg):'–','per target');
+  setStat(3,'Accuracy',G.hits+G.miss?Math.round(G.hits/(G.hits+G.miss)*100)+'%':'–',G.miss+' missed click'+(G.miss===1?'':'s'));
+  return avg;
+}
+function aimEnd(){
+  const avg=updAim(),k=aimKey(),prev=best[k],rec=!prev||avg<prev;
+  if(rec){best[k]=avg;saveBest();}
+  G.state='done';G.lockUntil=now()+900;clearArena();arena.classList.remove('live');
+  const acc=Math.round(G.hits/(G.hits+G.miss)*100);
+  msg(fmtMs(avg)+' per target',acc+'% accuracy · '+fmtMs(G.times.reduce((a,b)=>a+b,0))+' total'+(rec&&prev?' · new best!':'')+' · click to try again');
+  setStat(4,'Best average',fmtMs(best[k]),rec&&prev?'new best!':opt.aimN+' '+SIZEN[opt.aimSize]+' targets');
+}
+$('btnArena').onclick=arenaIdle;
+$('btnBest').onclick=()=>{best={};saveBest();arenaIdle();toast('Best scores cleared.');};
+
+// ---------- controls ----------
+function syncButtons(){
+  document.querySelectorAll('[data-opt]').forEach(b=>b.setAttribute('aria-pressed',String(String(opt[b.dataset.opt])===b.dataset.v)));
+  document.querySelectorAll('[data-tog]').forEach(b=>b.setAttribute('aria-pressed',String(!!opt[b.dataset.tog])));
+}
+document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.opt;opt[k]=b.dataset.v;save();syncButtons();
+  if(['mode','cpsDur','aimN','aimSize'].includes(k))arenaIdle();
+});
+document.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{opt[b.dataset.tog]=!opt[b.dataset.tog];save();syncButtons();startTrail();});
+
+function resetAll(){
+  for(const b of [...held])release(b,now(),true);
+  bs.clear();total=chatterTotal=pressNo=0;longest={ms:0,b:-1};fastest={ms:Infinity,b:-1};dbl={n:0,last:0};
+  for(const [b,t] of tiles)if(b>4){t.t.remove();tiles.delete(b);}
+  clearLog();paintAllBtns();updBtnStats();updChatter();
+  Object.assign(dr,{done:0,drop:0,brk:0,lastDrop:0,minBreak:Infinity,id:null,won:false});knobTo(6);rail.classList.remove('dropped','won');updDrag();
+  Object.assign(ws,{up:0,down:0,left:0,right:0,zin:0,zout:0,glitch:0,notched:0,smooth:0,lines:0,ev:0,ox:0,oy:0,zoom:1,lastDir:0,lastTs:0,pending:null,step:0});
+  $('wheelpad').style.backgroundPosition='';$('wLast').textContent='–';$('wLastS').textContent='scroll or pinch here';
+  for(const id of ['wDy','wDx','wMode'])$(id).textContent='–';
+  updWheel();
+  Object.assign(mv,{dts:[],dist:0,maxSpd:0,spd:[],peak:0,cur:0,maxTouch:0,stillRes:null});
+  $('mvHz').textContent='–';$('mvHzS').textContent='move in fast circles';$('mvPeak').textContent='–';$('mvPeakS').textContent='highest steady rate';
+  xD.clearRect(0,0,cw,ch);trail.length=0;lastPt.clear();startTrail();
+  $('stillBox').classList.add('hidden');
+  dpiRes.length=0;$('dpiRes').innerHTML='';$('dpiAvg').textContent='–';$('dpiAvgS').textContent='average of your tries';$('dpiCount').textContent='Click to start';
+  arenaIdle();
+  setStatus('Reset. Start clicking.','ok');
+}
+$('btnReset').onclick=resetAll;
+
+$('btnCopy').onclick=async()=>{
+  const btn=b=>{const s=bs.get(b);return bName(b)+': '+(s&&s.n?s.n+' clicks'+(s.chatter?', '+s.chatter+' possible double click fault'+(s.chatter>1?'s':'')+' (fastest '+fmtMs(s.minGap)+')':''):'not tested');};
+  const extra=[...bs.keys()].filter(b=>b>4);
+  const cb=['5','10','30'].filter(d=>best['cps'+d]).map(d=>d+' s: '+best['cps'+d].toFixed(1)+' CPS');
+  const lines=[
+    'Mouse test report · '+new Date().toLocaleString(),
+    'Buttons:',
+    ...[...STD,...extra].map(b=>'  '+btn(b)),
+    'Double-clicks: '+dbl.n+(dbl.n?' (last '+fmtMs(dbl.last)+' apart)':'')+' · fault threshold '+opt.th+' ms',
+    'Drag check: '+dr.done+' completed, '+dr.drop+' dropped, '+dr.brk+' hold breaks',
+    'Scroll: up '+ws.up+', down '+ws.down+', left '+ws.left+', right '+ws.right+', zoom in '+ws.zin+', zoom out '+ws.zout+' · '+$('wType').textContent+' · wheel skips: '+ws.glitch,
+    'Polling rate: '+(mv.peak?fmtN(mv.peak)+' Hz peak':mv.cur?fmtN(mv.cur)+' Hz':'not measured')+(RAW?' (raw updates)':COALESCED?' (coalesced events)':' (frame-limited)'),
+    'Max speed: '+fmtN(mv.maxSpd)+' px/s · distance '+fmtN(mv.dist)+' px',
+    'Hold-still check: '+(mv.stillRes||'not run'),
+    'DPI: '+(dpiRes.length?dpiRes.join(', ')+' (avg '+$('dpiAvg').textContent+', raw input '+(dpiRawOk?'yes':'no')+')':'not measured'),
+    'Best CPS: '+(cb.length?cb.join(', '):'none'),
+    'Browser: '+navigator.userAgent
+  ];
+  try{await navigator.clipboard.writeText(lines.join('\n'));setStatus('Report copied to clipboard.','ok');}
+  catch(e){setStatus('Couldn\'t copy. Your browser blocked clipboard access.','err');}
+};
+// keep button clicks from moving focus around
+document.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault();});
+
+// ---------- start ----------
+syncButtons();paintAllBtns();updBtnStats();updChatter();updWheel();arenaIdle();updDpiRaw();
+if(window.matchMedia&&!window.matchMedia('(any-pointer:fine)').matches)setStatus('No mouse or touchpad detected. Touchscreen taps and movement still work.','warn');
+})();
+</script>
+</body>
+</html>

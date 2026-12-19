@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touchscreen Test</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.mini{padding:4px 9px;font-size:.8rem}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end}
+.tools label{margin-bottom:4px}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice p{margin:0;font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.stat{padding:12px 14px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.stat .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{font-size:1.25rem;color:var(--heading);font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font:700 12px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.err{background:var(--err-soft);color:var(--err)}
+.pill.mute{background:var(--field);color:var(--muted);border:1px solid var(--border)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin:0;align-content:start}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;color:var(--heading);overflow-wrap:anywhere;font-family:"Courier New",monospace;font-weight:700}
+.prog{height:8px;border-radius:99px;background:var(--field);border:1px solid var(--border);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fmts div{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13px}
+.fmts b{display:block;color:var(--heading);font-size:.95rem;margin-bottom:2px}
+.logbox{max-height:300px;overflow:auto;margin-top:12px;border:1px solid var(--border);border-radius:10px}
+table.log{width:100%;border-collapse:collapse;font:13px "Courier New",monospace}
+table.log th{position:sticky;top:0;background:var(--card);text-align:left;font:600 12px system-ui,sans-serif;color:var(--muted);padding:7px 10px;border-bottom:1px solid var(--border)}
+table.log td{padding:5px 10px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--heading)}
+table.log tr:last-child td{border-bottom:0}
+table.log .empty td{color:var(--muted);font-family:system-ui,sans-serif;text-align:center;padding:16px}
+table.log td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;padding:10px 16px;background:var(--card);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13.5px;font-weight:600;color:var(--heading);max-width:calc(100% - 24px)}
+/* touch areas */
+.area{position:relative;height:400px;margin-top:14px;border:2px dashed var(--border);border-radius:12px;background:var(--field);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.area:hover{border-color:var(--accent)}
+.area.live{border-style:solid;border-color:var(--accent)}
+.area canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.area.fs{position:fixed;inset:0;z-index:50;height:auto;margin:0;border:0;border-radius:0}
+.ahint{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;pointer-events:none;text-align:center;padding:20px}
+.ahint b{display:block;font:700 1.3rem/1.3 system-ui,sans-serif;color:var(--heading)}
+.fsbar{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3;display:none;align-items:center;gap:10px;padding:6px 6px 6px 14px;background:var(--card);border:1px solid var(--border);border-radius:99px;box-shadow:0 4px 18px rgba(0,0,0,.18);font-size:13px;font-weight:600;color:var(--heading);white-space:nowrap;pointer-events:none;transition:opacity .2s}
+.fsbar button{pointer-events:auto}
+.fsbar.mid{top:50%;transform:translate(-50%,-50%);flex-direction:column;border-radius:12px;padding:14px 18px;gap:6px;opacity:.94;text-align:center}
+.fsbar.mid b{font:700 1.8rem/1.1 "Courier New",monospace;font-variant-numeric:tabular-nums}
+.fsbar.mid small{color:var(--muted);font-size:12px;font-weight:600}
+.area.fs .fsbar{display:flex}
+.area.touching .fsbar,.area.busy .fsbar{opacity:0}
+.area.touching .fsbar button,.area.busy .fsbar button{pointer-events:none}
+.fingers{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.fingers .pill{min-width:34px;text-align:center}
+/* gestures */
+.gobj{position:absolute;left:50%;top:50%;width:150px;height:110px;transform:translate(-50%,-50%);border:2px solid var(--accent);border-radius:12px;background-color:var(--card);background-image:linear-gradient(var(--accent-soft) 1px,transparent 1px),linear-gradient(90deg,var(--accent-soft) 1px,transparent 1px);background-size:15px 15px;display:grid;place-items:center;text-align:center;font-size:12.5px;font-weight:600;color:var(--accent);pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.gobj b{display:block;font:700 13px "Courier New",monospace;color:var(--heading)}
+.glast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:var(--card);border:1px solid var(--border);font-size:14px;font-weight:700;color:var(--heading);pointer-events:none;white-space:nowrap}
+.glast.on{border-color:var(--ok);color:var(--ok)}
+/* ghost check */
+.gmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;padding:20px}
+.gmsg b{display:block;font:700 1.5rem/1.25 system-ui,sans-serif;color:var(--heading)}
+.gmsg .huge{font:700 3.6rem/1.1 "Courier New",monospace;font-variant-numeric:tabular-nums}
+.gmsg small{display:block;color:var(--muted);font-size:13.5px;margin-top:4px}
+#gh{height:260px}
+:fullscreen{background:var(--field)}
+@media(max-width:640px){section.card{padding:18px 16px}.area{height:340px}#gh{height:220px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <script>if(/[?&]from=fulltest\b/.test(location.search)){(function(a){a.href='../fulltest/index.html';a.lastChild.textContent=' Back to full device test';})(document.currentScript.previousElementSibling);}</script>
+  <header>
+    <h1>Touchscreen Test</h1>
+    <p>Check that your phone, tablet, laptop or monitor touchscreen works everywhere. See how many fingers it tracks at once, find dead zones and unresponsive edges, check tap accuracy and calibration, catch lines that break or wobble, try every gesture and look for ghost touches.</p>
+    <span class="badge-local">runs 100% in your browser · nothing is sent anywhere</span>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Your touchscreen</h2>
+    <div class="grid2">
+      <dl class="kv">
+        <dt>touchscreen</dt><dd id="dTouch">–</dd>
+        <dt>max touch points</dt><dd id="dMax">–</dd>
+        <dt>main input</dt><dd id="dPrimary">–</dd>
+        <dt>all inputs</dt><dd id="dAny">–</dd>
+        <dt>hover</dt><dd id="dHover">–</dd>
+        <dt>input APIs</dt><dd id="dApi">–</dd>
+      </dl>
+      <dl class="kv">
+        <dt>screen</dt><dd id="dScreen">–</dd>
+        <dt>physical pixels</dt><dd id="dPhys">–</dd>
+        <dt>pixel ratio</dt><dd id="dDpr">–</dd>
+        <dt>window</dt><dd id="dView">–</dd>
+        <dt>orientation</dt><dd id="dOrient">–</dd>
+      </dl>
+    </div>
+    <h3 class="sub">Input used on this page</h3>
+    <div class="marks" id="seen" style="margin-top:0"></div>
+    <div class="notice" id="dBox"></div>
+    <div class="row">
+      <button class="ghost" id="btnCopy">Copy report</button>
+      <button class="ghost" id="btnReset">Reset everything</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card" id="s2">
+    <h2><span class="n">2</span> Multi-touch</h2>
+    <p class="hint" style="margin-top:0">Put one finger down, then add more, up to all ten. Every touch gets its own number and color. Watch for touches that vanish, jump or swap numbers while your fingers stay still.</p>
+    <div class="tools" style="margin-top:12px">
+      <div>
+        <label>Show</label>
+        <div class="seg">
+          <button class="ghost mini" data-tog="cross" title="Lines across the whole area through each touch">Crosshairs</button>
+          <button class="ghost mini" data-tog="trails" title="Draw the path of each finger">Trails</button>
+          <button class="ghost mini" data-tog="size" title="Draw each circle at the contact size the screen reports">Contact size</button>
+        </div>
+      </div>
+      <div>
+        <label>Area</label>
+        <div class="seg"><button class="ghost mini" data-fs="mt">Full screen</button></div>
+      </div>
+    </div>
+    <div class="area" id="mt">
+      <canvas id="mtCv"></canvas>
+      <div class="ahint" id="mtHint"><div><b>Put your fingers here</b>as many as you can, at the same time</div></div>
+      <div class="fsbar"><span id="mtFsInfo">0 touching</span><button class="mini fsx">Exit full screen</button></div>
+    </div>
+    <div class="fingers" id="fingers"></div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Touching now</span><b id="mtNow">0</b><small>points on the area</small></div>
+      <div class="stat"><span class="lab">Most at once</span><b id="mtMax">0</b><small id="mtMaxS">touch points</small></div>
+      <div class="stat"><span class="lab">Total touches</span><b id="mtTot">0</b><small>since the start</small></div>
+      <div class="stat"><span class="lab">Sample rate</span><b id="mtHz">–</b><small id="mtHzS">move a finger around</small></div>
+      <div class="stat"><span class="lab">Cancelled touches</span><b id="mtCan">0</b><small id="mtCanS">taken over by the system</small></div>
+    </div>
+    <div class="notice hidden" id="mtBox"></div>
+    <div class="logbox">
+      <table class="log">
+        <thead><tr><th>#</th><th>type</th><th>position</th><th>contact size</th><th>pressure</th><th>tilt / twist</th><th>held</th></tr></thead>
+        <tbody id="mtTable"><tr class="empty"><td colspan="7">Touch the area to see each point here</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="s3">
+    <h2><span class="n">3</span> Dead zones &amp; edges</h2>
+    <p class="hint" style="margin-top:0">Swipe over the grid until every cell turns green. Cells that won't light up, no matter how often you swipe over them, are dead spots. Use <b>full screen</b> to test the whole screen including the edges and corners, where faults are most common.</p>
+    <div class="tools" style="margin-top:12px">
+      <div>
+        <label>Cell size</label>
+        <div class="seg" role="group" aria-label="Cell size">
+          <button class="ghost mini" data-opt="cell" data-v="l">Large</button>
+          <button class="ghost mini" data-opt="cell" data-v="m">Medium</button>
+          <button class="ghost mini" data-opt="cell" data-v="s">Small</button>
+        </div>
+      </div>
+      <div>
+        <label>Options</label>
+        <div class="seg">
+          <button class="ghost mini" data-tog="miss" title="Color cells that haven't been touched yet">Highlight missed cells</button>
+          <button class="ghost mini" id="btnCovReset">Reset grid</button>
+        </div>
+      </div>
+      <div>
+        <label>Area</label>
+        <div class="seg"><button data-fs="cov" class="mini">Full screen (recommended)</button></div>
+      </div>
+    </div>
+    <div class="area" id="cov">
+      <canvas id="covCv"></canvas>
+      <div class="fsbar mid"><b id="covFsPct">0%</b><small id="covFsLeft">swipe over every cell</small><button class="mini fsx">Exit full screen</button></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Covered</span><b id="covPct">0%</b><div class="prog"><i id="covProg"></i></div></div>
+      <div class="stat"><span class="lab">Cells left</span><b id="covLeft">–</b><small id="covLeftS">of all cells</small></div>
+      <div class="stat"><span class="lab">Edge cells</span><b id="covEdge">–</b><small>outer ring of the grid</small></div>
+      <div class="stat"><span class="lab">Time</span><b id="covTime">–</b><small id="covTimeS">starts at first touch</small></div>
+    </div>
+    <div class="notice hidden" id="covBox"></div>
+  </section>
+
+  <section class="card" id="s4">
+    <h2><span class="n">4</span> Tap accuracy &amp; calibration</h2>
+    <p class="hint" style="margin-top:0">Tap the exact center of each target, including the ones in the corners and along the edges. Taps that keep landing off to the same side mean the screen needs calibrating. A stylus gives the most precise result, since a fingertip covers several millimetres.</p>
+    <div class="tools" style="margin-top:12px">
+      <div>
+        <label>Area</label>
+        <div class="seg"><button class="ghost mini" data-fs="acc">Full screen</button><button class="ghost mini" id="btnAccRestart">Restart</button></div>
+      </div>
+    </div>
+    <div class="area" id="acc">
+      <canvas id="accCv"></canvas>
+      <div class="ahint" id="accHint"></div>
+      <div class="fsbar"><span id="accFsInfo">Tap to start</span><button class="mini fsx">Exit full screen</button></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Targets</span><b id="accN">0 / 13</b><small id="accNS">tap to start</small></div>
+      <div class="stat"><span class="lab">Average miss</span><b id="accAvg">–</b><small id="accAvgS">distance from center</small></div>
+      <div class="stat"><span class="lab">Systematic offset</span><b id="accOff">–</b><small id="accOffS">average direction of misses</small></div>
+      <div class="stat"><span class="lab">Worst spot</span><b id="accWorst">–</b><small id="accWorstS">largest miss</small></div>
+    </div>
+    <div class="notice hidden" id="accBox"></div>
+  </section>
+
+  <section class="card" id="s5">
+    <h2><span class="n">5</span> Drawing, swipes &amp; straight lines</h2>
+    <p class="hint" style="margin-top:0">Draw long, slow strokes in every direction. A stroke that breaks by itself means the screen lost contact with your finger. To check linearity, draw straight lines along a ruler (or the guides): a good screen gives a clean line, a poor one adds zigzags, often on diagonals.</p>
+    <div class="tools" style="margin-top:12px">
+      <div>
+        <label>Guides</label>
+        <div class="seg" role="group" aria-label="Guides">
+          <button class="ghost mini" data-opt="guide" data-v="none">None</button>
+          <button class="ghost mini" data-opt="guide" data-v="lines">Lines</button>
+          <button class="ghost mini" data-opt="guide" data-v="grid">Grid</button>
+        </div>
+      </div>
+      <div>
+        <label>Area</label>
+        <div class="seg"><button class="ghost mini" data-fs="dw">Full screen</button><button class="ghost mini" id="btnDwClear">Clear drawing</button></div>
+      </div>
+    </div>
+    <div class="area" id="dw">
+      <canvas id="dwGuide"></canvas>
+      <canvas id="dwInk"></canvas>
+      <div class="ahint" id="dwHint"><div><b>Draw here</b>with a finger or a stylus</div></div>
+      <div class="fsbar"><span id="dwFsInfo">Draw anywhere</span><button class="mini ghost" id="btnDwClear2">Clear</button><button class="mini fsx">Exit full screen</button></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Strokes</span><b id="dwN">0</b><small id="dwNS">lines drawn</small></div>
+      <div class="stat"><span class="lab">Broken strokes</span><b id="dwBr">0</b><small id="dwBrS">contact lost mid-stroke</small></div>
+      <div class="stat"><span class="lab">Line wobble</span><b id="dwLine">–</b><small id="dwLineS">draw a straight line</small></div>
+      <div class="stat"><span class="lab">Sample rate</span><b id="dwHz">–</b><small id="dwHzS">while drawing</small></div>
+      <div class="stat"><span class="lab">Pressure</span><b id="dwPr">–</b><small id="dwPrS">try a stylus too</small></div>
+    </div>
+    <div class="notice hidden" id="dwBox"></div>
+  </section>
+
+  <section class="card" id="s6">
+    <h2><span class="n">6</span> Gestures</h2>
+    <p class="hint" style="margin-top:0">Try every gesture in the box. Drag the card with one finger, pinch it with two to resize it and twist two fingers to rotate it. Each gesture is ticked off once it's recognised.</p>
+    <div class="tools" style="margin-top:12px">
+      <div>
+        <label>Area</label>
+        <div class="seg"><button class="ghost mini" data-fs="gs">Full screen</button><button class="ghost mini" id="btnGsReset">Reset card</button></div>
+      </div>
+    </div>
+    <div class="area" id="gs">
+      <div class="gobj" id="gObj"><div>Drag, pinch &amp; rotate me<b id="gObjS">100% · 0°</b></div></div>
+      <div class="glast" id="gLast">Try a gesture</div>
+      <div class="fsbar"><span>Gestures</span><button class="mini fsx">Exit full screen</button></div>
+    </div>
+    <div class="marks" id="gPills"></div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Gestures recognised</span><b id="gN">0 / 15</b><div class="prog"><i id="gProg"></i></div></div>
+      <div class="stat"><span class="lab">Pinch range</span><b id="gPinch">–</b><small>smallest → largest</small></div>
+      <div class="stat"><span class="lab">Largest rotation</span><b id="gRot">–</b><small>in one gesture</small></div>
+    </div>
+  </section>
+
+  <section class="card" id="s7">
+    <h2><span class="n">7</span> Ghost touch check</h2>
+    <p class="hint" style="margin-top:0">A faulty touchscreen can register touches nobody made: apps open by themselves or the keyboard types on its own. Press start, take your hands off the screen and wait. Every touch reported while nobody is touching is a ghost touch, and its spot is shown on the map.</p>
+    <div class="tools" style="margin-top:12px">
+      <div>
+        <label>Duration</label>
+        <div class="seg" role="group" aria-label="Duration">
+          <button class="ghost mini" data-opt="ghostDur" data-v="10">10 s</button>
+          <button class="ghost mini" data-opt="ghostDur" data-v="30">30 s</button>
+          <button class="ghost mini" data-opt="ghostDur" data-v="60">60 s</button>
+        </div>
+      </div>
+      <div>
+        <label>Options</label>
+        <div class="seg"><button class="ghost mini" data-tog="ghostFs" title="Fill the whole screen while checking, so every spot is covered">Full screen</button></div>
+      </div>
+    </div>
+    <div class="area" id="gh">
+      <canvas id="ghCv"></canvas>
+      <div class="gmsg" id="ghMsg"></div>
+      <div class="fsbar"><span id="ghFsInfo">Hands off the screen</span><button class="mini ghx">Cancel check</button></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="lab">Ghost touches</span><b id="ghN">–</b><small id="ghNS">not checked yet</small></div>
+      <div class="stat"><span class="lab">Ghost movement</span><b id="ghMv">–</b><small>reports while untouched</small></div>
+      <div class="stat"><span class="lab">Last result</span><b id="ghRes">–</b><small id="ghResS">run the check</small></div>
+    </div>
+    <div class="row"><button id="btnGhost">Start ghost touch check</button></div>
+    <div class="notice hidden" id="ghBox"></div>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> How the touchscreen test works</h2>
+    <p>Every touch is read by your browser as it happens. Nothing is recorded, saved or uploaded: close the tab and it's gone (only your options are kept on this device). It works on phones, tablets, touchscreen laptops, 2-in-1s, touch monitors and drawing tablets, with fingers or a stylus. A mouse works too, so you can try the page on any computer.</p>
+    <h3>What the tests tell you</h3>
+    <div class="fmts">
+      <div><b>Touch points</b>How many fingers the screen tracks at once. Phones and tablets usually do 5–10, touch laptops 10. Fewer than the screen reports can mean a fault or a driver limit.</div>
+      <div><b>Dead zone</b>A spot that never responds. Usually a cracked or damaged digitizer, a loose ribbon cable after a repair, or a screen protector that's lifting at the edge.</div>
+      <div><b>Calibration</b>Taps that land a few pixels off to the same side every time. On Windows it can be fixed with calibration; on phones it usually means a cheap replacement screen.</div>
+      <div><b>Broken strokes</b>A line that splits while your finger keeps moving. Typical of dirty screens, poor grounding (try holding the device or plugging in the charger) or a failing controller.</div>
+      <div><b>Wobble</b>Zigzags in a straight line drawn along a ruler. Cheap or worn digitizers often wobble on slow diagonal lines.</div>
+      <div><b>Ghost touches</b>Touches nobody made. Moisture, a faulty charger, pressure on the frame, a bad protector or a failing screen can all cause them.</div>
+    </div>
+
+    <h3>Something doesn't work?</h3>
+    <ul>
+      <li><b>"No touchscreen detected" on a touch laptop:</b> on Windows open Device Manager → Human Interface Devices and make sure <b>HID-compliant touch screen</b> is enabled. On Linux, check that touch works outside the browser first.</li>
+      <li><b>Only one finger at a time works:</b> some browsers turn off multi-touch. On Firefox for Windows check <b>dom.w3c_touch_events.enabled</b> in about:config, and update the touch or chipset driver.</li>
+      <li><b>Touches get cancelled near the edges:</b> that's the system taking over for edge swipes (back, home, notifications) or palm rejection. Full screen helps but can't turn it off completely.</li>
+      <li><b>Ghost touches or broken strokes only while charging:</b> a cheap or faulty charger can add electrical noise. Test again on battery or with the original charger.</li>
+      <li><b>Taps land in the wrong place on Windows:</b> search for <b>Calibrate the screen for pen or touch input</b>, or choose <b>Reset</b> there if a bad calibration was saved before.</li>
+      <li><b>The whole screen ignores touch:</b> clean it, take off any gloves and remove a thick screen protector. Restart the device: a frozen touch controller is often fixed by a reboot.</li>
+    </ul>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li>Browsers only see touches inside the page. The status bar, browser toolbar and the system's own edge areas can't be tested from a web page.</li>
+      <li>Full screen isn't available on iPhone browsers. The tests fill the window instead; turn the phone sideways and scroll the toolbar away for the most space.</li>
+      <li>Most touchscreens don't measure pressure. A fixed value like 0.5 means pressure isn't supported; a stylus with pressure shows values that change as you press.</li>
+      <li>The sample rate is how often the screen reports a moving finger. 60 Hz is common, many phones do 120–240 Hz or more. Some browsers cap it at the display's refresh rate.</li>
+    </ul>
+  </section>
+
+  <footer>Touchscreen Test · static page, works offline once saved</footer>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const fmtMs=ms=>!isFinite(ms)?'–':ms<1000?Math.round(ms)+' ms':(ms/1000).toFixed(1)+' s';
+const fmtN=n=>Math.round(n).toLocaleString();
+const fmtPx=n=>(Math.round(n*10)/10).toString()+' px';
+const sgn=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n));
+const now=()=>performance.now();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1];};
+const COALESCED=window.PointerEvent&&'getCoalescedEvents' in PointerEvent.prototype;
+const coalesced=e=>{const l=COALESCED?e.getCoalescedEvents():[];return l.length?l:[e];};
+
+// ---------- options ----------
+const opt={cross:true,trails:true,size:true,miss:false,cell:'m',guide:'lines',ghostDur:'10',ghostFs:true};
+try{Object.assign(opt,JSON.parse(localStorage.getItem('touchtest.opt')||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem('touchtest.opt',JSON.stringify(opt));}catch(e){}};
+
+function setStatus(t,c){const s=$('status');s.className='status'+(c?' '+c:'');s.textContent=t;}
+let toastT=0;
+const fsElem=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function toast(t){const b=$('toast'),host=fsElem()||document.body;if(b.parentNode!==host)host.append(b);b.textContent=t;b.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>b.classList.add('hidden'),3500);}
+function notice(box,cls,title,text,pills){
+  box.className='notice'+(cls?' '+cls:'');box.innerHTML='';
+  if(title)box.append(el('h3',null,title));
+  if(text)box.append(el('p',null,text));
+  if(pills&&pills.length){const m=el('div','marks');for(const [t,c] of pills)m.append(el('span','pill '+(c||''),t));box.append(m);}
+}
+
+// ---------- colors ----------
+const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const EXTRA=['#8b5cf6','#ec4899','#06b6d4','#84cc16','#f97316','#64748b'];
+let COL={},PAL=[];
+function loadColors(){
+  for(const k of ['accent','ok','warn','err','border','muted','heading','card','field'])COL[k]=cssVar('--'+k);
+  PAL=[COL.accent,COL.ok,COL.warn,COL.err,...EXTRA];
+}
+loadColors();
+
+// ---------- canvas helper ----------
+const RO=window.ResizeObserver;
+function makeCv(cv,onSize){
+  const st={cv,x:cv.getContext('2d'),w:0,h:0};
+  st.fit=()=>{
+    const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+    if(!r.width||!r.height)return;
+    if(Math.round(r.width)===Math.round(st.w)&&Math.round(r.height)===Math.round(st.h))return;
+    st.w=r.width;st.h=r.height;
+    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+    st.x.setTransform(dpr,0,0,dpr,0,0);
+    if(onSize)onSize(st);
+  };
+  st.pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  st.fit();
+  if(RO)new RO(st.fit).observe(cv);else window.addEventListener('resize',st.fit);
+  return st;
+}
+// stop scrolling / zooming on touch areas (older Safari ignores touch-action)
+document.querySelectorAll('.area').forEach(a=>{
+  a.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+  a.addEventListener('contextmenu',e=>e.preventDefault());
+  a.addEventListener('dblclick',e=>e.preventDefault());
+});
+// buttons inside an area shouldn't count as touches
+document.querySelectorAll('.area button').forEach(b=>b.addEventListener('pointerdown',e=>e.stopPropagation()));
+
+// ---------- full screen ----------
+let fsEl=null,usedFs=false;
+async function enterFs(a){
+  if(fsEl)leaveFs();
+  fsEl=a;usedFs=false;a.classList.add('fs');document.body.style.overflow='hidden';
+  const req=a.requestFullscreen||a.webkitRequestFullscreen;
+  if(req){try{const p=req.call(a,{navigationUI:'hide'});if(p&&p.then)await p;usedFs=fsElem()===a;}catch(e){}}
+  if(fsEl===a)a.dispatchEvent(new Event('fschange'));
+}
+function leaveFs(){
+  if(!fsEl)return;
+  const a=fsEl;fsEl=null;a.classList.remove('fs');document.body.style.overflow='';
+  if(fsElem()===a){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f){const p=f.call(document);if(p&&p.catch)p.catch(()=>{});}}
+  const t=$('toast');if(t.parentNode!==document.body)document.body.append(t);
+  a.dispatchEvent(new Event('fschange'));
+}
+function onFsChange(){if(fsEl&&usedFs&&fsElem()!==fsEl)leaveFs();}
+document.addEventListener('fullscreenchange',onFsChange);
+document.addEventListener('webkitfullscreenchange',onFsChange);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fsEl)leaveFs();});
+document.querySelectorAll('.fsx').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();leaveFs();}));
+document.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>enterFs($(b.dataset.fs))));
+const FS_OK=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+
+// wake lock (keeps the screen on during the ghost check)
+let wl=null;
+async function wake(on){
+  try{
+    if(on&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}
+    else if(!on&&wl){const w=wl;wl=null;await w.release();}
+  }catch(e){}
+}
+
+// ======================================================================
+// 1. detection
+// ======================================================================
+const MTP=navigator.maxTouchPoints||navigator.msMaxTouchPoints||0;
+const HAS_TE='ontouchstart' in window||!!window.TouchEvent;
+const mm=q=>!!(window.matchMedia&&matchMedia(q).matches);
+const hasTouch=()=>MTP>0||mm('(any-pointer:coarse)');
+const seen=new Set();
+const SEEN=[['touch','Touch'],['pen','Stylus / pen'],['mouse','Mouse / touchpad']];
+const seenPills={};
+for(const [k,t] of SEEN){const p=el('span','pill mute',t);seenPills[k]=p;$('seen').append(p);}
+function detect(){
+  const dpr=window.devicePixelRatio||1;
+  $('dTouch').textContent=hasTouch()?'yes':seen.has('touch')?'yes (seen)':'not detected';
+  $('dTouch').style.color=hasTouch()||seen.has('touch')?'var(--ok)':'var(--warn)';
+  $('dMax').textContent=MTP?MTP+' at once':'–';
+  $('dPrimary').textContent=mm('(pointer:coarse)')?'touch (coarse)':mm('(pointer:fine)')?'mouse, touchpad or pen (fine)':'none';
+  const any=[];if(mm('(any-pointer:coarse)'))any.push('touch');if(mm('(any-pointer:fine)'))any.push('precise pointer');
+  $('dAny').textContent=any.length?any.join(' + '):'–';
+  $('dHover').textContent=mm('(any-hover:hover)')?'yes':'no';
+  $('dApi').textContent=[window.PointerEvent?'Pointer Events':null,HAS_TE?'Touch Events':null].filter(Boolean).join(' · ')||'none';
+  $('dScreen').textContent=screen.width+' × '+screen.height+' px';
+  $('dPhys').textContent=Math.round(screen.width*dpr)+' × '+Math.round(screen.height*dpr);
+  $('dDpr').textContent=(Math.round(dpr*100)/100)+'×';
+  $('dView').textContent=innerWidth+' × '+innerHeight+' px';
+  $('dOrient').textContent=(screen.orientation&&screen.orientation.type)||(innerWidth>innerHeight?'landscape':'portrait');
+  for(const [k,t] of SEEN){seenPills[k].className='pill '+(seen.has(k)?'ok':'mute');seenPills[k].textContent=t+(seen.has(k)?' ✓':'');}
+  const box=$('dBox');
+  if(!window.PointerEvent)notice(box,'err','This browser is too old','It doesn\'t support Pointer Events, which this test needs. Update the browser or try Chrome, Edge, Firefox or Safari.');
+  else if(seen.has('touch'))notice(box,'ok','Touch is working','Your screen sent touch input'+(MTP?' and says it supports up to '+MTP+' touch point'+(MTP>1?'s':'')+' at once':'')+'. Work through the tests below to check it fully.');
+  else if(hasTouch())notice(box,'ok','Touchscreen detected',(MTP?'Your device reports support for up to '+MTP+' touch point'+(MTP>1?'s':'')+' at once. ':'')+'Touch the multi-touch area below to start.');
+  else notice(box,'warn','No touchscreen detected','The browser doesn\'t report a touchscreen. If your device has one, it may be switched off in the system settings or drivers (see the tips at the bottom). You can still try every test with a mouse.');
+}
+window.addEventListener('pointerdown',e=>{
+  const t=e.pointerType||'mouse';
+  if(!seen.has(t)){seen.add(t);detect();}
+},true);
+window.addEventListener('resize',()=>detect());
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',detect);
+
+// ======================================================================
+// 2. multi-touch
+// ======================================================================
+const mtA=$('mt');
+let mtCv;
+const mtP=new Map(),mtFade=[];
+const mtS={max:0,total:0,cancel:0,dts:[],lastCancel:null};
+let mtRaf=0;
+function mtDirty(){if(!mtRaf)mtRaf=requestAnimationFrame(mtDraw);}
+mtCv=makeCv($('mtCv'),()=>mtDirty());
+const fingerN=Math.min(10,Math.max(5,MTP||10));
+const fpills=[];
+for(let i=1;i<=fingerN;i++){const p=el('span','pill mute',String(i));p.title=i+' finger'+(i>1?'s':'')+' at once';fpills.push(p);$('fingers').append(p);}
+function freeLabel(){const used=new Set([...mtP.values()].map(p=>p.n));let n=1;while(used.has(n))n++;return n;}
+function mtRead(p,e){p.w=e.width||0;p.h=e.height||0;p.pr=e.pressure;p.tx=e.tiltX||0;p.ty=e.tiltY||0;p.tw=e.twist||0;}
+mtA.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();
+  try{mtA.setPointerCapture(e.pointerId);}catch(_){}
+  const [x,y]=mtCv.pos(e),n=freeLabel();
+  const p={id:e.pointerId,n,c:PAL[(n-1)%PAL.length],type:e.pointerType,x,y,trail:[[x,y]],t0:now(),lt:e.timeStamp};
+  mtRead(p,e);
+  mtP.set(e.pointerId,p);mtS.total++;mtS.max=Math.max(mtS.max,mtP.size);
+  $('mtHint').classList.add('hidden');mtA.classList.add('live','touching');
+  mtDirty();
+});
+mtA.addEventListener('pointermove',e=>{
+  const p=mtP.get(e.pointerId);if(!p)return;
+  const r=mtCv.cv.getBoundingClientRect();
+  for(const c of coalesced(e)){
+    const ts=c.timeStamp||e.timeStamp,x=c.clientX-r.left,y=c.clientY-r.top;
+    if(x===p.x&&y===p.y)continue;
+    if(p.lt&&ts>p.lt){const dt=ts-p.lt;if(dt<50){mtS.dts.push(dt);if(mtS.dts.length>150)mtS.dts.shift();}}
+    p.lt=ts;p.x=x;p.y=y;
+    p.trail.push([x,y]);if(p.trail.length>800)p.trail.shift();
+  }
+  mtRead(p,e);mtDirty();
+});
+function mtEnd(e){
+  const p=mtP.get(e.pointerId);if(!p)return;
+  if(e.type==='pointercancel'){mtS.cancel++;mtS.lastCancel={x:p.x,y:p.y};}
+  mtP.delete(e.pointerId);
+  if(opt.trails&&p.trail.length>1)mtFade.push({pts:p.trail,c:p.c,t:now()});
+  if(!mtP.size)mtA.classList.remove('touching');
+  mtDirty();
+}
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])mtA.addEventListener(ev,mtEnd);
+function path(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.stroke();}
+function mtDraw(){
+  mtRaf=0;const g=mtCv.x,w=mtCv.w,h=mtCv.h,t=now();
+  g.clearRect(0,0,w,h);
+  for(let i=mtFade.length-1;i>=0;i--){const f=mtFade[i],a=1-(t-f.t)/1500;if(a<=0){mtFade.splice(i,1);continue;}g.globalAlpha=a*.55;path(g,f.pts,f.c,3);}
+  g.globalAlpha=1;
+  const pts=[...mtP.values()].sort((a,b)=>a.n-b.n);
+  if(opt.cross){g.lineWidth=1;g.globalAlpha=.45;for(const p of pts){g.strokeStyle=p.c;g.beginPath();g.moveTo(0,Math.round(p.y)+.5);g.lineTo(w,Math.round(p.y)+.5);g.moveTo(Math.round(p.x)+.5,0);g.lineTo(Math.round(p.x)+.5,h);g.stroke();}g.globalAlpha=1;}
+  if(opt.trails){g.globalAlpha=.85;for(const p of pts)if(p.trail.length>1)path(g,p.trail,p.c,3);g.globalAlpha=1;}
+  if(pts.length>=2){
+    g.setLineDash([6,6]);g.lineWidth=1.5;g.strokeStyle=COL.muted;g.beginPath();
+    pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));
+    if(pts.length>2)g.closePath();
+    g.stroke();g.setLineDash([]);
+    const a=pts[0],b=pts[1],d=Math.hypot(b.x-a.x,b.y-a.y),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+    const txt=fmtN(d)+' px · '+Math.round(ang)+'°';
+    g.font='700 13px "Courier New",monospace';
+    const tw=g.measureText(txt).width,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    g.fillStyle=COL.card;g.fillRect(mx-tw/2-6,my-11,tw+12,22);
+    g.fillStyle=COL.heading;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,mx,my);
+  }
+  for(const p of pts){
+    const r=opt.size&&p.w>1?Math.max(12,Math.max(p.w,p.h)/2):34;
+    g.globalAlpha=.18;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,r,0,Math.PI*2);g.fill();
+    g.globalAlpha=1;g.strokeStyle=p.c;g.lineWidth=2.5;g.stroke();
+    g.fillStyle=p.c;g.font='700 16px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillText(String(p.n),p.x,p.y-r-14<10?p.y+r+14:p.y-r-14);
+    if(opt.size&&p.w>1){g.font='600 11px "Courier New",monospace';g.fillStyle=COL.muted;g.fillText(Math.round(p.w)+'×'+Math.round(p.h),p.x,p.y+(p.y+r+30>h?-r-30:r+28));}
+  }
+  if(pts.length){g.font='700 14px system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=COL.heading;g.fillText(pts.length+' touching',12,10);}
+  mtUpd();
+  if(mtFade.length||mtP.size)mtDirty();
+}
+let mtTblT=0;
+function mtUpd(){
+  const n=mtP.size;
+  $('mtNow').textContent=n;
+  $('mtMax').textContent=mtS.max;
+  $('mtMaxS').textContent=MTP?'of '+MTP+' supported':'touch points';
+  $('mtMax').style.color=MTP&&mtS.max>=MTP?'var(--ok)':'';
+  $('mtTot').textContent=mtS.total;
+  $('mtFsInfo').textContent=n+' touching · most '+mtS.max;
+  if(mtS.dts.length>=15){
+    const hz=1000/median(mtS.dts.slice(-90));
+    $('mtHz').textContent=fmtN(hz)+' Hz';$('mtHzS').textContent=COALESCED?'touch reports while moving':'may be capped at refresh rate';
+  }
+  $('mtCan').textContent=mtS.cancel;$('mtCan').style.color=mtS.cancel?'var(--warn)':'';
+  fpills.forEach((p,i)=>{const k=i+1;p.className='pill '+(n>=k?'':mtS.max>=k?'ok':'mute');});
+  const box=$('mtBox');
+  if(!mtS.total)box.classList.add('hidden');
+  else{
+    let cls='',title,text;
+    if(MTP&&mtS.max>=MTP){cls='ok';title='All '+MTP+' touch points work';text='The screen tracked '+mtS.max+' touches at the same time, as many as it says it supports.';}
+    else{title='Most at once: '+mtS.max+(MTP?' of '+MTP:'');text=MTP>1?'Put more fingers down at the same time to test all '+MTP+' points. If some never appear, the screen or its driver tracks fewer than it claims.':'Put several fingers down at once to see how many the screen can track.';}
+    if(mtS.cancel){cls='warn';text+=' '+mtS.cancel+' touch'+(mtS.cancel>1?'es were':' was')+' cancelled: the system took over (an edge swipe, palm rejection or a system gesture like a three-finger screenshot). If it happens in the middle of the area with normal touches, the screen lost the contact.';}
+    notice(box,cls,title,text);
+  }
+  const t=now();if(t-mtTblT<100&&n)return;mtTblT=t;
+  const body=$('mtTable');body.innerHTML='';
+  if(!n){body.innerHTML='<tr class="empty"><td colspan="7">Touch the area to see each point here</td></tr>';return;}
+  for(const p of [...mtP.values()].sort((a,b)=>a.n-b.n)){
+    const tr=el('tr'),c0=el('td');const dot=el('i');dot.style.background=p.c;c0.append(dot,String(p.n));
+    const press=p.type==='mouse'?'–':p.pr==null?'–':p.pr.toFixed(2);
+    const tilt=p.type==='pen'?p.tx+'° / '+p.ty+'°'+(p.tw?' · '+p.tw+'°':''):'–';
+    tr.append(c0,el('td',null,p.type),el('td',null,Math.round(p.x)+', '+Math.round(p.y)),el('td',null,p.w>1?Math.round(p.w)+' × '+Math.round(p.h)+' px':'not reported'),el('td',null,press),el('td',null,tilt),el('td',null,fmtMs(t-p.t0)));
+    body.append(tr);
+  }
+}
+
+// ======================================================================
+// 3. coverage
+// ======================================================================
+const covA=$('cov');
+const CELL={l:72,m:44,s:28};
+const C={cols:0,rows:0,cw:1,ch:1,hit:new Uint8Array(0),n:0,tot:0,edgeTot:0,edgeHit:0,t0:0,tEnd:0,done:false,last:new Map(),fs:false};
+let covRaf=0,covCv;
+function covDirty(){if(!covRaf)covRaf=requestAnimationFrame(covDraw);}
+function covReset(cols,rows){
+  C.cols=cols;C.rows=rows;C.cw=covCv.w/cols;C.ch=covCv.h/rows;
+  C.hit=new Uint8Array(cols*rows);C.n=0;C.tot=cols*rows;C.edgeTot=C.tot-Math.max(0,cols-2)*Math.max(0,rows-2);C.edgeHit=0;
+  C.t0=0;C.tEnd=0;C.done=false;C.fs=covA.classList.contains('fs');
+  covDirty();covUpd();
+}
+function covLayout(force){
+  if(!covCv||!covCv.w)return;
+  const size=CELL[opt.cell]||44,cols=Math.max(2,Math.round(covCv.w/size)),rows=Math.max(2,Math.round(covCv.h/size));
+  if(!force&&cols===C.cols&&rows===C.rows){C.cw=covCv.w/cols;C.ch=covCv.h/rows;covDirty();return;}
+  const had=C.n>0&&!C.done&&!force;
+  covReset(cols,rows);
+  if(had)toast('The test area changed size, so the grid was reset.');
+}
+covCv=makeCv($('covCv'),()=>covLayout());
+covLayout(true);
+function mark(x,y){
+  const c=clamp(Math.floor(x/C.cw),0,C.cols-1),r=clamp(Math.floor(y/C.ch),0,C.rows-1),i=r*C.cols+c;
+  if(C.hit[i])return;
+  C.hit[i]=1;C.n++;
+  if(r===0||c===0||r===C.rows-1||c===C.cols-1)C.edgeHit++;
+  if(C.n>=C.tot&&!C.done){C.done=true;C.tEnd=now();toast('Every cell responded ✓');}
+}
+function covAt(id,x,y){
+  if(!C.t0)C.t0=now();
+  const l=C.last.get(id);
+  if(l){
+    const d=Math.hypot(x-l[0],y-l[1]),maxGap=3.5*Math.max(C.cw,C.ch);
+    if(d<=maxGap){const steps=Math.ceil(d/(Math.min(C.cw,C.ch)*.4));for(let k=1;k<steps;k++)mark(l[0]+(x-l[0])*k/steps,l[1]+(y-l[1])*k/steps);}
+  }
+  mark(x,y);C.last.set(id,[x,y]);
+}
+covA.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();
+  try{covA.setPointerCapture(e.pointerId);}catch(_){}
+  C.last.delete(e.pointerId);
+  const [x,y]=covCv.pos(e);covAt(e.pointerId,x,y);
+  covA.classList.add('live','touching');covDirty();covUpd();
+});
+covA.addEventListener('pointermove',e=>{
+  if(!C.last.has(e.pointerId))return;
+  const r=covCv.cv.getBoundingClientRect();
+  for(const c of coalesced(e))covAt(e.pointerId,c.clientX-r.left,c.clientY-r.top);
+  covDirty();covUpd();
+});
+function covEnd(e){if(!C.last.delete(e.pointerId))return;if(!C.last.size)covA.classList.remove('touching');covDirty();covUpd();}
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])covA.addEventListener(ev,covEnd);
+function covDraw(){
+  covRaf=0;const g=covCv.x,w=covCv.w,h=covCv.h,{cols,rows,cw,ch}=C;
+  g.clearRect(0,0,w,h);
+  const miss=!C.done&&(opt.miss||(C.n&&C.n/C.tot>=.9));
+  g.globalAlpha=.34;g.fillStyle=COL.ok;
+  for(let i=0;i<C.tot;i++)if(C.hit[i])g.fillRect((i%cols)*cw,Math.floor(i/cols)*ch,cw,ch);
+  if(miss){g.globalAlpha=.3;g.fillStyle=COL.warn;for(let i=0;i<C.tot;i++)if(!C.hit[i])g.fillRect((i%cols)*cw,Math.floor(i/cols)*ch,cw,ch);}
+  g.globalAlpha=1;g.strokeStyle=COL.border;g.lineWidth=1;g.beginPath();
+  for(let c=1;c<cols;c++){const x=Math.round(c*cw)+.5;g.moveTo(x,0);g.lineTo(x,h);}
+  for(let r=1;r<rows;r++){const y=Math.round(r*ch)+.5;g.moveTo(0,y);g.lineTo(w,y);}
+  g.stroke();
+  g.fillStyle=COL.accent;
+  for(const [x,y] of C.last.values()){g.beginPath();g.arc(x,y,8,0,Math.PI*2);g.fill();}
+  if(!C.n){g.fillStyle=COL.muted;g.font='600 14px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+    if(!covA.classList.contains('fs')){g.fillStyle=COL.card;g.fillRect(w/2-130,h/2-18,260,36);g.fillStyle=COL.muted;g.fillText('Swipe over every cell',w/2,h/2);}}
+}
+function covUpd(){
+  const pct=C.tot?C.n/C.tot*100:0,ps=pct>=99.95?'100%':pct.toFixed(pct<10?1:0)+'%';
+  $('covPct').textContent=ps;$('covProg').style.width=pct+'%';
+  $('covPct').style.color=C.done?'var(--ok)':'';
+  $('covLeft').textContent=fmtN(C.tot-C.n);$('covLeftS').textContent='of '+fmtN(C.tot)+' cells ('+C.cols+' × '+C.rows+')';
+  $('covEdge').textContent=C.edgeHit+' / '+C.edgeTot;$('covEdge').style.color=C.edgeTot&&C.edgeHit>=C.edgeTot?'var(--ok)':'';
+  $('covFsPct').textContent=ps;
+  $('covFsLeft').textContent=C.done?'every cell responded ✓':fmtN(C.tot-C.n)+' cells left';
+  const box=$('covBox');
+  if(C.done)notice(box,'ok','Every cell responded','The whole '+(C.fs?'screen':'test area')+' registered touch'+(C.t0?' in '+fmtMs(C.tEnd-C.t0):'')+'. '+(C.fs?'No dead zones found.':'Run it in full screen to check the edges of the whole screen too.'));
+  else if(C.n&&pct>=90)notice(box,'warn',fmtN(C.tot-C.n)+' cell'+(C.tot-C.n>1?'s':'')+' left','The missing cells are highlighted in orange. Swipe slowly over them a few times. A spot that never lights up is a dead zone: usually a damaged digitizer, a loose connector or a screen protector lifting at that spot.');
+  else box.classList.add('hidden');
+}
+setInterval(()=>{
+  if(!C.t0){$('covTime').textContent='–';return;}
+  $('covTime').textContent=fmtMs((C.done?C.tEnd:now())-C.t0);
+  $('covTimeS').textContent=C.done?'to cover everything':'so far';
+},250);
+covA.addEventListener('fschange',()=>{covCv.fit();covLayout(true);});
+$('btnCovReset').onclick=()=>{covLayout(true);covUpd();};
+
+// ======================================================================
+// 4. tap accuracy
+// ======================================================================
+const accA=$('acc');
+const ACCP=[[0,0],[.5,0],[1,0],[0,.5],[.5,.5],[1,.5],[0,1],[.5,1],[1,1],[.25,.25],[.75,.25],[.25,.75],[.75,.75]];
+const A={state:'idle',order:[],i:0,res:[],lock:0,fs:false};
+const INSET=26;
+let accRaf=0,accCv;
+function accDirty(){if(!accRaf)accRaf=requestAnimationFrame(accDraw);}
+accCv=makeCv($('accCv'),()=>accDirty());
+const tpos=k=>{const [fx,fy]=ACCP[k];return [INSET+fx*(accCv.w-2*INSET),INSET+fy*(accCv.h-2*INSET)];};
+function spotName(k){
+  const [fx,fy]=ACCP[k];
+  if(fx===.5&&fy===.5)return 'center';
+  const v=fy===0?'top':fy===1?'bottom':fy===.5?'':fy<.5?'upper':'lower';
+  const hz=fx===0?'left':fx===1?'right':fx===.5?(v?'middle':'center'):fx<.5?'left':'right';
+  if(fy===.5)return hz+' edge';
+  if(fx===.5)return v+' edge';
+  return (v+' '+hz).trim()+(fx%1===0&&fy%1===0?' corner':'');
+}
+function accIdle(){
+  A.state='idle';A.res=[];A.i=0;accA.classList.remove('live','busy');
+  const h=$('accHint');h.classList.remove('hidden');h.innerHTML='<div><b>Tap here to start</b>then tap the center of each of the 13 targets</div>';
+  $('accFsInfo').textContent='Tap anywhere to start';
+  accDirty();accUpd();
+}
+function accStart(){
+  A.order=ACCP.map((_,i)=>i);
+  for(let i=A.order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[A.order[i],A.order[j]]=[A.order[j],A.order[i]];}
+  A.state='run';A.i=0;A.res=[];A.fs=accA.classList.contains('fs');
+  $('accHint').classList.add('hidden');accA.classList.add('live','busy');
+  $('accBox').classList.add('hidden');
+  accDirty();accUpd();
+}
+function accEnd(){
+  A.state='done';A.lock=now()+700;accA.classList.remove('busy');
+  const h=$('accHint');h.classList.add('hidden');
+  $('accFsInfo').textContent='Done · tap to run again';
+  accUpd();
+}
+accA.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+  e.preventDefault();
+  if(A.state!=='run'){if(now()<A.lock)return;accStart();return;}
+  const [x,y]=accCv.pos(e),k=A.order[A.i],[tx,ty]=tpos(k);
+  A.res.push({k,tx,ty,x,y,dx:x-tx,dy:y-ty,d:Math.hypot(x-tx,y-ty),type:e.pointerType});
+  A.i++;
+  if(A.i>=A.order.length)accEnd();else accUpd();
+  accDirty();
+});
+const dCol=d=>d<=6?COL.ok:d<=14?COL.warn:COL.err;
+function target(g,x,y,col,r){
+  g.strokeStyle=col;g.lineWidth=2;
+  g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.stroke();
+  g.beginPath();g.arc(x,y,r*.45,0,Math.PI*2);g.stroke();
+  g.lineWidth=1;g.beginPath();g.moveTo(x-r-8,y);g.lineTo(x+r+8,y);g.moveTo(x,y-r-8);g.lineTo(x,y+r+8);g.stroke();
+}
+function accDraw(){
+  accRaf=0;const g=accCv.x,w=accCv.w,h=accCv.h;g.clearRect(0,0,w,h);
+  if(A.state==='run'){
+    const k=A.order[A.i],[x,y]=tpos(k);
+    target(g,x,y,COL.accent,18);
+    g.fillStyle=COL.accent;g.beginPath();g.arc(x,y,2.5,0,Math.PI*2);g.fill();
+    g.font='700 13px "Courier New",monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle=COL.muted;
+    const ly=y+46>h?y-44:y+44,lx=clamp(x,30,w-30);
+    g.fillText((A.i+1)+' / '+ACCP.length,lx,ly);
+  }else if(A.state==='done'){
+    for(const r of A.res){
+      const [tx,ty]=tpos(r.k);
+      target(g,tx,ty,COL.border,12);
+      const x=tx+r.dx,y=ty+r.dy,col=dCol(r.d);
+      g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(tx,ty);g.lineTo(x,y);g.stroke();
+      g.fillStyle=col;g.beginPath();g.arc(x,y,4,0,Math.PI*2);g.fill();
+    }
+    g.font='600 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+    const t='Tap anywhere to run again';const tw=g.measureText(t).width;
+    g.fillStyle=COL.card;g.fillRect(w/2-tw/2-10,h/2+30,tw+20,26);g.fillStyle=COL.muted;g.fillText(t,w/2,h/2+43);
+  }
+}
+function accUpd(){
+  const R=A.res,n=R.length,N=ACCP.length;
+  $('accN').textContent=n+' / '+N;
+  $('accNS').textContent=A.state==='run'?'tap the centers':A.state==='done'?'done'+(A.fs?' · full screen':' · in the box'):'tap to start';
+  if(!n){for(const id of ['accAvg','accOff','accWorst'])$(id).textContent='–';$('accAvgS').textContent='distance from center';$('accOffS').textContent='average direction of misses';$('accWorstS').textContent='largest miss';return;}
+  const avg=R.reduce((a,r)=>a+r.d,0)/n,mx=R.reduce((a,r)=>a+r.dx,0)/n,my=R.reduce((a,r)=>a+r.dy,0)/n;
+  const worst=R.reduce((a,r)=>r.d>a.d?r:a,R[0]);
+  const rate=avg<=5?'excellent':avg<=10?'good':avg<=16?'fair':'poor';
+  $('accAvg').textContent=fmtPx(avg);$('accAvgS').textContent=rate;
+  $('accAvg').style.color=A.state==='done'?(avg<=10?'var(--ok)':avg<=16?'var(--warn)':'var(--err)'):'';
+  $('accOff').textContent=sgn(mx)+', '+sgn(my)+' px';
+  const dirs=[];if(Math.abs(my)>=3)dirs.push(my<0?'up':'down');if(Math.abs(mx)>=3)dirs.push(mx<0?'left':'right');
+  $('accOffS').textContent=dirs.length?'taps land '+dirs.join(' & '):'no consistent direction';
+  $('accWorst').textContent=fmtPx(worst.d);$('accWorstS').textContent=spotName(worst.k);
+  if(A.state!=='done')return;
+  const off=Math.hypot(mx,my);
+  const edge=R.filter(r=>ACCP[r.k].some(v=>v===0||v===1)),inner=R.filter(r=>!ACCP[r.k].some(v=>v===0||v===1));
+  const eAvg=edge.reduce((a,r)=>a+r.d,0)/(edge.length||1),iAvg=inner.reduce((a,r)=>a+r.d,0)/(inner.length||1);
+  const bad=R.filter(r=>r.d>16).map(r=>[spotName(r.k)+' · '+fmtN(r.d)+' px','err']);
+  const pen=R.some(r=>r.type==='pen');
+  let cls='ok',title='Taps land where you touch ('+rate+')',text='Average miss of '+fmtPx(avg)+' from the target centers. '+(pen?'':'Fingertips are wide, so up to about 10 px is normal by finger.');
+  if(off>=8){cls='warn';title='Taps land about '+fmtN(off)+' px '+dirs.join(' & ')+' of where you touch';text='The misses all lean the same way, which points to a calibration problem rather than an unsteady finger. On Windows, search for "Calibrate the screen for pen or touch input". On phones and tablets an offset like this usually comes from a replacement screen. Run the test again with a stylus to confirm.';}
+  else if(eAvg>Math.max(12,iAvg*1.8)&&edge.length&&inner.length){cls='warn';title='The edges are less accurate than the middle';text='Taps near the edges missed by '+fmtPx(eAvg)+' on average, against '+fmtPx(iAvg)+' in the middle. Some drift at the very edge is normal, but a big difference can mean the edge of the digitizer is damaged or a protector is lifting there.';}
+  else if(avg>16){cls='warn';title='Taps are imprecise';text='Average miss of '+fmtPx(avg)+', but with no consistent direction. Try again slowly (or with a stylus): if it stays this high, the screen reports positions loosely.';}
+  notice($('accBox'),cls,title,text,bad);
+}
+$('btnAccRestart').onclick=accIdle;
+accA.addEventListener('fschange',()=>{accCv.fit();accIdle();});
+
+// ======================================================================
+// 5. drawing
+// ======================================================================
+const dwA=$('dw');
+const strokes=[],dwAct=new Map(),breaks=[];
+const DW={n:0,br:0,minGap:Infinity,dts:[],lastUp:null,line:null,pMin:Infinity,pMax:-Infinity,pType:'',pLast:null};
+let dwG,dwI;
+function dwGuide(){
+  if(!dwG)return;const g=dwG.x,w=dwG.w,h=dwG.h;g.clearRect(0,0,w,h);
+  g.strokeStyle=COL.muted;g.lineWidth=1;g.globalAlpha=.4;
+  if(opt.guide==='lines'){
+    g.setLineDash([8,8]);g.beginPath();
+    for(const f of [.25,.5,.75]){g.moveTo(0,h*f);g.lineTo(w,h*f);g.moveTo(w*f,0);g.lineTo(w*f,h);}
+    g.moveTo(0,0);g.lineTo(w,h);g.moveTo(w,0);g.lineTo(0,h);g.stroke();g.setLineDash([]);
+  }else if(opt.guide==='grid'){
+    g.globalAlpha=.25;g.beginPath();
+    for(let x=40;x<w;x+=40){g.moveTo(Math.round(x)+.5,0);g.lineTo(Math.round(x)+.5,h);}
+    for(let y=40;y<h;y+=40){g.moveTo(0,Math.round(y)+.5);g.lineTo(w,Math.round(y)+.5);}
+    g.stroke();
+  }
+  g.globalAlpha=1;
+}
+const strokeW=(s,p)=>s.type==='pen'?1+(p||.5)*6:s.type==='touch'?3.5:2.5;
+function seg(s,a,b){const g=dwI.x;g.strokeStyle=s.c;g.lineWidth=strokeW(s,b[2]);g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
+function drawBreak(b){const g=dwI.x;g.strokeStyle=COL.err;g.lineWidth=2;g.setLineDash([4,3]);g.beginPath();g.arc(b.x,b.y,16,0,Math.PI*2);g.stroke();g.setLineDash([]);}
+function dwRedraw(){
+  if(!dwI)return;dwI.x.clearRect(0,0,dwI.w,dwI.h);
+  for(const s of strokes){if(s.pts.length===1)seg(s,s.pts[0],s.pts[0]);for(let i=1;i<s.pts.length;i++)seg(s,s.pts[i-1],s.pts[i]);}
+  for(const b of breaks)drawBreak(b);
+}
+dwG=makeCv($('dwGuide'),dwGuide);
+dwI=makeCv($('dwInk'),dwRedraw);
+dwGuide();
+function pressure(e){
+  if(e.pointerType==='mouse')return;
+  DW.pType=e.pointerType;DW.pLast=e.pressure;
+  if(e.pressure>0){DW.pMin=Math.min(DW.pMin,e.pressure);DW.pMax=Math.max(DW.pMax,e.pressure);}
+}
+dwA.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();
+  try{dwA.setPointerCapture(e.pointerId);}catch(_){}
+  $('dwHint').classList.add('hidden');dwA.classList.add('live','touching');
+  const [x,y]=dwI.pos(e),ts=e.timeStamp||now();
+  const L=DW.lastUp;
+  if(L&&ts-L.t<90&&L.len>20&&Math.hypot(x-L.x,y-L.y)<40){
+    const b={x,y,gap:ts-L.t};breaks.push(b);DW.br++;DW.minGap=Math.min(DW.minGap,b.gap);drawBreak(b);
+  }
+  const s={c:PAL[dwAct.size%PAL.length],type:e.pointerType,pts:[[x,y,e.pressure]],len:0,lt:ts};
+  strokes.push(s);dwAct.set(e.pointerId,s);DW.n++;
+  seg(s,s.pts[0],s.pts[0]);pressure(e);dwUpd();
+});
+dwA.addEventListener('pointermove',e=>{
+  const s=dwAct.get(e.pointerId);if(!s)return;
+  const r=dwI.cv.getBoundingClientRect();
+  for(const c of coalesced(e)){
+    const p=[c.clientX-r.left,c.clientY-r.top,c.pressure],q=s.pts[s.pts.length-1],ts=c.timeStamp||e.timeStamp;
+    if(p[0]===q[0]&&p[1]===q[1])continue;
+    if(ts>s.lt){const dt=ts-s.lt;if(dt<50){DW.dts.push(dt);if(DW.dts.length>150)DW.dts.shift();}}
+    s.lt=ts;s.len+=Math.hypot(p[0]-q[0],p[1]-q[1]);s.pts.push(p);seg(s,q,p);
+  }
+  pressure(e);dwUpdSoon();
+});
+function fitLine(pts){
+  const n=pts.length;let mx=0,my=0;for(const p of pts){mx+=p[0];my+=p[1];}mx/=n;my/=n;
+  let sxx=0,syy=0,sxy=0;for(const p of pts){const dx=p[0]-mx,dy=p[1]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy;}
+  const th=.5*Math.atan2(2*sxy,sxx-syy),ux=Math.cos(th),uy=Math.sin(th);
+  let ss=0,max=0,t0=Infinity,t1=-Infinity;
+  for(const p of pts){const dx=p[0]-mx,dy=p[1]-my,d=Math.abs(-dx*uy+dy*ux),t=dx*ux+dy*uy;ss+=d*d;if(d>max)max=d;if(t<t0)t0=t;if(t>t1)t1=t;}
+  let ang=Math.round(-th*180/Math.PI);if(ang<0)ang+=180;
+  return {rms:Math.sqrt(ss/n),max,len:t1-t0,ang};
+}
+function dwEnd(e){
+  const s=dwAct.get(e.pointerId);if(!s)return;
+  dwAct.delete(e.pointerId);
+  const q=s.pts[s.pts.length-1];
+  DW.lastUp={t:e.timeStamp||now(),x:q[0],y:q[1],len:s.len};
+  if(s.len>=120&&s.pts.length>=8){const f=fitLine(s.pts);if(f.max<=Math.max(12,f.len*.06))DW.line=f;}
+  if(!dwAct.size)dwA.classList.remove('touching');
+  dwUpd();
+}
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])dwA.addEventListener(ev,dwEnd);
+let dwT=0;function dwUpdSoon(){if(!dwT)dwT=setTimeout(()=>{dwT=0;dwUpd();},120);}
+function dwUpd(){
+  $('dwN').textContent=DW.n;
+  $('dwBr').textContent=DW.br;$('dwBr').style.color=DW.br?'var(--err)':'';
+  $('dwBrS').textContent=DW.br?'re-touched within '+fmtMs(DW.minGap):'contact lost mid-stroke';
+  const L=DW.line;
+  if(L){
+    const v=L.rms<1.2?'very straight':L.rms<2.5?'straight':L.rms<5?'slightly wavy':'wavy';
+    $('dwLine').textContent=L.rms.toFixed(1)+' px';$('dwLineS').textContent=v+' · '+fmtN(L.len)+' px at '+L.ang+'°';
+  }
+  if(DW.dts.length>=15){const hz=1000/median(DW.dts.slice(-90));$('dwHz').textContent=fmtN(hz)+' Hz';$('dwHzS').textContent='while drawing';}
+  if(DW.pType){
+    const varies=DW.pMax-DW.pMin>.05;
+    $('dwPr').textContent=DW.pLast!=null?DW.pLast.toFixed(2):'–';
+    $('dwPrS').textContent=varies?DW.pType+' · pressure-sensitive ✓':DW.pType+' · fixed, not pressure-sensitive';
+  }
+  const box=$('dwBox');
+  $('dwFsInfo').textContent=DW.n+' strokes · '+DW.br+' broken';
+  if(DW.br)notice(box,'err','The line broke '+DW.br+' time'+(DW.br>1?'s':'')+' while drawing','A stroke ended and a new one started '+fmtMs(DW.minGap)+' later at the same spot, faster than you can lift and touch again. The screen lost contact with your finger. Clean the screen and try again; if it keeps happening in the same area, the digitizer or its connection is failing. Breaks are marked with red circles.');
+  else if(L&&L.rms>=5)notice(box,'warn','Your last straight line is wavy ('+L.rms.toFixed(1)+' px)','If you drew it along a ruler, the screen\'s linearity is poor: positions zigzag between sensor lines. This is common on cheap screens and replacement digitizers, especially on slow diagonal lines. Freehand lines always wobble a bit, so use a ruler for a fair test.');
+  else if(L)notice(box,'ok','Your last straight line is '+(L.rms<2.5?'clean':'slightly wavy')+' ('+L.rms.toFixed(1)+' px)','Average deviation from a perfect line. Under about 2.5 px along a ruler is a good result. Try horizontal, vertical and diagonal lines, slow and fast.');
+  else box.classList.add('hidden');
+}
+function dwClear(){strokes.length=0;breaks.length=0;dwAct.clear();Object.assign(DW,{n:0,br:0,minGap:Infinity,dts:[],lastUp:null,line:null,pMin:Infinity,pMax:-Infinity,pType:'',pLast:null});dwRedraw();$('dwLine').textContent='–';$('dwLineS').textContent='draw a straight line';$('dwHz').textContent='–';$('dwPr').textContent='–';$('dwPrS').textContent='try a stylus too';dwUpd();}
+$('btnDwClear').onclick=dwClear;$('btnDwClear2').onclick=dwClear;
+dwA.addEventListener('fschange',()=>{dwG.fit();dwI.fit();});
+
+// ======================================================================
+// 6. gestures
+// ======================================================================
+const gsA=$('gs'),gObj=$('gObj');
+const GEST=[['tap','Tap'],['dtap','Double tap'],['long','Long press'],['drag','Drag'],['sl','Swipe ←'],['sr','Swipe →'],['su','Swipe ↑'],['sd','Swipe ↓'],['tap2','Two-finger tap'],['swipe2','Two-finger swipe'],['pin','Pinch in'],['pout','Pinch out'],['rot','Rotate'],['tap3','Three-finger tap'],['swipe3','Three-finger swipe']];
+const gSeen={},gPill={};
+for(const [k,t] of GEST){const p=el('span','pill mute',t);gPill[k]=p;$('gPills').append(p);}
+const obj={x:0,y:0,s:1,r:0};
+const gp=new Map();
+let S=null,base=null,lastTap=null,lpT=0,gLastT=0,gMinS=Infinity,gMaxS=0,gMaxRot=0;
+const ndeg=a=>((a%360)+540)%360-180;
+function centroid(){let x=0,y=0;for(const p of gp.values()){x+=p.x;y+=p.y;}return [x/gp.size,y/gp.size];}
+function pairInfo(){const a=[...gp.values()];if(a.length<2)return null;return {d:Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y),a:Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x)*180/Math.PI};}
+function rebase(){
+  if(S){S.sBase*=S.sCur;S.rBase+=S.rCur;S.sCur=1;S.rCur=0;}
+  const c=centroid(),pr=pairInfo();
+  base={o:{...obj},cx:c[0],cy:c[1],d:pr?pr.d:0,a:pr?pr.a:0};
+}
+function applyObj(){
+  const w=gsA.clientWidth/2,h=gsA.clientHeight/2;
+  obj.x=clamp(obj.x,-w,w);obj.y=clamp(obj.y,-h,h);
+  gObj.style.transform=`translate(calc(-50% + ${obj.x}px),calc(-50% + ${obj.y}px)) rotate(${obj.r}deg) scale(${obj.s})`;
+  $('gObjS').textContent=Math.round(obj.s*100)+'% · '+Math.round(ndeg(obj.r))+'°';
+}
+function gHit(k,label){
+  gSeen[k]=(gSeen[k]||0)+1;
+  const t=GEST.find(g=>g[0]===k)[1];gPill[k].className='pill ok';gPill[k].textContent=t+' ✓'+(gSeen[k]>1?' ×'+gSeen[k]:'');
+  const L=$('gLast');L.textContent=label||t;L.classList.add('on');clearTimeout(gLastT);gLastT=setTimeout(()=>L.classList.remove('on'),900);
+  gUpd();
+}
+function gUpd(){
+  const n=GEST.filter(g=>gSeen[g[0]]).length;
+  $('gN').textContent=n+' / '+GEST.length;$('gProg').style.width=n/GEST.length*100+'%';$('gN').style.color=n===GEST.length?'var(--ok)':'';
+  $('gPinch').textContent=gMaxS?Math.round(gMinS*100)+'% → '+Math.round(gMaxS*100)+'%':'–';
+  $('gRot').textContent=gMaxRot?Math.round(gMaxRot)+'°':'–';
+}
+gsA.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();
+  try{gsA.setPointerCapture(e.pointerId);}catch(_){}
+  const x=e.clientX,y=e.clientY;
+  gp.set(e.pointerId,{x,y,sx:x,sy:y});
+  gsA.classList.add('live','touching');
+  if(!S){
+    S={t0:e.timeStamp||now(),max:0,moved:false,lp:false,sBase:1,sCur:1,rBase:0,rCur:0,minS:1,maxS:1,maxRot:0};
+    clearTimeout(lpT);
+    lpT=setTimeout(()=>{if(S&&gp.size===1&&S.max===1&&!S.moved){S.lp=true;gHit('long','Long press');}},550);
+  }
+  S.max=Math.max(S.max,gp.size);
+  if(gp.size>1)clearTimeout(lpT);
+  rebase();
+});
+gsA.addEventListener('pointermove',e=>{
+  const p=gp.get(e.pointerId);if(!p||!S)return;
+  p.x=e.clientX;p.y=e.clientY;
+  if(Math.hypot(p.x-p.sx,p.y-p.sy)>(e.pointerType==='mouse'?5:12)){if(!S.moved)clearTimeout(lpT);S.moved=true;}
+  const c=centroid();
+  obj.x=base.o.x+(c[0]-base.cx);obj.y=base.o.y+(c[1]-base.cy);
+  const pr=pairInfo();
+  if(pr&&base.d>0){
+    S.sCur=pr.d/base.d;S.rCur=ndeg(pr.a-base.a);
+    obj.s=clamp(base.o.s*S.sCur,.3,4);obj.r=base.o.r+S.rCur;
+    const tot=S.sBase*S.sCur,rot=Math.abs(S.rBase+S.rCur);
+    S.minS=Math.min(S.minS,tot);S.maxS=Math.max(S.maxS,tot);S.maxRot=Math.max(S.maxRot,rot);
+  }
+  applyObj();
+});
+function gEnd(e){
+  const p=gp.get(e.pointerId);if(!p||!S)return;
+  gp.delete(e.pointerId);
+  if(gp.size){rebase();return;}
+  gsA.classList.remove('touching');clearTimeout(lpT);
+  const s=S;S=null;
+  const t=e.timeStamp||now(),dur=t-s.t0,dx=p.x-p.sx,dy=p.y-p.sy,d=Math.hypot(dx,dy);
+  const dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d');
+  const arrow={l:'←',r:'→',u:'↑',d:'↓'}[dir];
+  if(e.type==='pointercancel'&&!s.moved)return;
+  if(s.max===1){
+    if(s.lp)return;
+    if(!s.moved){
+      if(lastTap&&t-lastTap.t<350&&Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<40){lastTap=null;gHit('dtap','Double tap');}
+      else{lastTap={t,x:p.x,y:p.y};gHit('tap','Tap');}
+    }else if(d>50&&d/dur>.35)gHit('s'+dir,'Swipe '+arrow+' · '+fmtN(d/dur*1000)+' px/s');
+    else gHit('drag','Drag · '+fmtN(d)+' px');
+  }else if(s.max===2){
+    let any=false;
+    if(s.maxS>1.2){gHit('pout','Pinch out · ×'+s.maxS.toFixed(2));any=true;}
+    if(s.minS<.83){gHit('pin','Pinch in · ×'+s.minS.toFixed(2));any=true;}
+    if(s.maxRot>15){gHit('rot','Rotate · '+Math.round(s.maxRot)+'°');any=true;}
+    if(s.maxS>1||s.minS<1){gMinS=Math.min(gMinS,s.minS);gMaxS=Math.max(gMaxS,s.maxS);}
+    gMaxRot=Math.max(gMaxRot,s.maxRot);
+    if(!any){if(!s.moved&&dur<500)gHit('tap2','Two-finger tap');else if(s.moved)gHit('swipe2','Two-finger swipe '+arrow);}
+    gUpd();
+  }else{
+    if(!s.moved&&dur<600)gHit('tap3','Three-finger tap');
+    else if(s.moved)gHit('swipe3',s.max+'-finger swipe '+arrow);
+  }
+}
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])gsA.addEventListener(ev,gEnd);
+function gReset(){Object.assign(obj,{x:0,y:0,s:1,r:0});applyObj();}
+$('btnGsReset').onclick=gReset;
+gsA.addEventListener('fschange',gReset);
+
+// ======================================================================
+// 7. ghost touch check
+// ======================================================================
+const ghA=$('gh');
+const GH={phase:'idle',left:0,iv:0,hits:[],moves:0,dur:10,t0:0,res:null,fs:false};
+let ghCv;
+function ghDraw(){
+  if(!ghCv)return;const g=ghCv.x,w=ghCv.w,h=ghCv.h;g.clearRect(0,0,w,h);
+  GH.hits.forEach((p,i)=>{
+    const x=p.x*w,y=p.y*h;
+    g.fillStyle=COL.err;g.globalAlpha=.2;g.beginPath();g.arc(x,y,16,0,Math.PI*2);g.fill();
+    g.globalAlpha=1;g.strokeStyle=COL.err;g.lineWidth=2;g.stroke();
+    g.fillStyle=COL.err;g.font='700 12px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(i+1),x,y);
+  });
+}
+ghCv=makeCv($('ghCv'),ghDraw);
+ghDraw();
+function ghMsg(big,small,huge){const m=$('ghMsg');m.innerHTML='';const d=el('div');d.append(el('b',huge?'huge':null,big));if(small)d.append(el('small',null,small));m.append(d);}
+function ghShow(){
+  if(GH.phase==='ready'){ghMsg('Hands off the screen','starting in '+GH.left+' s · keep the device still');$('ghFsInfo').textContent='Starting in '+GH.left+' s';}
+  else if(GH.phase==='measure'){const n=GH.hits.length;ghMsg(GH.left+' s',n?n+' ghost touch'+(n>1?'es':'')+' so far':'no touches so far · don\'t touch anything',true);$('ghFsInfo').textContent=GH.left+' s left · '+n+' ghost';}
+  else if(GH.res)ghMsg(GH.res.n?GH.res.n+' ghost touch'+(GH.res.n>1?'es':''):'No ghost touches','in '+GH.res.dur+' s · this box is a map of your whole window');
+  else ghMsg('Map of your screen','press start, then don\'t touch the screen');
+}
+function ghStart(){
+  if(GH.phase!=='idle'){ghStop(false);return;}
+  GH.phase='ready';GH.left=3;GH.hits=[];GH.moves=0;GH.dur=+opt.ghostDur||10;GH.fs=false;
+  ghDraw();ghA.classList.add('live');
+  $('btnGhost').textContent='Cancel check';$('ghBox').classList.add('hidden');
+  if(opt.ghostFs){enterFs(ghA);GH.fs=true;}
+  wake(true);ghShow();
+  GH.iv=setInterval(()=>{
+    GH.left--;
+    if(GH.phase==='ready'&&GH.left<=0){GH.phase='measure';GH.left=GH.dur;GH.t0=now();}
+    else if(GH.phase==='measure'&&GH.left<=0){ghStop(true);return;}
+    ghShow();
+  },1000);
+}
+function ghStop(done){
+  clearInterval(GH.iv);
+  const wasMeasuring=GH.phase==='measure';
+  GH.phase='idle';ghA.classList.remove('live');
+  $('btnGhost').textContent='Start ghost touch check';
+  wake(false);
+  if(fsEl===ghA)leaveFs();
+  if(!done){
+    if(wasMeasuring||GH.hits.length){GH.res=null;ghMsg('Check cancelled','press start to try again');}else ghShow();
+    notice($('ghBox'),'',null,'Check cancelled. Start it again and leave the screen untouched until the countdown ends.');
+    return;
+  }
+  const n=GH.hits.length;
+  GH.res={n,dur:GH.dur,moves:GH.moves};
+  $('ghN').textContent=n;$('ghN').style.color=n?'var(--err)':'var(--ok)';
+  $('ghNS').textContent='in '+GH.dur+' s'+(GH.fs?' · full screen':'');
+  $('ghMv').textContent=GH.moves;
+  $('ghRes').textContent=n?'ghost touches':'clean';$('ghRes').style.color=n?'var(--err)':'var(--ok)';
+  $('ghResS').textContent=new Date().toLocaleTimeString();
+  ghShow();ghDraw();
+  if(n)notice($('ghBox'),'err',n+' ghost touch'+(n>1?'es':'')+' in '+GH.dur+' seconds','The screen reported touches while nobody touched it. Their spots are numbered on the map. Dry and clean the screen, unplug the charger and run the check again. If they keep appearing in the same place, the touchscreen or its connector is faulty; a lifting screen protector or pressure on the frame (a tight case) can also cause it.',GH.hits.map((h,i)=>['#'+(i+1)+' · '+fmtMs(h.t)+' · '+h.type,'err']));
+  else notice($('ghBox'),'ok','No ghost touches','Nothing was reported in '+GH.dur+' seconds without a touch. If ghost touches only happen sometimes, try a 60 s check, or check while charging.');
+}
+const isGhostSkip=t=>t&&t.closest&&t.closest('.ghx,#btnGhost');
+window.addEventListener('pointerdown',e=>{
+  if(GH.phase!=='measure'||e.pointerType==='mouse'||isGhostSkip(e.target))return;
+  GH.hits.push({x:clamp(e.clientX/innerWidth,0,1),y:clamp(e.clientY/innerHeight,0,1),t:now()-GH.t0,type:e.pointerType});
+  ghDraw();ghShow();
+},true);
+window.addEventListener('pointermove',e=>{
+  if(GH.phase!=='measure'||e.pointerType==='mouse'||!e.buttons)return;
+  GH.moves++;
+},true);
+$('btnGhost').onclick=ghStart;
+document.querySelectorAll('.ghx').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();ghStop(false);}));
+ghA.addEventListener('fschange',()=>{ghCv.fit();ghDraw();if(!ghA.classList.contains('fs')&&GH.phase!=='idle'&&GH.fs)ghStop(false);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&GH.phase!=='idle')ghStop(false);});
+
+// ---------- controls ----------
+function syncButtons(){
+  document.querySelectorAll('[data-opt]').forEach(b=>b.setAttribute('aria-pressed',String(String(opt[b.dataset.opt])===b.dataset.v)));
+  document.querySelectorAll('[data-tog]').forEach(b=>b.setAttribute('aria-pressed',String(!!opt[b.dataset.tog])));
+}
+document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.opt;if(String(opt[k])===b.dataset.v)return;
+  opt[k]=b.dataset.v;save();syncButtons();
+  if(k==='cell'){covLayout(true);covUpd();}
+  if(k==='guide')dwGuide();
+});
+document.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.tog;opt[k]=!opt[k];save();syncButtons();
+  if(k==='miss')covDirty();else mtDirty();
+});
+if(window.matchMedia){const q=matchMedia('(prefers-color-scheme:dark)');const f=()=>{loadColors();mtDirty();covDirty();accDirty();dwGuide();dwRedraw();ghDraw();};if(q.addEventListener)q.addEventListener('change',f);else if(q.addListener)q.addListener(f);}
+// keep button clicks from moving focus around
+document.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault();});
+
+function resetAll(){
+  if(GH.phase!=='idle')ghStop(false);
+  leaveFs();
+  mtP.clear();mtFade.length=0;Object.assign(mtS,{max:0,total:0,cancel:0,dts:[],lastCancel:null});
+  $('mtHz').textContent='–';$('mtHzS').textContent='move a finger around';$('mtHint').classList.remove('hidden');mtA.classList.remove('live','touching');mtDirty();
+  covLayout(true);covUpd();covA.classList.remove('live');
+  accIdle();$('accBox').classList.add('hidden');
+  dwClear();$('dwHint').classList.remove('hidden');dwA.classList.remove('live');
+  for(const k in gSeen)delete gSeen[k];
+  for(const [k,t] of GEST){gPill[k].className='pill mute';gPill[k].textContent=t;}
+  gMinS=Infinity;gMaxS=0;gMaxRot=0;gReset();gUpd();$('gLast').textContent='Try a gesture';gsA.classList.remove('live');
+  GH.hits=[];GH.res=null;ghDraw();ghShow();$('ghBox').classList.add('hidden');
+  for(const id of ['ghN','ghMv','ghRes']){$(id).textContent='–';$(id).style.color='';}
+  $('ghNS').textContent='not checked yet';$('ghResS').textContent='run the check';
+  seen.clear();detect();
+  setStatus('Reset. Start touching.','ok');
+}
+$('btnReset').onclick=resetAll;
+
+$('btnCopy').onclick=async()=>{
+  const gs=GEST.filter(g=>gSeen[g[0]]).map(g=>g[1]);
+  const R=A.res,avg=R.length?R.reduce((a,r)=>a+r.d,0)/R.length:0;
+  const lines=[
+    'Touchscreen test report · '+new Date().toLocaleString(),
+    'Touchscreen: '+$('dTouch').textContent+' · max touch points '+(MTP||'not reported')+' · main input '+$('dPrimary').textContent,
+    'Screen: '+$('dScreen').textContent+' @ '+$('dDpr').textContent+' ('+$('dPhys').textContent+' physical)',
+    'Input seen: '+([...seen].join(', ')||'none'),
+    'Multi-touch: '+mtS.max+' at once'+(MTP?' of '+MTP:'')+' · '+mtS.total+' touches · '+mtS.cancel+' cancelled · sample rate '+$('mtHz').textContent,
+    'Coverage: '+$('covPct').textContent+' of '+C.tot+' cells ('+C.cols+'×'+C.rows+(C.fs?', full screen':', in page')+') · edges '+C.edgeHit+'/'+C.edgeTot+(C.done?' · done in '+fmtMs(C.tEnd-C.t0):''),
+    'Tap accuracy: '+(A.state==='done'?'avg miss '+fmtPx(avg)+' · offset '+$('accOff').textContent+' · worst '+$('accWorst').textContent+' ('+$('accWorstS').textContent+')':'not run'),
+    'Drawing: '+DW.n+' strokes · '+DW.br+' broken · line wobble '+$('dwLine').textContent+' · pressure '+$('dwPrS').textContent,
+    'Gestures: '+gs.length+'/'+GEST.length+(gs.length?' ('+gs.join(', ')+')':''),
+    'Ghost check: '+(GH.res?GH.res.n+' ghost touches in '+GH.res.dur+' s, '+GH.res.moves+' movement reports':'not run'),
+    'Browser: '+navigator.userAgent
+  ];
+  try{await navigator.clipboard.writeText(lines.join('\n'));setStatus('Report copied to clipboard.','ok');}
+  catch(e){setStatus('Couldn\'t copy. Your browser blocked clipboard access.','err');}
+};
+
+// ---------- start ----------
+syncButtons();detect();mtUpd();covUpd();accIdle();dwUpd();gUpd();applyObj();ghShow();
+if(!FS_OK)setStatus('Full screen isn\'t available in this browser. The tests fill the window instead.','warn');
+})();
+</script>
+</body>
+</html>

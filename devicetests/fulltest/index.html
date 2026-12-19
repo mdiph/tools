@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full Device Test</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace;flex:none}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],select,textarea{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0;flex:none}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text);margin:0;cursor:pointer}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice p{margin:0;font-size:13.5px}
+.notice p+p{margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.stat{padding:12px 14px;background:var(--field);border:1px solid var(--border);border-radius:10px;min-width:0}
+.stat .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{font-size:1.25rem;color:var(--heading);font-variant-numeric:tabular-nums}
+.stat.ok b{color:var(--ok)} .stat.err b{color:var(--err)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font:700 12px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.err{background:var(--err-soft);color:var(--err)}
+.pill.mute{background:var(--field);color:var(--muted);border:1px solid var(--border)}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;padding:10px 16px;background:var(--card);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13.5px;font-weight:600;color:var(--heading);max-width:calc(100% - 24px)}
+.prog{height:8px;border-radius:99px;background:var(--field);border:1px solid var(--border);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+/* steps */
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.step{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--field);scroll-margin-top:16px;transition:border-color .2s,box-shadow .2s}
+.step.pass{border-color:var(--ok);background:var(--ok-soft)}
+.step.issue{border-color:var(--err-bd);background:var(--err-soft)}
+.step.skip{opacity:.7}
+.step.flash{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.step .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--card);color:var(--heading);font:700 13px "Courier New",monospace;grid-row:span 2}
+.step.pass .num{background:var(--ok);border-color:var(--ok);color:var(--accent-text)}
+.step.issue .num{background:var(--err);border-color:var(--err);color:var(--accent-text)}
+.step.skip .num{color:var(--muted)}
+.step .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0}
+.step h3{margin:0;font-size:1rem;color:var(--heading)}
+.step .desc{margin:2px 0 0;font-size:13.5px}
+.step .body{grid-column:2;min-width:0}
+.step .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.step .acts .sp{flex:1}
+a.open{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:var(--accent);color:var(--accent-text);text-decoration:none;font-weight:600;font-size:.88rem}
+a.open:hover{filter:brightness(1.1)}
+button.res{padding:6px 11px;font-size:.82rem}
+button.res.pass[aria-pressed="true"]{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+button.res.issue[aria-pressed="true"]{border-color:var(--err-bd);color:var(--err);background:var(--err-soft)}
+button.res.skip[aria-pressed="true"]{border-color:var(--muted);color:var(--heading);background:var(--card)}
+.step .note{margin-top:8px}
+.step .ask{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--accent)}
+.look{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--text)}
+.look li{margin-top:2px}
+details.more{margin-top:6px;font-size:13px}
+details.more summary{cursor:pointer;color:var(--accent);font-weight:600}
+.checks{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.checks li{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card)}
+.checks li.done{border-color:var(--ok)}
+.checks label.chk{align-items:flex-start}
+.checks label.chk input{margin-top:3px}
+.checks label.chk span b{display:block;color:var(--heading);font-weight:600}
+.checks label.chk span small{display:block;color:var(--muted);font-size:12.5px}
+.issues{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.issues li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--err-bd);border-radius:10px;background:var(--err-soft);font-size:13.5px}
+.issues li b{color:var(--heading)}
+.issues li .pill{flex:none;margin-top:1px}
+@media(max-width:640px){section.card{padding:18px 16px}.step{padding:12px}.step .acts .sp{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <header>
+    <h1>Full Device Test</h1>
+    <p>Buying a used laptop, phone or computer? Go through this checklist in front of the seller. Each step opens one of the device tests. When you're done, come back here and mark how it went. Your progress is saved in this browser, so you can leave and come back at any time.</p>
+    <span class="badge-local">runs 100% in your browser · nothing is uploaded</span>
+  </header>
+
+  <!-- 1 -->
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> What are you checking?</h2>
+    <div class="seg" id="typeSeg" role="group" aria-label="Device type">
+      <button class="ghost" data-type="laptop">Laptop</button>
+      <button class="ghost" data-type="phone">Phone or tablet</button>
+      <button class="ghost" data-type="desktop">Desktop or all-in-one</button>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div>
+        <label for="devName">Device (optional)</label>
+        <input type="text" id="devName" placeholder="e.g. ThinkPad T14 Gen 2, i5, 16 GB" autocomplete="off">
+      </div>
+      <div>
+        <label for="devPrice">Asking price / seller (optional)</label>
+        <input type="text" id="devPrice" placeholder="e.g. $350, local listing" autocomplete="off">
+      </div>
+    </div>
+    <p class="hint">Steps that don't apply to this kind of device are hidden. Bring headphones and a USB stick if you can.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="card" id="s2">
+    <h2><span class="n">2</span> Test checklist</h2>
+    <div class="prog"><i id="prog"></i></div>
+    <p class="hint" id="progTxt">0 of 0 done</p>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <!-- 3 -->
+  <section class="card" id="s3">
+    <h2><span class="n">3</span> Results</h2>
+    <div class="stats" style="margin-top:0">
+      <div class="stat ok"><span class="lab">Passed</span><b id="cPass">0</b></div>
+      <div class="stat err"><span class="lab">Issues</span><b id="cIssue">0</b></div>
+      <div class="stat"><span class="lab">Skipped</span><b id="cSkip">0</b></div>
+      <div class="stat"><span class="lab">Not done yet</span><b id="cLeft">0</b></div>
+    </div>
+    <div id="verdict" class="notice"></div>
+    <ul class="issues" id="issues"></ul>
+    <div class="row">
+      <button id="btnCopy">Copy summary</button>
+      <button class="ghost" id="btnReset">Start over</button>
+    </div>
+    <p class="hint">The summary is plain text you can paste into a chat with the seller, or keep as a note.</p>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> Tips for testing a used device</h2>
+    <ul>
+      <li><b>Test it where it's bright and quiet.</b> Dead pixels, backlight bleed and speaker rattle are easy to miss in a noisy café.</li>
+      <li><b>Run it on battery for a while.</b> Start with the battery step so it has time to drain while you test the rest.</li>
+      <li><b>Bring headphones.</b> You'll need them to test the headphone jack and to hear the microphone playback clearly.</li>
+      <li><b>Mark it as an issue, even if it's small.</b> A dead key or a scratch is still worth a lower price. Write down what you saw in the note.</li>
+      <li><b>Don't skip the account checks.</b> A phone or Mac still locked to someone else's account can be impossible to use, however well the hardware works.</li>
+      <li><b>Use the browser on the device you're buying.</b> These tests check the device the page runs on, so open this page on it, not on your own phone.</li>
+    </ul>
+  </section>
+
+  <footer>Full Device Test · static page, works offline once saved</footer>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+let toastT=0;
+function toast(t){const b=$('toast');b.textContent=t;b.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>b.classList.add('hidden'),3500);}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied');}catch(e){const a=el('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied');}catch(_){toast('Copy failed: select the text and copy it yourself');}a.remove();}}
+
+// Each step: id, title, description, link to a test (or null for a hands-on check),
+// device types it applies to, types where it's optional, what to look for, hands-on sub-checks.
+const STEPS=[
+  {id:'look',title:'Look it over',desc:'Check the outside before you turn it on.',types:['laptop','phone','desktop'],
+   checks:[
+     ['case','No cracks, dents or bent corners','Look closely at the corners and around the hinges and ports. Dents can mean it was dropped.'],
+     ['hinge','Hinges are firm (laptop)','The screen stays where you put it and doesn\'t wobble or creak. Open and close it a few times.'],
+     ['flat','It sits flat and nothing bulges','A rocking case, a raised touchpad or a gap along the edges can mean a swollen battery.'],
+     ['screws','Screws are all there and not stripped','Missing or chewed-up screws mean it\'s been opened. Ask why.'],
+     ['serial','Serial number matches','The sticker on the case matches the one in Settings or the BIOS, and the box if there is one.']]},
+  {id:'battery',title:'Battery',desc:'Health %, cycle count and real battery life. Start this first so the drain test can run while you check the rest.',href:'../batterytest/index.html',types:['laptop'],
+   look:['Health 80 % or more (or a lower price)','Percentage drops smoothly, no sudden jumps','Charger is included and charges reliably']},
+  {id:'phonebatt',title:'Battery health',desc:'Phones show battery health in Settings.',types:['phone'],
+   checks:[
+     ['pbhealth','Battery health is 80 % or more','iPhone: Settings → Battery → Battery Health. Android: Settings → Battery, or dial *#*#4636#*#* on some phones. Samsung: Samsung Members → Diagnostics.'],
+     ['pbservice','No "Service" or "Unknown part" message','iPhone shows this if the battery was swapped with a non-genuine one.'],
+     ['pbcharge','It charges with a cable, and wirelessly if it should','Wiggle the cable: charging shouldn\'t cut in and out.']]},
+  {id:'screen',title:'Screen',desc:'Dead and stuck pixels, backlight bleed, uniformity, colors and refresh rate.',href:'../screentest/index.html',types:['laptop','phone','desktop'],
+   look:['No dead or stuck pixels','No bright patches or bleed at the edges on a black screen','No lines, flicker or burn-in','Refresh rate matches the spec']},
+  {id:'touch',title:'Touchscreen',desc:'Multi-touch, dead zones, edges and ghost touches.',href:'../touchscreentest/index.html',types:['phone','laptop'],optional:['laptop'],optNote:'Only if it has a touchscreen',
+   look:['Every part of the screen responds, edges included','Lines are smooth, no breaks','No ghost touches when you aren\'t touching it']},
+  {id:'keyboard',title:'Keyboard',desc:'Press every key. Find dead, sticky or double-typing keys.',href:'../keyboardtest/index.html',types:['laptop','desktop'],
+   look:['Every key lights up, including Fn and media keys','No key types twice','Backlight works, if it has one']},
+  {id:'mouse',title:'Touchpad & mouse',desc:'Clicks, scrolling, gestures and cursor jitter.',href:'../mousetest/index.html',types:['laptop','desktop'],
+   look:['Left and right click work everywhere on the touchpad','Two-finger scroll is smooth','The cursor doesn\'t drift or jump']},
+  {id:'audio',title:'Speakers & headphone jack',desc:'Left and right channels, bass, rattles and distortion.',href:'../audiotest/index.html',types:['laptop','phone','desktop'],
+   look:['Both speakers play, left and right in the right place','No crackling or rattling at high volume','Headphone jack works in both ears']},
+  {id:'mic',title:'Microphone',desc:'Record yourself and play it back.',href:'../mictest/index.html',types:['laptop','phone','desktop'],optional:['desktop'],optNote:'If it has a built-in mic',
+   look:['Level meter moves when you speak','Playback is clear, not muffled or buzzing']},
+  {id:'webcam',title:'Webcam / camera',desc:'Picture quality, real resolution and frame rate.',href:'../webcamtest/index.html',types:['laptop','phone','desktop'],optional:['desktop'],optNote:'If it has a built-in camera',
+   look:['Picture is sharp, no spots or haze on the lens','Camera light turns on (laptop)','Phone: check the back cameras in the camera app too']},
+  {id:'ports',title:'Ports & connections',desc:'Plug things in. Web pages can\'t test these, so do it by hand.',types:['laptop','phone','desktop'],
+   checks:[
+     ['usb','Every USB port works','Plug in a USB stick or your phone cable in each port. Wiggle it: it shouldn\'t disconnect.'],
+     ['video','Video out works (HDMI / USB-C / DisplayPort)','If there\'s a monitor or TV nearby, plug it in.'],
+     ['wifi','Wi-Fi connects and stays connected','Join a network or your phone\'s hotspot and load a few pages.'],
+     ['bt','Bluetooth finds devices','Pair your headphones or phone.'],
+     ['sim','SIM / mobile data works (phone)','Put your SIM in: it should get signal and make a call. A "SIM not supported" message means it\'s carrier-locked.'],
+     ['buttons','Physical buttons all work','Power, volume, mute switch, and fingerprint or face unlock.']]},
+  {id:'specs',title:'Specs match the listing',desc:'Make sure you\'re getting what you\'re paying for.',types:['laptop','phone','desktop'],
+   checks:[
+     ['cpu','Processor and RAM match','Windows: Settings → System → About. macOS: Apple menu → About This Mac. Android/iPhone: Settings → About.'],
+     ['disk','Storage size matches','Windows: Settings → System → Storage. Also check the drive\'s health if you can (CrystalDiskInfo on Windows, Disk Utility on macOS).'],
+     ['os','The operating system is activated / up to date','Windows: Settings → System → Activation. No "fake" or expired licence warnings.']]},
+  {id:'locks',title:'Accounts & locks',desc:'The most expensive thing to get wrong. Do this before you pay.',types:['laptop','phone','desktop'],
+   checks:[
+     ['findmy','Find My / Google account is signed out','iPhone/Mac: Settings → [name] → Find My is off, or the device has been erased and shows the setup screen with no Activation Lock. Android: no Google account left on it (FRP lock).'],
+     ['bios','No BIOS / firmware password','Restart and enter the BIOS setup (often F2, F10, Del or Esc). macOS: no firmware password prompt.'],
+     ['mdm','Not managed by a company or school','No "This device is managed by…" message, and no remote management profile in Settings.'],
+     ['reset','You can factory-reset it','Ideally, watch the seller reset it, or reset it yourself before you leave.']]},
+  {id:'heat',title:'Heat & fans under load',desc:'Open a few heavy websites or a video and leave it for a few minutes.',types:['laptop','desktop','phone'],
+   checks:[
+     ['fan','Fans spin up and sound smooth','No grinding, clicking or a fan that never turns on.'],
+     ['temp','It gets warm, not too hot to touch','Very hot under light use can mean dried thermal paste or a blocked fan.'],
+     ['stable','No freezing, crashing or restarts','Use it for at least 10 minutes. Blue screens or random restarts are a red flag.']]}
+];
+
+const KEY='fulltest.v1';
+let st={type:null,name:'',price:'',res:{},notes:{},ck:{},last:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+if(!st.type){const ua=navigator.userAgent;st.type=/Android|iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'phone':'laptop';}
+
+const visible=()=>STEPS.filter(s=>s.types.includes(st.type));
+const isOpt=s=>(s.optional||[]).includes(st.type);
+
+// device type
+function setType(t){
+  st.type=t;save();
+  document.querySelectorAll('#typeSeg [data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===t));
+  render();
+}
+document.querySelectorAll('#typeSeg [data-type]').forEach(b=>b.onclick=()=>setType(b.dataset.type));
+$('devName').value=st.name||'';$('devPrice').value=st.price||'';
+$('devName').oninput=e=>{st.name=e.target.value;save();};
+$('devPrice').oninput=e=>{st.price=e.target.value;save();};
+
+function setRes(id,r){
+  st.res[id]=st.res[id]===r?undefined:r;
+  if(!st.res[id])delete st.res[id];
+  if(st.last===id)st.last=null;
+  save();render();
+  // move on to the next unfinished step
+  if(st.res[id]&&st.res[id]!=='issue'){const nx=visible().find(s=>!st.res[s.id]);if(nx){const li=$('step-'+nx.id);if(li)li.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+}
+
+function render(){
+  const ol=$('steps');ol.textContent='';
+  visible().forEach((s,i)=>{
+    const r=st.res[s.id];
+    const li=el('li','step'+(r?' '+r:''));li.id='step-'+s.id;
+    li.appendChild(el('span','num',r==='pass'?'✓':r==='issue'?'!':String(i+1)));
+    const body=el('div','body');
+    const top=el('div','top');top.appendChild(el('h3',null,s.title));
+    if(isOpt(s))top.appendChild(el('span','pill mute',s.optNote||'optional'));
+    if(!s.href)top.appendChild(el('span','pill','hands-on'));
+    if(r)top.appendChild(el('span','pill '+(r==='pass'?'ok':r==='issue'?'err':'mute'),r==='pass'?'passed':r==='issue'?'issue':'skipped'));
+    body.appendChild(top);
+    body.appendChild(el('p','desc',s.desc));
+    if(st.last===s.id&&!r)body.appendChild(el('p','ask','Welcome back. How did the '+s.title.toLowerCase()+' test go?'));
+
+    if(s.look){
+      const d=el('details','more');if(!r)d.open=st.last===s.id;
+      d.appendChild(el('summary',null,'What to look for'));
+      const ul=el('ul','look');s.look.forEach(t=>ul.appendChild(el('li',null,t)));d.appendChild(ul);body.appendChild(d);
+    }
+    if(s.checks){
+      const d=el('details','more');
+      const n=s.checks.filter(c=>st.ck[c[0]]).length;
+      d.appendChild(el('summary',null,'Checklist ('+n+' of '+s.checks.length+')'));
+      d.open=!r;
+      const ul=el('ul','checks');
+      s.checks.forEach(([cid,h,sm])=>{
+        const ci=el('li',st.ck[cid]?'done':null),lb=el('label','chk'),cb=el('input');cb.type='checkbox';cb.checked=!!st.ck[cid];
+        cb.onchange=()=>{st.ck[cid]=cb.checked;if(!cb.checked)delete st.ck[cid];save();ci.classList.toggle('done',cb.checked);
+          const m=s.checks.filter(c=>st.ck[c[0]]).length;d.firstChild.textContent='Checklist ('+m+' of '+s.checks.length+')';
+          if(m===s.checks.length&&!st.res[s.id]){toast('All ticked. Mark it as Works when you\'re happy.');}};
+        const sp=el('span');sp.append(el('b',null,h),el('small',null,sm));lb.append(cb,sp);ci.appendChild(lb);ul.appendChild(ci);
+      });
+      d.appendChild(ul);body.appendChild(d);
+    }
+
+    const acts=el('div','acts');
+    if(s.href){
+      const a=el('a','open');a.href=s.href+'?from=fulltest';
+      a.append(document.createTextNode('Open '+s.title.toLowerCase()+' test '));const ar=el('span',null,'→');ar.setAttribute('aria-hidden','true');a.appendChild(ar);
+      a.onclick=()=>{st.last=s.id;save();};
+      acts.appendChild(a);
+    }
+    acts.appendChild(el('span','sp'));
+    [['pass','✓ Works'],['issue','✕ Issue'],['skip','Skip']].forEach(([k,t])=>{
+      const b=el('button','ghost res '+k,t);b.setAttribute('aria-pressed',r===k);b.onclick=()=>setRes(s.id,k);acts.appendChild(b);
+    });
+    body.appendChild(acts);
+
+    if(r==='issue'||st.notes[s.id]){
+      const ta=el('textarea','note');ta.placeholder='What was wrong? e.g. "J key types twice", "2 dead pixels top-left"';ta.value=st.notes[s.id]||'';
+      ta.setAttribute('aria-label','Note for '+s.title);
+      ta.oninput=()=>{if(ta.value)st.notes[s.id]=ta.value;else delete st.notes[s.id];save();summary();};
+      body.appendChild(ta);
+    }
+    li.appendChild(body);ol.appendChild(li);
+  });
+  summary();
+}
+
+function summary(){
+  const v=visible();
+  const c={pass:0,issue:0,skip:0};v.forEach(s=>{const r=st.res[s.id];if(r)c[r]++;});
+  const done=c.pass+c.issue+c.skip,left=v.length-done;
+  $('cPass').textContent=c.pass;$('cIssue').textContent=c.issue;$('cSkip').textContent=c.skip;$('cLeft').textContent=left;
+  $('prog').style.width=(v.length?done/v.length*100:0)+'%';
+  $('progTxt').textContent=done+' of '+v.length+' done'+(left===0?' · finished':'');
+  const box=$('verdict');box.textContent='';
+  let cls,h,p;
+  if(done===0){cls='';h='Not started';p='Work through the steps above. Results show up here as you go.';}
+  else if(c.issue){cls='err';h=c.issue+(c.issue===1?' issue':' issues')+' found';p='Point these out to the seller. Small things can mean a lower price; problems with the screen, battery, accounts or random crashes are usually worth walking away from.';}
+  else if(left){cls='';h='So far so good';p=left+(left===1?' step':' steps')+' left to check.';}
+  else if(c.skip){cls='warn';h='No issues found, but '+c.skip+' skipped';p='Everything you tested works. Think about whether the skipped steps matter to you before you buy.';}
+  else{cls='ok';h='Everything passed';p='No problems found. Make sure the accounts are signed out and you get the charger before you pay.';}
+  box.className='notice'+(cls?' '+cls:'');box.append(el('h3',null,h),el('p',null,p));
+  const ul=$('issues');ul.textContent='';
+  v.filter(s=>st.res[s.id]==='issue').forEach(s=>{const li=el('li');li.appendChild(el('span','pill err','issue'));const sp=el('span');sp.appendChild(el('b',null,s.title));
+    if(st.notes[s.id])sp.append(document.createTextNode(': '+st.notes[s.id]));li.appendChild(sp);ul.appendChild(li);});
+}
+
+function summaryText(){
+  const v=visible(),types={laptop:'Laptop',phone:'Phone or tablet',desktop:'Desktop or all-in-one'};
+  const L=['Full device test: '+(st.name||types[st.type]),'Date: '+new Date().toLocaleDateString([], {year:'numeric',month:'short',day:'numeric'})];
+  if(st.price)L.push('Price / seller: '+st.price);
+  L.push('');
+  v.forEach(s=>{const r=st.res[s.id];
+    L.push((r==='pass'?'[OK]   ':r==='issue'?'[ISSUE]':r==='skip'?'[SKIP] ':'[ -- ] ')+' '+s.title+(st.notes[s.id]?': '+st.notes[s.id]:''));});
+  const c=v.filter(s=>st.res[s.id]==='issue').length,p=v.filter(s=>st.res[s.id]==='pass').length;
+  L.push('',p+' passed, '+c+' with issues, '+(v.length-p-c)+' skipped or not done');
+  return L.join('\n');
+}
+$('btnCopy').onclick=()=>copyText(summaryText());
+$('btnReset').onclick=()=>{if(!confirm('Clear all results, notes and ticks?'))return;st={type:st.type,name:'',price:'',res:{},notes:{},ck:{},last:null};save();$('devName').value='';$('devPrice').value='';render();toast('Cleared');};
+
+// coming back from a test: scroll to that step and highlight it
+function welcomeBack(){
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.last!==undefined)st.last=s.last;}catch(e){}
+  render();
+  if(!st.last)return;
+  const li=$('step-'+st.last);if(!li)return;
+  li.scrollIntoView({block:'center'});li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),2200);
+  const b=li.querySelector('button.res.pass');if(b)b.focus({preventScroll:true});
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)welcomeBack();});
+
+setType(st.type);
+welcomeBack();
+})();
+</script>
+</body>
+</html>
