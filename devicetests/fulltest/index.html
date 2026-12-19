@@ -114,7 +114,7 @@ details.more summary{cursor:pointer;color:var(--accent);font-weight:600}
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <a class="back" href="../../"><span aria-hidden="true">←</span> All tools</a>
   <header>
     <h1>Full Device Test</h1>
     <p>Buying a used laptop, phone or computer? Go through this checklist in front of the seller. Each step opens one of the device tests, including a specs check that compares the device with the listing. When you're done, come back here and mark how it went. Your progress is saved in this browser, so you can leave and come back at any time.</p>
@@ -203,33 +203,33 @@ const STEPS=[
      ['flat','It sits flat and nothing bulges','A rocking case, a raised touchpad or a gap along the edges can mean a swollen battery.'],
      ['screws','Screws are all there and not stripped','Missing or chewed-up screws mean it\'s been opened. Ask why.'],
      ['serial','Serial number matches','The sticker on the case matches the one in Settings or the BIOS, and the box if there is one.']]},
-  {id:'battery',title:'Battery',desc:'Health %, cycle count and real battery life. Start this first so the drain test can run while you check the rest.',href:'../batterytest/index.html',types:['laptop'],
+  {id:'battery',title:'Battery',desc:'Health %, cycle count and real battery life. Start this first so the drain test can run while you check the rest.',href:'../batterytest/',types:['laptop'],
    look:['Health 80 % or more (or a lower price)','Percentage drops smoothly, no sudden jumps','Charger is included and charges reliably']},
   {id:'phonebatt',title:'Battery health',desc:'Phones show battery health in Settings.',types:['phone'],
    checks:[
      ['pbhealth','Battery health is 80 % or more','iPhone: Settings → Battery → Battery Health. Android: Settings → Battery, or dial *#*#4636#*#* on some phones. Samsung: Samsung Members → Diagnostics.'],
      ['pbservice','No "Service" or "Unknown part" message','iPhone shows this if the battery was swapped with a non-genuine one.'],
      ['pbcharge','It charges with a cable, and wirelessly if it should','Wiggle the cable: charging shouldn\'t cut in and out.']]},
-  {id:'specs',title:'Specs',desc:'Processor, RAM, storage, graphics, screen and OS. Type in what the seller listed and see if it matches. Do this early, before you spend time on the rest.',href:'../specstest/index.html',types:['laptop','phone','desktop'],
+  {id:'specs',title:'Specs',desc:'Processor, RAM, storage, graphics, screen and OS. Type in what the seller listed and see if it matches. Do this early, before you spend time on the rest.',href:'../specstest/',types:['laptop','phone','desktop'],
    look:['Processor, RAM and storage match the listing (run the step 7 command for exact values)','Graphics and screen resolution match','OS version is what was promised, and Windows is activated','Disk health is OK and the speed test finishes without freezing'],
    checks:[
      ['cpu','Processor and RAM match','The specs test shows them. For exact values run its one-line command, or: Windows: Settings → System → About. macOS: Apple menu → About This Mac. Android/iPhone: Settings → About.'],
      ['disk','Storage size matches and the drive is healthy','The specs test command shows disk size and health. Also: CrystalDiskInfo on Windows, Disk Utility on macOS.'],
      ['specserial','Serial number matches the sticker','The specs test command prints the serial number. Compare it with the case, the box and the receipt.'],
      ['os','The operating system is activated / up to date','Windows: Settings → System → Activation. No "fake" or expired licence warnings.']]},
-  {id:'screen',title:'Screen',desc:'Dead and stuck pixels, backlight bleed, uniformity, colors and refresh rate.',href:'../screentest/index.html',types:['laptop','phone','desktop'],
+  {id:'screen',title:'Screen',desc:'Dead and stuck pixels, backlight bleed, uniformity, colors and refresh rate.',href:'../screentest/',types:['laptop','phone','desktop'],
    look:['No dead or stuck pixels','No bright patches or bleed at the edges on a black screen','No lines, flicker or burn-in','Refresh rate matches the spec']},
-  {id:'touch',title:'Touchscreen',desc:'Multi-touch, dead zones, edges and ghost touches.',href:'../touchscreentest/index.html',types:['phone','laptop'],optional:['laptop'],optNote:'Only if it has a touchscreen',
+  {id:'touch',title:'Touchscreen',desc:'Multi-touch, dead zones, edges and ghost touches.',href:'../touchscreentest/',types:['phone','laptop'],optional:['laptop'],optNote:'Only if it has a touchscreen',
    look:['Every part of the screen responds, edges included','Lines are smooth, no breaks','No ghost touches when you aren\'t touching it']},
-  {id:'keyboard',title:'Keyboard',desc:'Press every key. Find dead, sticky or double-typing keys.',href:'../keyboardtest/index.html',types:['laptop','desktop'],
+  {id:'keyboard',title:'Keyboard',desc:'Press every key. Find dead, sticky or double-typing keys.',href:'../keyboardtest/',types:['laptop','desktop'],
    look:['Every key lights up, including Fn and media keys','No key types twice','Backlight works, if it has one']},
-  {id:'mouse',title:'Touchpad & mouse',desc:'Clicks, scrolling, gestures and cursor jitter.',href:'../mousetest/index.html',types:['laptop','desktop'],
+  {id:'mouse',title:'Touchpad & mouse',desc:'Clicks, scrolling, gestures and cursor jitter.',href:'../mousetest/',types:['laptop','desktop'],
    look:['Left and right click work everywhere on the touchpad','Two-finger scroll is smooth','The cursor doesn\'t drift or jump']},
-  {id:'audio',title:'Speakers & headphone jack',desc:'Left and right channels, bass, rattles and distortion.',href:'../audiotest/index.html',types:['laptop','phone','desktop'],
+  {id:'audio',title:'Speakers & headphone jack',desc:'Left and right channels, bass, rattles and distortion.',href:'../audiotest/',types:['laptop','phone','desktop'],
    look:['Both speakers play, left and right in the right place','No crackling or rattling at high volume','Headphone jack works in both ears']},
-  {id:'mic',title:'Microphone',desc:'Record yourself and play it back.',href:'../mictest/index.html',types:['laptop','phone','desktop'],optional:['desktop'],optNote:'If it has a built-in mic',
+  {id:'mic',title:'Microphone',desc:'Record yourself and play it back.',href:'../mictest/',types:['laptop','phone','desktop'],optional:['desktop'],optNote:'If it has a built-in mic',
    look:['Level meter moves when you speak','Playback is clear, not muffled or buzzing']},
-  {id:'webcam',title:'Webcam / camera',desc:'Picture quality, real resolution and frame rate.',href:'../webcamtest/index.html',types:['laptop','phone','desktop'],optional:['desktop'],optNote:'If it has a built-in camera',
+  {id:'webcam',title:'Webcam / camera',desc:'Picture quality, real resolution and frame rate.',href:'../webcamtest/',types:['laptop','phone','desktop'],optional:['desktop'],optNote:'If it has a built-in camera',
    look:['Picture is sharp, no spots or haze on the lens','Camera light turns on (laptop)','Phone: check the back cameras in the camera app too']},
   {id:'ports',title:'Ports & connections',desc:'Plug things in. Web pages can\'t test these, so do it by hand.',types:['laptop','phone','desktop'],
    checks:[

@@ -100,7 +100,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <a class="back" href="../../"><span aria-hidden="true">←</span> All tools</a>
   <header>
     <h1>Compress PDF</h1>
     <p>Make a PDF smaller so it fits as an email attachment. Pick how hard to squeeze it and see exactly what changes. No account, no server, no upload.</p>
@@ -190,7 +190,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
       <button class="big" id="btnSave">Download compressed PDF</button>
       <span class="status" id="saveSt"></span>
     </div>
-    <p class="hint">Tip: email services usually allow 20–25 MB per message (Gmail 25 MB, Outlook 20 MB) and many work accounts only 10 MB. If one file is still too big, <a href="../splitpdf/index.html" style="color:inherit">split it</a> and send it in parts.</p>
+    <p class="hint">Tip: email services usually allow 20–25 MB per message (Gmail 25 MB, Outlook 20 MB) and many work accounts only 10 MB. If one file is still too big, <a href="../splitpdf/" style="color:inherit">split it</a> and send it in parts.</p>
   </section>
 
   <footer>Compress PDF · static page, works offline once saved</footer>
@@ -549,7 +549,7 @@ async function load(f){
     small.innerHTML='';
     if(/encrypt/i.test(e&&e.message)){
       small.append('That PDF is password-protected. Remove the password first with ');
-      const l=document.createElement('a');l.href='../unprotectpdf/index.html';l.textContent='Unprotect PDF';l.style.color='inherit';
+      const l=document.createElement('a');l.href='../unprotectpdf/';l.textContent='Unprotect PDF';l.style.color='inherit';
       small.append(l,', then compress it.');
     }else small.textContent='That file is not a readable PDF.';
     return;
@@ -579,7 +579,7 @@ function emailFit(size){
   else{
     e.className='status err';e.innerHTML='';
     e.append(`Still over 20 MB, which is too big for most email. ${resultLvl==='extreme'?'':'Try a stronger level, or '}`);
-    const l=document.createElement('a');l.href='../splitpdf/index.html';l.textContent=resultLvl==='extreme'?'Split the PDF':'split the PDF';
+    const l=document.createElement('a');l.href='../splitpdf/';l.textContent=resultLvl==='extreme'?'Split the PDF':'split the PDF';
     e.append(l,' and send it in parts.');
   }
 }
