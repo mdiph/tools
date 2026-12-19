@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data: blob:; media-src data: blob: mediastream:; worker-src blob:; connect-src blob: data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data: blob:; media-src data: blob: mediastream:; worker-src blob:; connect-src 'self' blob: data:; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Screen Test</title>
 <link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
@@ -1020,6 +1020,73 @@ $('custom').oninput=()=>{opt.custom=$('custom').value;save();drawThumb(byId.cust
 buildThumbs();syncButtons();renderSizes();info();watchDpr();drawThumbs();updSeen();renderMarkList();
 requestAnimationFrame(loop);
 if(!(stage.requestFullscreen||stage.webkitRequestFullscreen))setStatus('status','Full screen isn\'t available in this browser. Tests fill the window instead; hide the toolbars for best results.','warn');
+})();
+</script>
+<style>
+.upd-banner{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px);padding:12px 12px 12px 18px;color:var(--heading);background:var(--card);border:1px solid var(--accent);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);font:inherit;font-size:.95rem}
+.upd-banner[hidden]{display:none}
+.upd-banner p{margin:0}
+.upd-banner button{padding:8px 14px;font:inherit;font-size:.9rem;font-weight:600;border-radius:8px;cursor:pointer}
+.upd-banner .upd-reload{color:var(--accent-text);background:var(--accent);border:1px solid var(--accent)}
+.upd-banner .upd-later{color:var(--muted);background:transparent;border:1px solid var(--border)}
+.upd-banner button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<script>
+// Update checker: compares the cached copy of this page (what the user is
+// looking at) with a fresh copy from the server. If they differ, the tool
+// was updated, so offer a refresh. Only ever fetches this page's own URL.
+(() => {
+  if (!location.protocol.startsWith('http')) return;
+  const url = location.href.split('#')[0];
+  const banner = document.createElement('div');
+  banner.className = 'upd-banner';
+  banner.setAttribute('role', 'status');
+  banner.setAttribute('aria-live', 'polite');
+  banner.hidden = true;
+  banner.innerHTML = '<p>A new version of this tool is available.</p>' +
+    '<button type="button" class="upd-reload">Refresh</button>' +
+    '<button type="button" class="upd-later" aria-label="Dismiss">Later</button>';
+  document.body.appendChild(banner);
+  let baseline = null, checking = false, dismissed = false;
+
+  async function check() {
+    if (checking || dismissed || !banner.hidden) return;
+    checking = true;
+    try {
+      if (baseline === null) {
+        const r = await fetch(url, { cache: 'force-cache' });
+        if (r.ok) baseline = await r.text();
+      }
+      // 'no-cache' revalidates: an unchanged page is a tiny 304, not a full download.
+      const r = await fetch(url, { cache: 'no-cache' });
+      const fresh = r.ok ? await r.text() : null;
+      if (baseline && fresh && baseline !== fresh) banner.hidden = false;
+    } catch (e) { /* offline or blocked: ignore */ }
+    checking = false;
+  }
+
+  banner.querySelector('.upd-reload').addEventListener('click', async () => {
+    // Overwrite the stale cached copy first, then reload.
+    try { await fetch(url, { cache: 'reload' }); } catch (e) {}
+    location.reload();
+  });
+  banner.querySelector('.upd-later').addEventListener('click', () => {
+    dismissed = true;
+    banner.hidden = true;
+  });
+
+  // Check on load, every 2 minutes while visible, and whenever the user comes
+  // back to the page (tab switch or window focus), at most once per 10 seconds.
+  let last = 0;
+  const maybeCheck = () => {
+    if (document.visibilityState !== 'visible' || Date.now() - last < 10000) return;
+    last = Date.now();
+    check();
+  };
+  maybeCheck();
+  setInterval(maybeCheck, 2 * 60 * 1000);
+  document.addEventListener('visibilitychange', maybeCheck);
+  window.addEventListener('focus', maybeCheck);
 })();
 </script>
 </body>
