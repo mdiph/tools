@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data: blob:; media-src data: blob: mediastream:; worker-src blob:; connect-src blob: data: https:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Markdown to PowerPoint · Course Deck Builder</title>
 <link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
 <link rel="shortcut icon" href="../../favicon.ico">
@@ -129,7 +131,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
       </div>
     </div>
     <div style="margin-top:14px">
-      <label for="fUrl">Course page URL (used to fetch the images)</label>
+      <label for="fUrl">Course page URL (optional: used to fetch the images. This is the only time this tool goes online; your Markdown file itself never leaves your device)</label>
       <input type="text" id="fUrl" inputmode="url" placeholder="https://your-site.com/posts/your-course/" spellcheck="false">
       <p class="status" id="imgStatus" style="margin:6px 0 0"></p>
     </div>
@@ -1708,7 +1710,7 @@ if(__exports != exports)module.exports = exports;return module.exports}));
     $("outline").innerHTML = slides.map((s, i) => {
       const cls = s.type === "section" ? "sec" : (s.type === "question" || s.type === "answer" ? "q" : "");
       const title = s.type === "question" ? `Question ${s._q}` : s.type === "answer" ? `Question ${s._q} · Answer` : (s.title || "");
-      return `<tr><td class="i">${i + 1}</td><td><span class="tag ${cls}">${s.type}</span></td><td class="t">${esc(title)}</td><td class="s">${esc(snippet(s))}</td></tr>`;
+      return `<tr><td class="i">${i + 1}</td><td><span class="tag ${cls}">${esc(s.type)}</span></td><td class="t">${esc(title)}</td><td class="s">${esc(snippet(s))}</td></tr>`;
     }).join("");
     $("btnBuild").disabled = !!err;
   }
@@ -1779,13 +1781,18 @@ if(__exports != exports)module.exports = exports;return module.exports}));
   const imgCache = new Map(); // absolute URL -> Promise<{data, w, h}>
   const imageSrcs = (spec) => [...new Set(((spec && spec.slides) || []).filter((s) => s.type === "image" && s.src).map((s) => s.src))];
   function resolveSrc(src) {
+    // Nothing is downloaded until the user types a course URL (explicit opt-in), and only over http(s).
     const base = $("fUrl").value.trim();
-    try { return new URL(src, base ? new URL(/^https?:\/\//i.test(base) ? base : "https://" + base).href : undefined).href; } catch (e) { return null; }
+    if (!base) return null;
+    try {
+      const u = new URL(src, new URL(/^https?:\/\//i.test(base) ? base : "https://" + base).href);
+      return /^https?:$/.test(u.protocol) ? u.href : null;
+    } catch (e) { return null; }
   }
   const blobToDataURL = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error("could not read")); r.readAsDataURL(blob); });
   async function fetchImage(url) {
     let resp;
-    try { resp = await fetch(url, { mode: "cors" }); } catch (e) { throw new Error("blocked or unreachable"); }
+    try { resp = await fetch(url, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" }); } catch (e) { throw new Error("blocked or unreachable"); }
     if (!resp.ok) throw new Error(resp.status === 404 ? "not found (404)" : "HTTP " + resp.status);
     const blob = await resp.blob();
     if (!/^image\//.test(blob.type)) throw new Error("not an image (" + (blob.type || "unknown type") + ")");

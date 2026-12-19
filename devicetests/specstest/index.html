@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data: blob:; media-src data: blob: mediastream:; worker-src blob:; connect-src blob: data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Device Specs Check</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<link rel="shortcut icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+:root{--bg:#f6f8fa;--card:#ffffff;--field:#f6f8fa;--heading:#2a2a2a;--text:#34343c;--muted:#757575;--border:#e9ecef;--accent:#0056b2;--accent-text:#ffffff;--accent-soft:rgba(0,86,178,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.10);--err:#b91c1c;--err-soft:rgba(185,28,28,.08);--err-bd:rgba(185,28,28,.35);--warn:#b45309;--warn-soft:rgba(180,83,9,.08);--warn-bd:rgba(180,83,9,.35);--chk:#e9ecef}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(27 27 30);--card:#1e1e1e;--field:rgb(27 27 30);--heading:#cccccc;--text:rgb(175 176 177);--muted:#868686;--border:#2e2f31;--accent:rgb(138 180 248);--accent-text:#14161a;--accent-soft:rgba(138,180,248,.08);--ok:#34d399;--ok-soft:rgba(52,211,153,.10);--err:#f87171;--err-soft:rgba(248,113,113,.10);--err-bd:rgba(248,113,113,.4);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.08);--warn-bd:rgba(251,191,36,.35);--chk:#2a2b2e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:10px 18px;font-size:1.05rem;font-weight:600;color:var(--heading);text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{margin-bottom:28px}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25;color:var(--heading)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+.badge-local{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font:600 12px/1.6 "Courier New",monospace}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--heading);display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font:700 14px "Courier New",monospace;flex:none}
+h2 .n.i{font-family:Georgia,serif;font-style:italic}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:600 .9rem system-ui,sans-serif;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);filter:none}
+button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.mini{padding:4px 9px;font-size:.8rem}
+input[type=text],select,textarea{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
+textarea{font:12.5px/1.45 "Courier New",monospace;min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)} .status.warn{color:var(--warn)}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+.sub{margin:22px 0 8px;font-size:.95rem;color:var(--heading)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notice{margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+.notice.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.notice.err{border-color:var(--err-bd);background:var(--err-soft)}
+.notice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.notice h3{margin:0 0 6px;font-size:.95rem;color:var(--heading)}
+.notice p{margin:0;font-size:13.5px}
+.notice p+p{margin-top:6px}
+.notice a{color:var(--accent);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stat{padding:12px 14px;background:var(--field);border:1px solid var(--border);border-radius:10px;min-width:0}
+.stat .lab{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat b{font-size:1.25rem;color:var(--heading);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.stats.ov{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stats.ov b{display:block;font-size:1.02rem;line-height:1.35;margin:2px 0}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font:700 12px/1.6 "Courier New",monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.err{background:var(--err-soft);color:var(--err)}
+.pill.mute{background:var(--field);color:var(--muted);border:1px solid var(--border)}
+.kv{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 18px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;color:var(--heading);overflow-wrap:anywhere;font-family:"Courier New",monospace;font-weight:700}
+.kv dd small{display:block;font:400 12px/1.45 system-ui,sans-serif;color:var(--muted)}
+.kv .na{color:var(--muted);font-weight:400}
+.explain{font-size:14px}
+.explain p{margin:0 0 10px}
+.explain h3{margin:18px 0 6px;font-size:.95rem;color:var(--heading)}
+.explain ul{margin:0;padding-left:20px}
+.explain li{margin-top:4px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fmts div{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13px}
+.fmts b{display:block;color:var(--heading);font-size:.95rem;margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;padding:10px 16px;background:var(--card);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13.5px;font-weight:600;color:var(--heading);max-width:calc(100% - 24px)}
+.steps{margin:12px 0 0;padding-left:22px;font-size:14px}
+.steps li{margin-top:8px}
+.cmd{display:flex;align-items:flex-start;gap:8px;margin-top:6px;padding:9px 10px 9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--field)}
+.cmd code{flex:1;font:600 12.5px/1.5 "Courier New",monospace;color:var(--heading);overflow-wrap:anywhere;white-space:pre-wrap;max-height:9.5em;overflow:auto}
+kbd{font:600 12px "Courier New",monospace;padding:1px 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:var(--field);color:var(--heading)}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;margin:14px 0 8px}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--border)}
+.flags{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.flags li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--field);font-size:13.5px}
+.flags li.ok{border-color:var(--ok);background:var(--ok-soft)}
+.flags li.warn{border-color:var(--warn-bd);background:var(--warn-soft)}
+.flags li.err{border-color:var(--err-bd);background:var(--err-soft)}
+.flags li .pill{flex:none;margin-top:1px}
+.flags li b{color:var(--heading)}
+.flags li small{display:block;color:var(--muted);font-size:12.5px}
+.prog{height:8px;border-radius:99px;background:var(--field);border:1px solid var(--border);overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s linear}
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:4px}
+.feat div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--field);font-size:13px;min-width:0}
+.feat div span:first-child{overflow-wrap:anywhere}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links a{padding:6px 12px;border:1px solid var(--border);border-radius:8px;color:var(--text);text-decoration:none;font-size:13px;font-weight:600;background:var(--field)}
+.links a:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:640px){section.card{padding:18px 16px}.kv{grid-template-columns:1fr;gap:0}.kv dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
+  <script>if(/[?&]from=fulltest\b/.test(location.search)){(function(a){a.href='../fulltest/index.html';a.lastChild.textContent=' Back to full device test';})(document.currentScript.previousElementSibling);}</script>
+  <header>
+    <h1>Device Specs Check</h1>
+    <p>See what's inside a laptop, phone or computer: processor, memory, storage, graphics, screen, operating system and more. Run a quick speed test, get the exact specs with one command, and compare everything with what the seller listed.</p>
+    <span class="badge-local">runs 100% in your browser · nothing is uploaded</span>
+  </header>
+
+  <!-- 1 -->
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Overview</h2>
+    <div class="stats ov" id="ovStats" style="margin-top:0"></div>
+    <div class="notice" id="ovNote">
+      <h3>Some of these are estimates</h3>
+      <p>Web pages aren't allowed to read the exact processor model, RAM size or disk size, so a few values here are worked out from what the browser does share. For exact numbers, run the command in <a href="#s7">step 7</a> on the device and paste the result. The overview updates with the exact values.</p>
+    </div>
+    <div class="row">
+      <button id="btnCopy">Copy report</button>
+      <button class="ghost" id="btnDl">Download .txt</button>
+      <button class="ghost" id="btnRescan">Scan again</button>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="card" id="s2">
+    <h2><span class="n">2</span> Processor</h2>
+    <dl class="kv" id="kvCpu"></dl>
+    <h3 class="sub">Speed test</h3>
+    <p class="hint" style="margin-top:0">Runs the same workload on one core, then on every core at once, for about 6 seconds. A multi-core speed-up far below the thread count can mean fewer real cores than listed, power-saving mode, or overheating. Plug it in for the fairest result. Scores only compare fairly between devices in the same browser.</p>
+    <div class="row">
+      <button id="btnBench">Run speed test</button>
+      <span class="status" id="benchStatus"></span>
+    </div>
+    <div class="prog hidden" id="benchProg"><i></i></div>
+    <div class="stats" id="benchStats">
+      <div class="stat"><span class="lab">Single-core</span><b id="bSingle">–</b><small>million loops / s</small></div>
+      <div class="stat"><span class="lab">Multi-core</span><b id="bMulti">–</b><small>million loops / s</small></div>
+      <div class="stat"><span class="lab">Speed-up</span><b id="bSpeed">–</b><small id="bSpeedSm">all cores vs one</small></div>
+      <div class="stat"><span class="lab">Threads used</span><b id="bThreads">–</b><small>parallel workers</small></div>
+    </div>
+    <ul class="flags" id="benchFlags"></ul>
+  </section>
+
+  <!-- 3 -->
+  <section class="card" id="s3">
+    <h2><span class="n">3</span> Memory &amp; storage</h2>
+    <dl class="kv" id="kvMem"></dl>
+  </section>
+
+  <!-- 4 -->
+  <section class="card" id="s4">
+    <h2><span class="n">4</span> Graphics &amp; display</h2>
+    <dl class="kv" id="kvGpu"></dl>
+    <h3 class="sub">Screen</h3>
+    <dl class="kv" id="kvDisp"></dl>
+    <p class="hint">Set the browser zoom to 100 % (<kbd>Ctrl</kbd> + <kbd>0</kbd>, or <kbd>⌘</kbd> + <kbd>0</kbd> on a Mac) before reading the resolution. Zoom changes it.</p>
+    <h3 class="sub">Video playback</h3>
+    <p class="hint" style="margin-top:0">"Hardware" means the graphics chip decodes this format itself, which keeps 4K video smooth and saves battery.</p>
+    <div class="feat" id="codecs"></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card" id="s5">
+    <h2><span class="n">5</span> System, browser &amp; network</h2>
+    <dl class="kv" id="kvSys"></dl>
+  </section>
+
+  <!-- 6 -->
+  <section class="card" id="s6">
+    <h2><span class="n">6</span> Features &amp; hardware</h2>
+    <p class="hint" style="margin-top:0">What this device and browser support. A missing feature can be the browser, not the hardware. Try Chrome or Edge if something you expect shows "no".</p>
+    <h3 class="sub">Cameras, microphones &amp; speakers</h3>
+    <dl class="kv" id="kvMedia"></dl>
+    <h3 class="sub">Supported features</h3>
+    <div class="feat" id="feat"></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="card" id="s7">
+    <h2><span class="n">7</span> Get the exact specs</h2>
+    <p class="hint" style="margin-top:0">One command prints the exact processor, RAM, disks, graphics, model, serial number and OS. Nothing is installed or changed. Run it on the device you're checking.</p>
+    <div class="row" style="margin-top:10px">
+      <div class="seg" id="osSeg" role="group" aria-label="Operating system">
+        <button class="ghost mini" data-os="win">Windows</button>
+        <button class="ghost mini" data-os="mac">macOS</button>
+        <button class="ghost mini" data-os="linux">Linux</button>
+        <button class="ghost mini" data-os="cros">ChromeOS</button>
+        <button class="ghost mini" data-os="phone">Phone / tablet</button>
+      </div>
+    </div>
+
+    <div data-osp="win">
+      <ol class="steps">
+        <li>Right-click the Start button and choose <b>Terminal</b> or <b>Windows PowerShell</b>.</li>
+        <li>Paste this and press <kbd>Enter</kbd>. It takes a few seconds and copies the result to your clipboard:
+          <div class="cmd"><code id="winCmd">&amp;{$c=Get-CimInstance Win32_Processor|select -First 1;$s=Get-CimInstance Win32_ComputerSystem;$o=Get-CimInstance Win32_OperatingSystem;$b=Get-CimInstance Win32_BIOS;"Model: $($s.Manufacturer) $($s.Model)";"Serial: $($b.SerialNumber)";"CPU: $($c.Name.Trim())";"Cores: $($c.NumberOfCores)";"Threads: $($c.NumberOfLogicalProcessors)";"RAM: $([math]::Round($s.TotalPhysicalMemory/1GB,1)) GB";Get-CimInstance Win32_PhysicalMemory|%{"RAM stick: $([math]::Round($_.Capacity/1GB)) GB $($_.Speed) MT/s $($_.Manufacturer)"};Get-CimInstance Win32_VideoController|%{"GPU: $($_.Name)"};Get-PhysicalDisk|%{"Disk: $($_.FriendlyName) | $([math]::Round($_.Size/1e9)) GB | $($_.MediaType) | $($_.BusType) | $($_.HealthStatus)"};"OS: $($o.Caption) $($o.Version)";$l=Get-CimInstance SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL AND Name LIKE 'Windows%'"|select -First 1;"Activated: $(if($l.LicenseStatus -eq 1){'Yes'}else{'No'})";"BIOS: $($b.SMBIOSBIOSVersion)"}|Set-Clipboard</code><button class="ghost mini" data-copy-el="winCmd">Copy</button></div>
+        </li>
+        <li>Click the text box below and press <kbd>Ctrl</kbd> + <kbd>V</kbd>.</li>
+      </ol>
+      <p class="hint">Without a command: <b>Settings → System → About</b> shows the processor and RAM, and <b>Settings → System → Storage → Advanced → Disks &amp; volumes</b> shows the disk size. <b>dxdiag</b> shows the graphics card.</p>
+    </div>
+    <div data-osp="mac" class="hidden">
+      <ol class="steps">
+        <li>Open <b>Terminal</b> (press <kbd>⌘</kbd> + <kbd>Space</kbd>, type <b>Terminal</b>).</li>
+        <li>Paste this and press <kbd>Return</kbd>. It copies the result to your clipboard:
+          <div class="cmd"><code id="macCmd">(system_profiler SPHardwareDataType SPDisplaysDataType SPStorageDataType; sw_vers) | pbcopy</code><button class="ghost mini" data-copy-el="macCmd">Copy</button></div>
+        </li>
+        <li>Click the text box below and press <kbd>⌘</kbd> + <kbd>V</kbd>.</li>
+      </ol>
+      <p class="hint">Without Terminal: Apple menu → <b>About This Mac</b> shows the chip, memory, serial number and macOS version. <b>More Info → Storage</b> shows the disk.</p>
+    </div>
+    <div data-osp="linux" class="hidden">
+      <ol class="steps">
+        <li>Open a terminal and run:
+          <div class="cmd"><code id="linCmd">echo "Model: $(cat /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name 2&gt;/dev/null | tr '\n' ' ')"; echo "CPU: $(lscpu | sed -n 's/^Model name: *//p' | head -1)"; echo "Cores: $(lscpu -p=core,socket | grep -v '^#' | sort -u | wc -l)"; echo "Threads: $(nproc --all)"; echo "RAM: $(awk '/MemTotal/{printf "%.1f GB", $2/1048576}' /proc/meminfo)"; lspci 2&gt;/dev/null | grep -iE 'vga|3d|display' | sed 's/^[^ ]* [^:]*: /GPU: /'; lsblk -dbno NAME,SIZE,ROTA,MODEL -e7,11 | while read n s r m; do case $n in zram*) continue;; esac; echo "Disk: ${m:-$n} | $((s/1000000000)) GB | $([ "$r" = 1 ] &amp;&amp; echo HDD || echo SSD)"; done; echo "OS: $(. /etc/os-release; echo "$PRETTY_NAME") (kernel $(uname -r))"</code><button class="ghost mini" data-copy-el="linCmd">Copy</button></div>
+        </li>
+        <li>Copy all of the output and paste it in the text box below.</li>
+      </ol>
+      <p class="hint">Want more detail? <b>inxi -Fz</b> or <b>sudo dmidecode -t memory</b> show RAM slots, battery and sensors.</p>
+    </div>
+    <div data-osp="cros" class="hidden">
+      <ol class="steps">
+        <li>Open <b>Settings → About ChromeOS → Additional details</b> for the model, OS version and update end date.</li>
+        <li>For the processor and RAM, open a new tab, type <b>chrome://system</b> in the address bar and press <kbd>Enter</kbd> (web pages can't link to it). Expand <b>cpuinfo</b> and <b>meminfo</b>.</li>
+        <li>Storage: <b>Settings → Device → Storage management</b>.</li>
+      </ol>
+      <p class="hint">Check the <b>update end date</b>: once it has passed, the Chromebook gets no more security updates.</p>
+    </div>
+    <div data-osp="phone" class="hidden">
+      <ol class="steps">
+        <li><b>iPhone / iPad:</b> Settings → General → About shows the model name, model number, capacity, iOS version and serial number. Settings → General → iPhone Storage shows what's used.</li>
+        <li><b>Android:</b> Settings → About phone shows the model, Android version and often RAM and storage. Samsung: Settings → About phone → Software information / Status. Many phones also show the processor under About phone → Hardware or Processor.</li>
+        <li>Type what you see in the box below as <b>Key: value</b> lines (for example <b>RAM: 8 GB</b>, <b>Disk: 256 GB</b>, <b>CPU: Snapdragon 8 Gen 2</b>) if you want it in the report and the comparison.</li>
+      </ol>
+    </div>
+
+    <div class="or">paste the result</div>
+    <textarea id="paste" spellcheck="false" placeholder="Paste the command output here…" aria-label="System information text"></textarea>
+    <div class="row">
+      <button id="btnParse">Read specs</button>
+      <button class="ghost" id="btnSample">Try with an example</button>
+      <button class="ghost" id="btnClearPaste">Clear</button>
+      <span class="status" id="parseStatus"></span>
+    </div>
+    <div id="exBox" class="hidden">
+      <h3 class="sub">Exact specs</h3>
+      <dl class="kv" id="kvExact"></dl>
+      <ul class="flags" id="exFlags"></ul>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="card" id="s8">
+    <h2><span class="n">8</span> Compare with the listing</h2>
+    <p class="hint" style="margin-top:0">Type in what the seller advertised. Leave anything you don't know empty. Each line is checked against what this device reports, using the exact specs from step 7 when you've pasted them.</p>
+    <div class="grid2" style="margin-top:12px">
+      <div><label for="lCpu">Processor</label><input type="text" id="lCpu" placeholder="e.g. Core i5-1135G7, Ryzen 5 5600U, M2" autocomplete="off"></div>
+      <div><label for="lCores">Cores / threads</label><input type="text" id="lCores" placeholder="e.g. 4 cores / 8 threads" autocomplete="off"></div>
+      <div><label for="lRam">RAM</label><input type="text" id="lRam" placeholder="e.g. 16 GB" autocomplete="off"></div>
+      <div><label for="lDisk">Storage</label><input type="text" id="lDisk" placeholder="e.g. 512 GB SSD, 1 TB" autocomplete="off"></div>
+      <div><label for="lGpu">Graphics</label><input type="text" id="lGpu" placeholder="e.g. RTX 3060, Iris Xe" autocomplete="off"></div>
+      <div><label for="lRes">Screen resolution</label><input type="text" id="lRes" placeholder="e.g. 1920x1080, 4K, 2560x1600" autocomplete="off"></div>
+      <div><label for="lOs">Operating system</label><input type="text" id="lOs" placeholder="e.g. Windows 11 Pro, macOS 14, Android 14" autocomplete="off"></div>
+    </div>
+    <ul class="flags" id="cmp"></ul>
+    <div class="row"><button class="ghost mini" id="btnClearListing">Clear listing</button></div>
+  </section>
+
+  <section class="card explain">
+    <h2><span class="n i">i</span> What a web page can and can't see</h2>
+    <p>Browsers hide some hardware details on purpose, so websites can't use them to track you. This page reads everything the browser does share, works out what it can from the rest, and tells you which values are exact and which are estimates.</p>
+    <div class="fmts">
+      <div><b>Processor</b>The number of threads is exact (Safari may cap it at 8). The model name isn't shared, but the graphics chip often gives it away: "Apple M2" means an M2 chip, "Iris Xe" means a recent Intel Core.</div>
+      <div><b>RAM</b>Chrome and Edge round it and stop at 8 GB, so "8 GB or more" could be 8, 16 or 64 GB. Firefox and Safari don't share it.</div>
+      <div><b>Storage</b>Chrome and Safari let a site use about 60 % of the disk, so the disk size is worked out from that. It's a rough guide. Private windows give much lower numbers.</div>
+      <div><b>Graphics</b>Usually exact on Windows and Android. Firefox and Safari may show a general name like "Apple GPU". Laptops with two graphics chips may only show the one in use.</div>
+      <div><b>Operating system</b>Chrome and Edge give the real version. Other browsers can't tell Windows 10 from 11, and Safari always says macOS 10.15.</div>
+      <div><b>Speed test</b>A simple test of raw processor speed in this browser. Good for spotting a slow or throttled device, not a replacement for a full benchmark.</div>
+    </div>
+    <h3>Tips</h3>
+    <ul>
+      <li><b>Check on the device itself.</b> This page reads the device it's open on, so open it on the laptop or phone you're buying.</li>
+      <li><b>Use Chrome or Edge if you can.</b> They share the most detail. Open the page in a normal window, not private or incognito.</li>
+      <li><b>Run the command in step 7.</b> It's the only way to get the exact processor, RAM and disk, plus the serial number to compare with the sticker on the case.</li>
+      <li><b>Low RAM or an HDD?</b> 8 GB is the minimum for a smooth Windows laptop today, and an old spinning hard drive (HDD) will feel slow. Both are worth a lower price.</li>
+    </ul>
+    <h3 class="sub">Test the rest of the device</h3>
+    <div class="links">
+      <a href="../batterytest/index.html">Battery</a>
+      <a href="../screentest/index.html">Screen &amp; dead pixels</a>
+      <a href="../keyboardtest/index.html">Keyboard</a>
+      <a href="../mousetest/index.html">Touchpad &amp; mouse</a>
+      <a href="../audiotest/index.html">Speakers</a>
+      <a href="../mictest/index.html">Microphone</a>
+      <a href="../webcamtest/index.html">Webcam</a>
+      <a href="../touchscreentest/index.html">Touchscreen</a>
+      <a href="../fulltest/index.html">Full device checklist</a>
+    </div>
+  </section>
+
+  <footer>Device Specs Check · static page, works offline once saved</footer>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+let toastT=0;
+function toast(t){const b=$('toast');b.textContent=t;b.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>b.classList.add('hidden'),3500);}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied');}catch(e){const a=el('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied');}catch(_){toast('Copy failed: select the text and copy it yourself');}a.remove();}}
+const fmt=(n,d=1)=>Number(n).toLocaleString(undefined,{maximumFractionDigits:d});
+const within=(p,ms,fb)=>Promise.race([Promise.resolve(p).catch(()=>fb),new Promise(r=>setTimeout(()=>r(fb),ms))]);
+const gb=n=>n>=1000?fmt(n/1000,n%1000?1:0)+' TB':fmt(n,n<10?1:0)+' GB';
+
+// ---- saved state ----
+const KEY='specstest.v1';
+let st={paste:'',listing:{},bench:null,os:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+if(!st.listing)st.listing={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+
+const ua=navigator.userAgent,uad=navigator.userAgentData;
+const isIPad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+const isIOS=/iPhone|iPod/.test(ua)||isIPad;
+const isAndroid=/Android/.test(ua);
+const engine=/Firefox\/|FxiOS/.test(ua)&&!isIOS?'gecko':(isIOS||(/Safari\//.test(ua)&&!/Chrome|Chromium|CriOS|Edg/.test(ua)))?'webkit':'blink';
+
+// D holds everything we found. Each section is a list of [label, value, hint, cls].
+const D={};
+let HE={},GPU={},X=null; // high-entropy UA hints, graphics info, exact specs from step 7
+
+// ---------- OS ----------
+const MAC_NAMES={11:'Big Sur',12:'Monterey',13:'Ventura',14:'Sonoma',15:'Sequoia',26:'Tahoe'};
+function detectOS(){
+  let name='Unknown',ver='',note='',exact=true;
+  const pv=HE.platformVersion||'';
+  if(isIOS){
+    name=isIPad?'iPadOS':'iOS';
+    const m=ua.match(/OS (\d+)[_.](\d+)(?:[_.](\d+))?/),v=ua.match(/Version\/(\d+(?:\.\d+)*)/);
+    if(v&&parseInt(v[1])>=26)ver=v[1];else if(m)ver=m[1]+'.'+m[2]+(m[3]?'.'+m[3]:'');else if(v)ver=v[1];
+    if(!v&&m&&+m[1]===18&&+m[2]>=6){note='may be newer: browsers on iOS 26 and later still report 18.6';exact=false;}
+  }else if(isAndroid){
+    name='Android';
+    if(pv)ver=pv.replace(/(\.0)+$/,'');else{const m=ua.match(/Android (\d+(?:\.\d+)*)/);if(m)ver=m[1];if(ver==='10'&&/; K\)/.test(ua)){ver='';note='version hidden by the browser';exact=false;}}
+  }else if(/Windows/.test(ua)){
+    name='Windows';
+    if(pv){const maj=parseInt(pv);ver=maj>=13?'11':maj>0?'10':'7, 8 or 8.1';}
+    else if(/Windows NT 10/.test(ua)){ver='10 or 11';note='this browser can\'t tell them apart. Open the page in Chrome or Edge, or use step 7';exact=false;}
+    else{const m=ua.match(/Windows NT (\d+\.\d+)/);ver=m?({'6.1':'7','6.2':'8','6.3':'8.1'}[m[1]]||'NT '+m[1]):'';}
+  }else if(/CrOS/.test(ua)){
+    name='ChromeOS';const m=ua.match(/CrOS \S+ ([\d.]+)/);ver=pv||(m?m[1]:'');
+  }else if(/Macintosh|Mac OS X/.test(ua)){
+    name='macOS';
+    if(pv){const p=pv.split('.');ver=p[0]+(p[1]&&p[1]!=='0'?'.'+p[1]:'')+(p[2]&&p[2]!=='0'?'.'+p[2]:'');const n=MAC_NAMES[parseInt(p[0])];if(n)ver+=' '+n;}
+    else{const m=ua.match(/Mac OS X (\d+)[_.](\d+)/);if(m&&+m[1]===10&&+m[2]>=15){ver='10.15 or newer';note='Safari and Firefox always report 10.15. Apple menu → About This Mac shows the real version';exact=false;}else if(m)ver=m[1]+'.'+m[2];}
+  }else if(/Linux/.test(ua)){
+    name='Linux';const d=ua.match(/(Ubuntu|Fedora|Debian|Mint|Arch|openSUSE|Manjaro)/i);if(d)ver='('+d[1]+')';
+  }
+  return {name,ver,note,exact,full:(name+(ver?' '+ver:'')).trim()};
+}
+
+function detectBrowser(){
+  const list=(HE.fullVersionList||(uad&&uad.brands)||[]).filter(b=>!/Not.?A.?Brand|Chromium/i.test(b.brand));
+  if(list.length){const pick=list.find(b=>!/Google Chrome/.test(b.brand))||list[0];return pick.brand+' '+pick.version;}
+  const t=[[/Edg(?:A|iOS)?\/([\d.]+)/,'Microsoft Edge'],[/OPR\/([\d.]+)/,'Opera'],[/SamsungBrowser\/([\d.]+)/,'Samsung Internet'],[/Firefox\/([\d.]+)/,'Firefox'],[/FxiOS\/([\d.]+)/,'Firefox'],[/CriOS\/([\d.]+)/,'Chrome'],[/Chrome\/([\d.]+)/,'Chrome'],[/Version\/([\d.]+).*Safari/,'Safari']];
+  for(const [re,n] of t){const m=ua.match(re);if(m)return n+' '+m[1];}
+  return 'Unknown';
+}
+
+function detectArch(){
+  if(HE.architecture){const a=HE.architecture==='x86'?'x86':HE.architecture==='arm'?'ARM':HE.architecture;return a+(HE.bitness?' '+HE.bitness+'-bit':'')+(HE.wow64?' (32-bit browser)':'');}
+  if(/arm64|aarch64/i.test(ua))return 'ARM 64-bit';
+  if(/x86_64|Win64|x64|WOW64|amd64/i.test(ua))return 'x86 64-bit';
+  if(/armv7|armv8l/i.test(ua))return 'ARM 32-bit';
+  if(isIOS)return 'ARM 64-bit (Apple)';
+  if(isAndroid)return 'ARM (most likely)';
+  if(/i686|i386/i.test(ua))return 'x86 32-bit';
+  return '';
+}
+
+function deviceType(){
+  const ff=(HE.formFactors||[]).join(' ');
+  if(/Tablet/i.test(ff)||isIPad||(isAndroid&&!/Mobile/.test(ua)))return 'Tablet';
+  if(/Mobile/i.test(ff)||/iPhone|iPod/.test(ua)||(isAndroid&&/Mobile/.test(ua)))return 'Phone';
+  if(/CrOS/.test(ua))return 'Chromebook';
+  return 'Computer';
+}
+
+// iPhone / iPad model from screen size
+const IOS_SIZES={'320x568@2':'iPhone 5s or SE (1st gen)','375x667@2':'iPhone 6, 6s, 7, 8 or SE (2nd/3rd gen)','414x736@3':'iPhone 6 Plus, 6s Plus, 7 Plus or 8 Plus','375x812@3':'iPhone X, XS, 11 Pro, 12 mini or 13 mini','414x896@2':'iPhone XR or 11','414x896@3':'iPhone XS Max or 11 Pro Max','390x844@3':'iPhone 12, 12 Pro, 13, 13 Pro, 14 or 16e','428x926@3':'iPhone 12 Pro Max, 13 Pro Max or 14 Plus','393x852@3':'iPhone 14 Pro, 15, 15 Pro or 16','430x932@3':'iPhone 14 Pro Max, 15 Plus, 15 Pro Max or 16 Plus','402x874@3':'iPhone 16 Pro, 17 or 17 Pro','440x956@3':'iPhone 16 Pro Max or 17 Pro Max','420x912@3':'iPhone Air',
+  '768x1024@2':'iPad (6th gen or older), iPad mini 2–5 or iPad Air 1–2','810x1080@2':'iPad (7th–9th gen)','820x1180@2':'iPad (10th gen or A16) or iPad Air (4th gen and later, 11")','834x1112@2':'iPad Air (3rd gen) or iPad Pro 10.5"','834x1194@2':'iPad Pro 11"','834x1210@2':'iPad Pro 11" (M4 or later)','1024x1366@2':'iPad Pro 12.9" or iPad Air 13"','1032x1376@2':'iPad Pro 13" (M4 or later)','744x1133@2':'iPad mini (6th gen or later)'};
+function iosModel(){
+  if(!isIOS)return '';
+  const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);
+  return IOS_SIZES[a+'x'+b+'@'+Math.round(devicePixelRatio)]||'';
+}
+
+// ---------- graphics ----------
+function cleanGPU(r){
+  if(!r)return '';
+  let s=String(r).replace(/,\s*or similar$/i,'');
+  const m=s.match(/^ANGLE \((.*)\)$/);
+  if(m){const p=m[1].split(/,\s+/);s=p.length>=2?p[1]:p[0];}
+  return s.replace(/ANGLE Metal Renderer:\s*/i,'').replace(/\s*\(0x[0-9a-f]+\)/ig,'').replace(/\s*Direct3D\S*.*$/i,'').replace(/\s*(vs|ps)_\d_\d/g,'').replace(/\(R\)|\(TM\)|®|™/gi,'').replace(/\s+/g,' ').trim();
+}
+function glInfo(pref){
+  try{
+    const c=document.createElement('canvas');
+    const gl=c.getContext('webgl2',{powerPreference:pref})||c.getContext('webgl',{powerPreference:pref})||c.getContext('experimental-webgl');
+    if(!gl)return null;
+    const ext=gl.getExtension('WEBGL_debug_renderer_info');
+    const o={webgl2:typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext,
+      vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),
+      renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),
+      maxTex:gl.getParameter(gl.MAX_TEXTURE_SIZE),
+      version:gl.getParameter(gl.VERSION)};
+    o.approx=/or similar/i.test(o.renderer);
+    o.name=cleanGPU(o.renderer);
+    const lose=gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext();
+    return o;
+  }catch(e){return null;}
+}
+async function gpuInfo(){
+  GPU.gl=glInfo('default');
+  const hp=glInfo('high-performance');
+  if(hp&&GPU.gl&&hp.name&&hp.name!==GPU.gl.name)GPU.glHP=hp;
+  if(navigator.gpu){
+    try{
+      const ad=await within(navigator.gpu.requestAdapter({powerPreference:'high-performance'}),3000,null);
+      if(ad){let info=ad.info;if(!info&&ad.requestAdapterInfo){try{info=await ad.requestAdapterInfo();}catch(e){}}
+        GPU.webgpu={vendor:info&&info.vendor||'',arch:info&&info.architecture||'',desc:info&&info.description||'',fallback:!!(info&&info.isFallbackAdapter||ad.isFallbackAdapter),maxBuf:ad.limits&&ad.limits.maxBufferSize};}
+      else GPU.webgpu={none:true};
+    }catch(e){GPU.webgpu={none:true};}
+  }
+}
+// what the graphics chip says about the processor
+function cpuFromGPU(){
+  const n=(GPU.gl&&GPU.gl.name)||'';
+  let m;
+  if((m=n.match(/Apple (M\d+(?: (?:Pro|Max|Ultra))?)/)))return {name:'Apple '+m[1],sure:true};
+  if(/Apple GPU/.test(n)&&isIOS)return {name:'Apple A-series chip',sure:false};
+  if(/Apple GPU/.test(n))return {name:'Apple chip',sure:false};
+  if(/Adreno/i.test(n))return {name:'Qualcomm Snapdragon'+((m=n.match(/Adreno\D*(\d+)/i))?' (Adreno '+m[1]+' graphics)':''),sure:false};
+  if(/Xclipse/i.test(n))return {name:'Samsung Exynos',sure:false};
+  if(/Mali|Immortalis/i.test(n))return {name:'MediaTek, Exynos or Google Tensor (Arm '+n.replace(/^.*?(Mali|Immortalis)/i,'$1')+' graphics)',sure:false};
+  if(/PowerVR/i.test(n))return {name:'MediaTek or other (PowerVR graphics)',sure:false};
+  if(/Intel.*Arc/i.test(n)&&!/A\d{3}M?\b/.test(n))return {name:'Intel Core Ultra',sure:false};
+  if(/Iris\s*Xe|Intel.*\b(ADL|RPL|TGL)\b/i.test(n))return {name:'Intel Core 11th–14th gen',sure:false};
+  if(/Intel.*(UHD|HD|Iris)/i.test(n))return {name:'Intel Core or Celeron/Pentium (older)',sure:false};
+  if(/Radeon\s*(\(TM\)\s*)?(Graphics|Vega|\d{3}M)\b|Radeon 7\d0M|Radeon 8\d0M/i.test(n)&&!/RX/i.test(n))return {name:'AMD Ryzen (built-in Radeon graphics)',sure:false};
+  return null;
+}
+
+// ---------- storage ----------
+async function storageInfo(){
+  const o={};
+  try{if(navigator.storage&&navigator.storage.estimate){const e=await within(navigator.storage.estimate(),2000,{});o.quota=e.quota;o.usage=e.usage;}}catch(e){}
+  if(o.quota&&engine!=='gecko'){
+    const q=o.quota/1e9;
+    if(q<4){o.private=true;}
+    else{o.total=q/0.6;
+      const STD=[16,32,64,128,256,512,1000,2000,4000,8000];
+      o.likely=STD.reduce((a,b)=>Math.abs(Math.log(b/o.total))<Math.abs(Math.log(a/o.total))?b:a);}
+  }
+  return o;
+}
+
+// ---------- refresh rate ----------
+function measureHz(){
+  return new Promise(res=>{
+    const t=[];let last=0;
+    function f(ts){if(last)t.push(ts-last);last=ts;if(t.length<90)requestAnimationFrame(f);else{
+      t.sort((a,b)=>a-b);const med=t[Math.floor(t.length/2)];const hz=1000/med;
+      const STD=[30,48,50,60,72,75,90,100,120,144,165,170,180,200,240,280,360];
+      const near=STD.find(s=>Math.abs(s-hz)<s*0.04);res({hz,near});}}
+    requestAnimationFrame(f);
+    setTimeout(()=>res(null),4000);
+  });
+}
+
+// ---------- codecs ----------
+const CODECS=[
+  ['H.264 1080p','video/mp4; codecs="avc1.640028"',1920,1080],
+  ['HEVC / H.265 4K','video/mp4; codecs="hvc1.1.6.L150.B0"',3840,2160],
+  ['VP9 4K','video/webm; codecs="vp09.00.51.08"',3840,2160],
+  ['AV1 4K','video/mp4; codecs="av01.0.12M.08"',3840,2160],
+  ['HDR (VP9 10-bit) 4K','video/webm; codecs="vp09.02.51.10.01.09.16.09.00"',3840,2160]
+];
+async function codecInfo(){
+  const out=[];
+  for(const [n,ct,w,h] of CODECS){
+    let r=null;
+    try{if(navigator.mediaCapabilities)r=await within(navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:ct,width:w,height:h,bitrate:w>2000?20e6:8e6,framerate:30}}),1500,null);}catch(e){}
+    out.push([n,r?(!r.supported?'no':r.powerEfficient?'hardware':'software'):'unknown']);
+  }
+  return out;
+}
+
+// ---------- features ----------
+async function featureInfo(){
+  const F=[];
+  const add=(n,v)=>F.push([n,v]);
+  add('WebGPU',!!navigator.gpu);
+  add('WebGL 2',!!(GPU.gl&&GPU.gl.webgl2));
+  add('WebAssembly',typeof WebAssembly==='object');
+  let simd=false;try{simd=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));}catch(e){}
+  add('WebAssembly SIMD',simd);
+  let bio=null;
+  try{if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)bio=await within(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(),1500,null);}catch(e){}
+  add('Fingerprint / face / PIN sign-in',bio===null?'unknown':bio);
+  add('Touchscreen',navigator.maxTouchPoints>0?navigator.maxTouchPoints+' points':false);
+  add('Motion sensors',typeof DeviceMotionEvent!=='undefined'&&(isIOS||isAndroid||'ontouchstart' in window)?'yes':typeof DeviceMotionEvent!=='undefined'?'API only':false);
+  add('Vibration',!!navigator.vibrate);
+  add('Bluetooth (Web Bluetooth)',navigator.bluetooth?'yes':false);
+  if(navigator.bluetooth&&navigator.bluetooth.getAvailability){try{const av=await within(navigator.bluetooth.getAvailability(),1500,null);if(av!==null)F[F.length-1][1]=av?'yes, radio on':'API only';}catch(e){}}
+  add('USB (WebUSB)',!!navigator.usb);
+  add('HID devices (WebHID)',!!navigator.hid);
+  add('Serial ports',!!navigator.serial);
+  add('MIDI',!!navigator.requestMIDIAccess);
+  add('NFC',typeof window.NDEFReader!=='undefined');
+  add('Gamepads',!!navigator.getGamepads);
+  add('VR / AR (WebXR)',!!navigator.xr);
+  if(navigator.xr&&navigator.xr.isSessionSupported){try{const vr=await within(navigator.xr.isSessionSupported('immersive-vr'),1500,false),ar=await within(navigator.xr.isSessionSupported('immersive-ar'),1500,false);F[F.length-1][1]=vr||ar?(vr?'VR ':'')+(ar?'AR':''):'API only';}catch(e){}}
+  add('Location',!!navigator.geolocation);
+  add('Screen wake lock',!!navigator.wakeLock);
+  add('Battery status',!!navigator.getBattery);
+  add('Share sheet',!!navigator.share);
+  add('File system access',!!window.showOpenFilePicker);
+  add('Notifications',typeof Notification!=='undefined');
+  add('Speech output',!!window.speechSynthesis);
+  return F;
+}
+
+async function mediaInfo(){
+  const o={};
+  try{
+    if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){
+      const ds=await within(navigator.mediaDevices.enumerateDevices(),2000,[]);
+      o.cam=ds.filter(d=>d.kind==='videoinput').length;o.mic=ds.filter(d=>d.kind==='audioinput').length;o.spk=ds.filter(d=>d.kind==='audiooutput').length;
+      o.labels=ds.some(d=>d.label);
+    }
+  }catch(e){}
+  return o;
+}
+
+// ---------- exact specs parser (step 7) ----------
+function parseExact(txt){
+  const x={gpus:[],disks:[],sticks:[]};let mac={};let n=0;
+  txt.split(/\r?\n/).forEach(line=>{
+    const m=line.match(/^\s*([^:]{1,40}?)\s*:\s*(.+?)\s*$/);if(!m)return;
+    const k=m[1].toLowerCase(),v=m[2];
+    const first=(f)=>{if(x[f]==null){x[f]=v;n++;}};
+    switch(k){
+      case 'model':case 'model name':first('model');break;
+      case 'model identifier':first('modelId');break;
+      case 'model number':first('modelNo');break;
+      case 'serial':case 'serial number (system)':case 'serial number':first('serial');break;
+      case 'cpu':case 'chip':case 'processor name':case 'processor':first('cpu');break;
+      case 'processor speed':first('cpuSpeed');break;
+      case 'cores':case 'total number of cores':first('cores');break;
+      case 'threads':first('threads');break;
+      case 'ram':case 'memory':first('ram');break;
+      case 'ram stick':x.sticks.push(v);n++;break;
+      case 'gpu':case 'chipset model':x.gpus.push(v);n++;break;
+      case 'disk':case 'storage':x.disks.push(v);n++;break;
+      case 'capacity':if(!mac.cap)mac.cap=v;break;
+      case 'medium type':if(!mac.medium)mac.medium=v;break;
+      case 's.m.a.r.t. status':if(!mac.smart)mac.smart=v;break;
+      case 'device name':if(!mac.dev)mac.dev=v;break;
+      case 'resolution':first('res');break;
+      case 'os':first('os');break;
+      case 'productname':mac.pn=v;break;
+      case 'productversion':mac.pv=v;break;
+      case 'buildversion':mac.bv=v;break;
+      case 'activated':first('activated');break;
+      case 'bios':case 'system firmware version':first('bios');break;
+    }
+  });
+  if(mac.pn||mac.pv){x.os=x.os||((mac.pn||'macOS')+' '+(mac.pv||'')+(mac.bv?' ('+mac.bv+')':'')).trim();n++;}
+  if(mac.cap&&!x.disks.length){x.disks.push([mac.dev,mac.cap.replace(/\s*\(.*$/,''),mac.medium,mac.smart].filter(Boolean).join(' | '));n++;}
+  if(!n)return null;
+  // numbers
+  if(x.ram){const r=x.ram.match(/([\d.,]+)\s*(TB|GB|MB)?/i);if(r){let v=parseFloat(r[1].replace(',','.'));if(/MB/i.test(r[2]||''))v/=1024;if(/TB/i.test(r[2]||''))v*=1024;x.ramGB=v;}}
+  x.diskGB=x.disks.map(d=>{const r=d.match(/([\d.,]+)\s*(TB|GB|T|G)\b/i);if(!r)return 0;let v=parseFloat(r[1].replace(/,/g,''));if(/T/i.test(r[2]))v*=1000;return v;});
+  if(x.cores){const c=x.cores.match(/\d+/);x.coresN=c?+c[0]:null;}
+  if(x.threads){const c=x.threads.match(/\d+/);x.threadsN=c?+c[0]:null;}
+  return x;
+}
+
+const SAMPLE=`Model: LENOVO 20W000T0US
+Serial: PF2XXXXX
+CPU: 11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz
+Cores: 4
+Threads: 8
+RAM: 15.7 GB
+RAM stick: 8 GB 3200 MT/s Samsung
+RAM stick: 8 GB 3200 MT/s Samsung
+GPU: Intel(R) Iris(R) Xe Graphics
+Disk: SAMSUNG MZVLB512HBJQ-000L7 | 512 GB | SSD | NVMe | Healthy
+OS: Microsoft Windows 11 Pro 10.0.22631
+Activated: Yes
+BIOS: N34ET60W (1.60 )`;
+
+// ---------- rendering helpers ----------
+function kv(id,rows){
+  const d=$(id);d.textContent='';
+  rows.forEach(([k,v,h])=>{
+    d.appendChild(el('dt',null,k));
+    const dd=el('dd');
+    if(v==null||v===''){dd.appendChild(el('span','na','not available'));}else dd.appendChild(document.createTextNode(String(v)));
+    if(h)dd.appendChild(el('small',null,h));
+    d.appendChild(dd);
+  });
+}
+function yn(v){return v===true?['yes','ok']:v===false?['no','mute']:typeof v==='string'?[v,/^(no|not)/.test(v)?'mute':v==='unknown'||v==='maybe'||v==='API only'?'warn':'ok']:['unknown','warn'];}
+
+// ---------- main scan ----------
+let OS,BROWSER,ARCH,STORE={},HZ=null,COD=[],FEAT=[],MED={},BATT=null,NET=null;
+async function scan(){
+  if(uad&&uad.getHighEntropyValues){try{HE=await uad.getHighEntropyValues(['architecture','bitness','model','platformVersion','fullVersionList','formFactors','wow64']);}catch(e){HE={};}}
+  OS=detectOS();BROWSER=detectBrowser();ARCH=detectArch();
+  await gpuInfo();
+  STORE=await storageInfo();
+  try{if(navigator.getBattery){const b=await within(navigator.getBattery(),1500,null);if(b)BATT={level:b.level,charging:b.charging};}}catch(e){}
+  const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  if(c)NET={type:c.type,eff:c.effectiveType,down:c.downlink,rtt:c.rtt,save:c.saveData};
+  renderAll();
+  await Promise.all([
+    measureHz().then(h=>{HZ=h;renderDisplay();renderOverview();}),
+    codecInfo().then(c=>{COD=c;renderCodecs();}),
+    Promise.all([mediaInfo(),featureInfo()]).then(([m,f])=>{MED=m;FEAT=f;renderFeatures();})
+  ]);
+  renderOverview();renderCompare();
+}
+
+function renderAll(){renderCpu();renderMem();renderGpu();renderDisplay();renderSys();renderExact();renderOverview();renderCompare();}
+
+function renderCpu(){
+  const hc=navigator.hardwareConcurrency;
+  const g=cpuFromGPU();
+  const rows=[];
+  if(X&&X.cpu)rows.push(['Processor',X.cpu.replace(/\(R\)|\(TM\)/g,'').replace(/\s+/g,' '),'exact, from step 7'+(X.cpuSpeed?' · '+X.cpuSpeed:'')]);
+  else if(g)rows.push(['Processor',g.name,g.sure?'read from the graphics chip name, which is the same chip':'best guess from the graphics chip. Run step 7 for the exact model']);
+  else rows.push(['Processor',null,'browsers don\'t share the model name. Run step 7 to get it']);
+  if(X&&X.cores)rows.push(['Cores',X.cores,'exact, from step 7']);
+  rows.push(['Threads',X&&X.threadsN?X.threadsN:hc||null,X&&X.threadsN?'exact, from step 7':hc?(engine==='webkit'&&hc===8?'Safari reports at most 8, there may be more':'logical processors the browser can use'):'']);
+  rows.push(['Architecture',ARCH||null,ARCH?(/ARM/.test(ARCH)?'ARM chips run apps built for ARM natively. Older Windows apps may run slower through emulation on ARM laptops':'standard PC processor'):'']);
+  if(HE.model)rows.push(['Model code',HE.model,'as reported by the device']);
+  D.cpu=rows;kv('kvCpu',rows);
+  renderBench();
+}
+
+function renderMem(){
+  const rows=[];
+  const dm=navigator.deviceMemory;
+  if(X&&X.ramGB)rows.push(['RAM',gb(Math.round(X.ramGB))+(X.ramGB%1?' (system sees '+fmt(X.ramGB)+' GB)':''),'exact, from step 7. Windows and Linux show a bit less than installed because some is reserved for graphics']);
+  else if(dm)rows.push(['RAM',dm>=8?'8 GB or more':'about '+dm+' GB','the browser rounds this and stops at 8 GB'+(dm<8?'':'. Run step 7 for the exact amount')]);
+  else rows.push(['RAM',null,engine==='gecko'?'Firefox doesn\'t share this. Try Chrome or Edge, or run step 7':engine==='webkit'?'Safari doesn\'t share this. Check Settings, or run step 7':'not shared by this browser']);
+  if(X&&X.sticks.length)rows.push(['Memory sticks',X.sticks.join(' · '),X.sticks.length+' slot'+(X.sticks.length>1?'s':'')+' in use']);
+  if(X&&X.disks.length)X.disks.forEach((d,i)=>rows.push([X.disks.length>1?'Disk '+(i+1):'Storage',d.replace(/\s*\|\s*/g,' · '),'exact, from step 7']));
+  else if(STORE.total)rows.push(['Storage','about '+gb(Math.round(STORE.total)),'estimate from the space this browser may use'+(STORE.likely?'. Most likely a '+gb(STORE.likely)+' drive':'')+'. Run step 7 for the exact size']);
+  else if(STORE.private)rows.push(['Storage',null,'this looks like a private / incognito window, which hides the disk size. Open a normal window']);
+  else rows.push(['Storage',null,engine==='gecko'?'Firefox doesn\'t give enough to estimate it. Try Chrome or Edge, or run step 7':'not shared by this browser']);
+  if(STORE.quota)rows.push(['Space for this site',gb(STORE.quota/1e9),'browser storage quota'+(STORE.usage!=null?' · '+fmt(STORE.usage/1e6)+' MB used':'')]);
+  D.mem=rows;kv('kvMem',rows);
+}
+
+function renderGpu(){
+  const rows=[];
+  if(X&&X.gpus.length)rows.push(['Graphics',X.gpus.join(' · '),'exact, from step 7']);
+  const gl=GPU.gl;
+  if(gl){
+    rows.push([X&&X.gpus.length?'In use by browser':'Graphics',gl.name||gl.renderer,gl.approx?'Firefox shows a similar model, not always the exact one':/Apple GPU/.test(gl.name)?'this browser hides the exact chip. Try Chrome':'']);
+    if(GPU.glHP)rows.push(['High-performance GPU',GPU.glHP.name,'this device has a second, faster graphics chip']);
+    if(gl.vendor&&!/Google|Mozilla|WebKit/i.test(gl.vendor))rows.push(['Vendor',gl.vendor.replace(/\s*\(0x[0-9a-f]+\)/i,''),'']);
+    rows.push(['Max texture',gl.maxTex+' px',gl.webgl2?'WebGL 2 supported':'WebGL 1 only']);
+  }else rows.push(['Graphics',null,'WebGL is turned off or not supported in this browser']);
+  if(GPU.webgpu&&!GPU.webgpu.none){
+    const w=GPU.webgpu;const parts=[w.vendor,w.arch,w.desc].filter(Boolean).join(' · ');
+    rows.push(['WebGPU adapter',parts||'available',w.fallback?'software fallback: the graphics chip isn\'t being used':'high-performance adapter']);
+  }else if(GPU.webgpu&&GPU.webgpu.none)rows.push(['WebGPU adapter','none','WebGPU is supported but no adapter was offered (blocked GPU or driver)']);
+  D.gpu=rows;kv('kvGpu',rows);
+}
+
+function screenRes(){
+  const dpr=devicePixelRatio||1,w=Math.round(screen.width*dpr),h=Math.round(screen.height*dpr);
+  return {w:Math.max(w,h),h:Math.min(w,h),cw:screen.width,ch:screen.height,dpr};
+}
+const RES_NAMES={'1280x720':'HD','1366x768':'HD','1600x900':'HD+','1920x1080':'Full HD','1920x1200':'WUXGA','2560x1440':'QHD','2560x1600':'WQXGA','2880x1800':'2.8K','3840x2160':'4K UHD','3840x2400':'4K+','2256x1504':'3:2','2880x1920':'3:2','3000x2000':'3:2','5120x2880':'5K','3440x1440':'Ultrawide QHD','2560x1080':'Ultrawide FHD'};
+function renderDisplay(){
+  const r=screenRes(),rows=[];
+  const nm=RES_NAMES[r.w+'x'+r.h];
+  rows.push(['Resolution',r.w+' × '+r.h+(nm?' ('+nm+')':''),r.dpr!==1?'screen pixels. Apps see '+r.cw+' × '+r.ch+' at '+fmt(r.dpr,2)+'× scaling':'screen pixels, 100 % scaling']);
+  if(X&&X.res)rows.push(['Built-in display',X.res,'from step 7']);
+  rows.push(['Refresh rate',HZ?(HZ.near||fmt(HZ.hz,0))+' Hz':'measuring…',HZ?'measured. Laptops on battery may drop to 60 Hz to save power':'']);
+  const gam=matchMedia('(color-gamut: rec2020)').matches?'Rec. 2020 (very wide)':matchMedia('(color-gamut: p3)').matches?'Display P3 (wide)':matchMedia('(color-gamut: srgb)').matches?'sRGB (standard)':'';
+  rows.push(['Color range',gam||null,gam?'what the screen and system report':'']);
+  rows.push(['HDR',matchMedia('(dynamic-range: high)').matches?'yes':'no',matchMedia('(dynamic-range: high)').matches?'HDR is available right now':'may be off in the system display settings even if the screen supports it']);
+  rows.push(['Color depth',screen.colorDepth+'-bit','per pixel']);
+  if('isExtended' in screen)rows.push(['More than one screen',screen.isExtended?'yes':'no','']);
+  const m=iosModel();if(m)rows.push(['Screen size matches',m,'worked out from the screen size. Display Zoom in Settings changes it']);
+  rows.push(['Orientation',(screen.orientation&&screen.orientation.type||'').replace('-primary','').replace('-secondary',' (flipped)')||(r.cw>r.ch?'landscape':'portrait'),'']);
+  D.disp=rows;kv('kvDisp',rows);
+}
+
+function renderSys(){
+  const rows=[];
+  rows.push(['Device type',deviceType(),'']);
+  rows.push(['Operating system',X&&X.os?X.os:OS.full,X&&X.os?'exact, from step 7':OS.note]);
+  if(X&&X.activated)rows.push(['Windows activated',X.activated,'']);
+  if(X&&X.model)rows.push(['Model',X.model.trim(),'from step 7']);
+  else if(HE.model)rows.push(['Model',HE.model,'model code reported by the device. Search it online to see the full name']);
+  if(X&&X.modelId)rows.push(['Model identifier',X.modelId,'']);
+  if(X&&X.serial)rows.push(['Serial number',X.serial,'compare with the sticker on the case or the box']);
+  if(X&&X.bios)rows.push(['BIOS / firmware',X.bios,'']);
+  rows.push(['Browser',BROWSER,engine==='blink'?'':'Chrome or Edge share the most hardware detail']);
+  rows.push(['Language',(navigator.languages||[navigator.language]).slice(0,4).join(', '),'']);
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(e){}
+  rows.push(['Time zone',tz||null,'']);
+  if(BATT)rows.push(['Battery',Math.round(BATT.level*100)+' %'+(BATT.charging?', charging':', on battery'),'see the battery test for health and cycle count']);
+  rows.push(['Online',navigator.onLine?'yes':'no','']);
+  if(NET)rows.push(['Network',[NET.type&&NET.type!=='unknown'?NET.type:'',NET.eff?NET.eff.toUpperCase()+'-like':'',NET.down?'~'+NET.down+' Mbps':'',NET.rtt!=null?NET.rtt+' ms':''].filter(Boolean).join(' · ')||null,'rough browser estimate, not a speed test'+(NET.save?' · data saver is on':'')]);
+  rows.push(['Cookies',navigator.cookieEnabled?'enabled':'disabled','']);
+  D.sys=rows;kv('kvSys',rows);
+}
+
+function renderCodecs(){
+  const d=$('codecs');d.textContent='';
+  COD.forEach(([n,v])=>{const r=el('div');r.appendChild(el('span',null,n));r.appendChild(el('span','pill '+(v==='hardware'?'ok':v==='software'?'warn':'mute'),v));d.appendChild(r);});
+  D.codecs=COD.map(([n,v])=>[n,v]);
+}
+
+function renderFeatures(){
+  const d=$('feat');d.textContent='';
+  FEAT.forEach(([n,v])=>{const [t,c]=yn(v);const r=el('div');r.appendChild(el('span',null,n));r.appendChild(el('span','pill '+c,t));d.appendChild(r);});
+  D.feat=FEAT.map(([n,v])=>[n,yn(v)[0]]);
+  const rows=[];
+  if(MED.cam==null)rows.push(['Devices',null,'this browser doesn\'t list them']);
+  else{
+    const h=MED.labels?'':'names are hidden until you allow camera or microphone access (try the webcam or mic test)';
+    rows.push(['Cameras',MED.cam,h]);rows.push(['Microphones',MED.mic,'']);rows.push(['Speakers / outputs',MED.spk||(engine==='blink'?0:'not listed by this browser'),'']);
+  }
+  D.media=rows;kv('kvMedia',rows);
+}
+
+// ---------- overview ----------
+function renderOverview(){
+  const box=$('ovStats');box.textContent='';
+  const g=cpuFromGPU(),dm=navigator.deviceMemory,r=screenRes();
+  const add=(lab,val,sm)=>{const s=el('div','stat');s.append(el('span','lab',lab),el('b',null,val||'–'),el('small',null,sm||''));box.appendChild(s);};
+  add('Operating system',X&&X.os?X.os.replace(/^Microsoft /,''):OS.full,X&&X.os?'exact':OS.exact?BROWSER:'approximate');
+  add('Processor',X&&X.cpu?X.cpu.replace(/\(R\)|\(TM\)|CPU|@.*$/g,'').replace(/\s+/g,' ').trim():g?g.name:(navigator.hardwareConcurrency?navigator.hardwareConcurrency+' threads':''),
+    (X&&X.cpu?'exact · ':g&&!g.sure?'best guess · ':'')+(X&&X.coresN?X.coresN+' cores, ':'')+((X&&X.threadsN)||navigator.hardwareConcurrency||'?')+' threads');
+  add('Memory (RAM)',X&&X.ramGB?gb(Math.round(X.ramGB)):dm?(dm>=8?'8 GB or more':'~'+dm+' GB'):'',X&&X.ramGB?'exact':dm?'browser estimate':'not shared, see step 7');
+  const dsum=X&&X.diskGB.length?X.diskGB.reduce((a,b)=>a+b,0):0;
+  add('Storage',dsum?gb(dsum):STORE.total?'~'+gb(STORE.likely||Math.round(STORE.total)):'',dsum?'exact'+(X.disks.length>1?' · '+X.disks.length+' disks':'')+(/HDD/i.test(X.disks.join())?' · has an HDD':/SSD|NVMe/i.test(X.disks.join())?' · SSD':''):STORE.total?'rough estimate':'not shared, see step 7');
+  add('Graphics',X&&X.gpus.length?X.gpus[X.gpus.length-1].replace(/\(R\)|\(TM\)/g,''):(GPU.glHP&&GPU.glHP.name)||(GPU.gl&&GPU.gl.name)||'',X&&X.gpus.length>1?X.gpus.length+' graphics chips':GPU.glHP?'plus '+GPU.gl.name:'');
+  add('Screen',r.w+' × '+r.h,(HZ?(HZ.near||Math.round(HZ.hz))+' Hz · ':'')+(matchMedia('(dynamic-range: high)').matches?'HDR · ':'')+(iosModel()||deviceType()));
+  const n=$('ovNote');n.classList.toggle('ok',!!X);
+  n.firstElementChild.textContent=X?'Exact specs loaded from step 7':'Some of these are estimates';
+}
+
+// ---------- benchmark ----------
+const WSRC='onmessage=e=>{const d=e.data,a=new Float64Array(4096);let x=1,n=0;const t0=performance.now();let t=t0;while(t-t0<d){for(let i=0;i<50000;i++){x=(Math.imul(x,1103515245)+12345)|0;const j=x>>>20;a[j]=Math.sqrt(a[j]+(x&1023))*0.5+i*1e-9;}n++;t=performance.now();}postMessage({n:n,ms:t-t0,c:a[7]});}';
+function runWorkers(count,ms){
+  return new Promise((res,rej)=>{
+    let url;try{url=URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'}));}catch(e){rej(e);return;}
+    const ws=[],out=[];let done=0;
+    for(let i=0;i<count;i++){let w;try{w=new Worker(url);}catch(e){ws.forEach(x=>x.terminate());URL.revokeObjectURL(url);rej(e);return;}
+      w.onmessage=e=>{out.push(e.data);w.terminate();if(++done===count){URL.revokeObjectURL(url);res(out);}};
+      w.onerror=e=>{ws.forEach(x=>x.terminate());URL.revokeObjectURL(url);rej(e);};
+      ws.push(w);}
+    ws.forEach(w=>w.postMessage(ms));
+  });
+}
+const rate=r=>r.n*50000/r.ms/1000; // million loops per second
+$('btnBench').onclick=async()=>{
+  const b=$('btnBench'),p=$('benchProg'),bar=p.firstElementChild,s=$('benchStatus');
+  const threads=Math.max(1,Math.min(navigator.hardwareConcurrency||4,64));
+  b.disabled=true;p.classList.remove('hidden');bar.style.width='0';s.className='status';
+  const total=6600;const t0=performance.now();
+  const tick=setInterval(()=>{bar.style.width=Math.min(100,(performance.now()-t0)/total*100)+'%';},100);
+  try{
+    s.textContent='Warming up…';await runWorkers(1,400);
+    s.textContent='Testing one core…';const one=await runWorkers(1,2500);
+    s.textContent='Testing all '+threads+' threads…';const all=await runWorkers(threads,3500);
+    const single=rate(one[0]),multi=all.reduce((a,r)=>a+rate(r),0);
+    st.bench={single,multi,threads,date:Date.now(),browser:BROWSER};save();
+    s.textContent='Done';s.className='status ok';
+  }catch(e){s.textContent='The speed test couldn\'t start in this browser.';s.className='status err';}
+  clearInterval(tick);bar.style.width='100%';setTimeout(()=>p.classList.add('hidden'),600);b.disabled=false;b.textContent='Run again';
+  renderBench();
+};
+function renderBench(){
+  const r=st.bench,f=$('benchFlags');f.textContent='';
+  if(!r){D.bench=null;return;}
+  const sp=r.multi/r.single;
+  $('bSingle').textContent=fmt(r.single,0);$('bMulti').textContent=fmt(r.multi,0);$('bSpeed').textContent='×'+fmt(sp,1);$('bThreads').textContent=r.threads;
+  const cores=X&&X.coresN;
+  $('bSpeedSm').textContent='all cores vs one'+(cores?' · '+cores+' real cores':'');
+  const add=(cls,h,t)=>{const li=el('li',cls);li.appendChild(el('span','pill '+cls,cls==='ok'?'ok':cls==='warn'?'check':'note'));const sp2=el('span');sp2.append(el('b',null,h),el('small',null,t));li.appendChild(sp2);f.appendChild(li);};
+  const exp=cores||r.threads/2;
+  if(r.threads<=1)add('mute','Only one thread available','The browser only offered one thread, so there\'s nothing to compare.');
+  else if(sp<Math.max(1.4,exp*0.45))add('warn','Low multi-core speed-up','All '+r.threads+' threads together were only ×'+fmt(sp,1)+' faster than one. Check that it isn\'t in battery-saver mode, plug it in and run it again. If it stays low, the processor may be throttling (overheating), or have fewer cores than listed.');
+  else add('ok','Multi-core scaling looks normal','×'+fmt(sp,1)+' with '+r.threads+' threads. Cores beyond the "real" ones (hyper-threading) and small efficiency cores add less, so a speed-up below the thread count is expected.');
+  add('mute','Measured '+new Date(r.date).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),'In '+r.browser+'. Run it on another device in the same browser to compare.');
+  D.bench=[['Single-core',fmt(r.single,0)+' M loops/s'],['Multi-core',fmt(r.multi,0)+' M loops/s ('+r.threads+' threads)'],['Speed-up','×'+fmt(sp,1)]];
+}
+
+// ---------- step 7 UI ----------
+function setOS(o){st.os=o;save();
+  document.querySelectorAll('#osSeg [data-os]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===o));
+  document.querySelectorAll('[data-osp]').forEach(d=>d.classList.toggle('hidden',d.dataset.osp!==o));}
+document.querySelectorAll('#osSeg [data-os]').forEach(b=>b.onclick=()=>setOS(b.dataset.os));
+document.querySelectorAll('[data-copy-el]').forEach(b=>b.onclick=()=>copyText($(b.dataset.copyEl).textContent));
+
+function renderExact(){
+  const box=$('exBox');
+  if(!X){box.classList.add('hidden');D.exact=null;return;}
+  box.classList.remove('hidden');
+  const rows=[];
+  if(X.model)rows.push(['Model',X.model.trim()]);
+  if(X.modelId)rows.push(['Model identifier',X.modelId]);
+  if(X.serial)rows.push(['Serial number',X.serial]);
+  if(X.cpu)rows.push(['Processor',X.cpu+(X.cpuSpeed?' · '+X.cpuSpeed:'')]);
+  if(X.cores)rows.push(['Cores',X.cores]);
+  if(X.threads)rows.push(['Threads',X.threads]);
+  if(X.ram)rows.push(['RAM',X.ram]);
+  X.sticks.forEach((s,i)=>rows.push(['RAM slot '+(i+1),s]));
+  X.gpus.forEach((g,i)=>rows.push([X.gpus.length>1?'Graphics '+(i+1):'Graphics',g]));
+  X.disks.forEach((d,i)=>rows.push([X.disks.length>1?'Disk '+(i+1):'Disk',d.replace(/\s*\|\s*/g,' · ')]));
+  if(X.res)rows.push(['Display',X.res]);
+  if(X.os)rows.push(['OS',X.os]);
+  if(X.activated)rows.push(['Activated',X.activated]);
+  if(X.bios)rows.push(['BIOS / firmware',X.bios]);
+  kv('kvExact',rows);D.exact=rows;
+  const f=$('exFlags');f.textContent='';
+  const add=(cls,h,t)=>{const li=el('li',cls);li.appendChild(el('span','pill '+cls,{ok:'ok',warn:'check',err:'problem',mute:'note'}[cls]));const sp=el('span');sp.append(el('b',null,h),el('small',null,t));li.appendChild(sp);f.appendChild(li);};
+  X.disks.forEach(d=>{
+    if(/Unhealthy|Failing|Warning|Unknown/i.test(d))add('err','Disk health: '+(d.match(/Unhealthy|Failing|Warning|Unknown/i)[0]),d.split('|')[0].trim()+' reports a problem. Back up anything important and ask about it, or check it with CrystalDiskInfo / Disk Utility.');
+    else if(/Healthy|Verified/i.test(d))add('ok','Disk health OK',d.split('|')[0].trim()+' reports no problems.');
+    if(/\bHDD\b/.test(d))add('warn','Spinning hard drive (HDD)',d.split('|')[0].trim()+' is an HDD. It works, but an SSD is much faster. Worth a lower price.');
+  });
+  if(X.activated&&/no/i.test(X.activated))add('warn','Windows isn\'t activated','You may need a licence. Check Settings → System → Activation.');
+  else if(X.activated)add('ok','Windows is activated','');
+  if(X.ramGB&&X.ramGB<7.5&&/windows|linux/i.test(X.os||OS.name))add('warn','Low RAM','Under 8 GB feels slow on a modern computer with a browser and a few apps open.');
+  if(X.sticks.length===1&&X.ramGB>=8)add('mute','One memory stick','Single-channel memory is a bit slower for graphics. Adding a matching stick (if there\'s a free slot) helps.');
+}
+function loadPaste(t,quiet){
+  X=t?parseExact(t):null;
+  const s=$('parseStatus');
+  if(t&&!X){s.textContent='No specs found. Paste the full output of the command.';s.className='status err';}
+  else if(X){s.textContent='Specs read';s.className='status ok';}
+  else{s.textContent='';s.className='status';}
+  if(!quiet&&X)toast('Exact specs loaded');
+  renderAll();
+}
+$('btnParse').onclick=()=>{st.paste=$('paste').value;save();loadPaste(st.paste);if(X)$('exBox').scrollIntoView({behavior:'smooth',block:'nearest'});};
+$('btnSample').onclick=()=>{$('paste').value=SAMPLE;st.paste=SAMPLE;save();loadPaste(SAMPLE);toast('Example loaded. Clear it before checking a real device.');};
+$('btnClearPaste').onclick=()=>{$('paste').value='';st.paste='';save();loadPaste('');};
+$('paste').addEventListener('paste',()=>setTimeout(()=>{st.paste=$('paste').value;save();loadPaste(st.paste);},0));
+
+// ---------- step 8: compare ----------
+const LF={lCpu:'cpu',lCores:'cores',lRam:'ram',lDisk:'disk',lGpu:'gpu',lRes:'res',lOs:'os'};
+Object.entries(LF).forEach(([id,k])=>{const i=$(id);i.value=st.listing[k]||'';i.oninput=()=>{if(i.value)st.listing[k]=i.value;else delete st.listing[k];save();renderCompare();};});
+$('btnClearListing').onclick=()=>{st.listing={};save();Object.keys(LF).forEach(id=>$(id).value='');renderCompare();};
+
+const norm=s=>String(s||'').toLowerCase().replace(/\(r\)|\(tm\)|®|™/g,'').replace(/\b(intel|amd|apple|nvidia|processor|cpu|with|gen|generation|graphics|gpu|laptop|core|the)\b/g,' ').replace(/[^a-z0-9.+-]+/g,' ').trim();
+function tokenMatch(listed,actual){
+  const a=' '+norm(actual).replace(/-/g,' ')+' ',L=norm(listed).replace(/-/g,' ').split(' ').filter(Boolean);
+  let toks=L.filter(t=>/\d/.test(t));if(!toks.length)toks=L.filter(t=>t.length>=3);
+  else toks=toks.concat(L.filter(t=>/^(pro|max|ultra|plus|ti|super|xt|xtx)$/.test(t)));
+  if(!toks.length)return null;
+  const hit=toks.filter(t=>a.includes(t)).length;
+  return hit===toks.length?'ok':hit?'warn':'err';
+}
+function parseSize(s){const m=String(s).replace(',','.').match(/([\d.]+)\s*(tb|t|gb|g|mb)?/i);if(!m)return null;let v=parseFloat(m[1]);const u=(m[2]||'').toLowerCase();if(u[0]==='t')v*=1000;if(u==='mb')v/=1000;return v;}
+function parseRes(s){s=String(s).toLowerCase();const m=s.match(/(\d{3,5})\s*[x×*]\s*(\d{3,5})/);if(m){const a=+m[1],b=+m[2];return [Math.max(a,b),Math.min(a,b)];}
+  if(/\b(4k|uhd|2160p)\b/.test(s))return [3840,2160];if(/\b(qhd|1440p|2k)\b/.test(s))return [2560,1440];if(/\bwuxga\b/.test(s))return [1920,1200];if(/\b(fhd|full ?hd|1080p)\b/.test(s))return [1920,1080];if(/\bhd\+\b/.test(s))return [1600,900];if(/\b(hd|720p)\b/.test(s))return [1366,768];return null;}
+
+function renderCompare(){
+  const L=st.listing,ul=$('cmp');ul.textContent='';const out=[];
+  const add=(cls,h,t)=>{out.push([cls,h,t]);const li=el('li',cls);li.appendChild(el('span','pill '+cls,{ok:'match',warn:'check',err:'mismatch',mute:'can\'t tell'}[cls]));const sp=el('span');sp.append(el('b',null,h),el('small',null,t));li.appendChild(sp);ul.appendChild(li);};
+  if(!Object.keys(L).length){ul.appendChild(el('li',null,'Fill in the listing above to see if the device matches.'));D.cmp=null;return;}
+  const g=cpuFromGPU();
+  if(L.cpu){
+    const act=X&&X.cpu?X.cpu:g&&g.sure?g.name:null;
+    if(act){const r=tokenMatch(L.cpu,act);add(r||'mute','Processor: '+L.cpu,r==='ok'?'Device has '+act+'.':r==='warn'?'Partly matches: device has '+act+'. Check the exact model number.':'Device has '+act+'. That\'s not what was listed.');}
+    else add('mute','Processor: '+L.cpu,(g?'Graphics suggest '+g.name+', but the browser can\'t confirm the model. ':'The browser can\'t see the processor model. ')+'Run step 7 to check it.');
+  }
+  if(L.cores){
+    const s=L.cores.toLowerCase(),mc=s.match(/(\d+)\s*(?:c\b|core)/),mt=s.match(/(\d+)\s*(?:t\b|thread)/),one=s.match(/\d+/);
+    const th=(X&&X.threadsN)||navigator.hardwareConcurrency,co=X&&X.coresN;
+    let cls='mute',t='The browser doesn\'t report the thread count.';
+    if(th){
+      const wantT=mt?+mt[1]:null,wantC=mc?+mc[1]:(!mt&&one?+one[0]:null);
+      const okT=wantT==null||wantT===th,okC=wantC==null||(co?wantC===co:(th===wantC||th===wantC*2||(wantC>th/2&&wantC<th)));
+      const capped=engine==='webkit'&&th===8&&(wantT>8||wantC>8);
+      cls=capped?'warn':okT&&okC?'ok':'err';
+      t='Device has '+(co?co+' cores, ':'')+th+' threads.'+(capped?' Safari reports at most 8, so this can\'t be confirmed here.':!co&&wantC&&cls==='ok'?' Core count is consistent with that, run step 7 to confirm.':'');
+    }
+    add(cls,'Cores / threads: '+L.cores,t);
+  }
+  if(L.ram){
+    const want=parseSize(L.ram),dm=navigator.deviceMemory;
+    if(!want)add('mute','RAM: '+L.ram,'Couldn\'t read a size. Type it like "16 GB".');
+    else if(X&&X.ramGB){const ok=X.ramGB>=want*0.85&&X.ramGB<=want*1.1;add(ok?'ok':'err','RAM: '+L.ram,'Device has '+fmt(X.ramGB)+' GB'+(ok&&X.ramGB<want?' usable (some is reserved, that\'s normal).':'.'));}
+    else if(dm){if(dm>=8)add(want>=8?'warn':'err','RAM: '+L.ram,want>=8?'Browser confirms 8 GB or more, but can\'t see higher. Run step 7 to confirm '+gb(want)+'.':'Browser reports 8 GB or more, which is more than listed.');
+      else add(Math.abs(dm-want)<=want*0.5?'ok':'err','RAM: '+L.ram,'Browser reports about '+dm+' GB.');}
+    else add('mute','RAM: '+L.ram,'This browser doesn\'t share RAM. Run step 7, or check Settings → About.');
+  }
+  if(L.disk){
+    const want=parseSize(L.disk);
+    const listedHDD=/hdd|hard ?disk/i.test(L.disk),listedSSD=/ssd|nvme/i.test(L.disk);
+    if(!want)add('mute','Storage: '+L.disk,'Couldn\'t read a size. Type it like "512 GB" or "1 TB".');
+    else if(X&&X.diskGB.length){
+      const best=X.diskGB.reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a,0),total=X.diskGB.reduce((a,b)=>a+b,0);
+      const ok=(best>=want*0.88&&best<=want*1.12)||(total>=want*0.88&&total<=want*1.12);
+      const hdd=/\bHDD\b/.test(X.disks.join());
+      add(!ok?'err':listedSSD&&hdd&&!/SSD|NVMe/i.test(X.disks.join())?'warn':'ok','Storage: '+L.disk,'Device has '+X.diskGB.map(gb).join(' + ')+(hdd?' (includes an HDD)':'')+'.'+(listedSSD&&hdd?' Listed as SSD: check which drive is which.':''));
+    }
+    else if(STORE.total){const r=STORE.total/want;add(r>0.7&&r<1.35?'ok':r<=0.7?'err':'warn','Storage: '+L.disk,'Browser estimate: about '+gb(Math.round(STORE.total))+'. '+(r<=0.7?'Looks smaller than listed. ':r>=1.35?'Looks bigger, or there\'s a second drive. ':'')+'This is rough, run step 7 to confirm.');}
+    else add('mute','Storage: '+L.disk,'The browser can\'t estimate the disk size here. Run step 7, or check Settings → Storage.');
+    if(listedHDD&&X&&/SSD|NVMe/.test(X.disks.join())&&!/HDD/.test(X.disks.join()))add('ok','Drive type','Listed as HDD but it\'s an SSD. That\'s better.');
+  }
+  if(L.gpu){
+    const acts=[...(X?X.gpus:[]),GPU.glHP&&GPU.glHP.name,GPU.gl&&GPU.gl.name].filter(Boolean);
+    if(acts.length){const res=acts.map(a=>tokenMatch(L.gpu,a));const r=res.includes('ok')?'ok':res.includes('warn')?'warn':res.includes('err')?'err':'mute';
+      add(r,'Graphics: '+L.gpu,'Device reports '+[...new Set(acts)].join(', ')+'.'+(r==='err'&&!X?' Laptops with two graphics chips may only show the built-in one here. Run step 7 to see both.':''));}
+    else add('mute','Graphics: '+L.gpu,'The browser didn\'t report the graphics chip.');
+  }
+  if(L.res){
+    const want=parseRes(L.res),r=screenRes();
+    if(!want)add('mute','Screen: '+L.res,'Couldn\'t read it. Type it like "1920x1080" or "4K".');
+    else{const ok=Math.abs(r.w-want[0])<=want[0]*0.02&&Math.abs(r.h-want[1])<=want[1]*0.02;
+      add(ok?'ok':r.w<want[0]?'err':'warn','Screen: '+L.res,'Device shows '+r.w+' × '+r.h+'.'+(ok?'':r.w<want[0]?' Lower than listed. Check browser zoom is 100 %, and that the display is set to its recommended resolution in Settings. If it is, the panel is lower than listed.':' Higher than listed, or an external monitor is in use.'));}
+  }
+  if(L.os){
+    const want=L.os.toLowerCase(),act=((X&&X.os)||OS.full).toLowerCase();
+    const fam=['windows','macos','mac os','ios','ipados','android','chrome','linux','ubuntu'].find(f=>want.includes(f));
+    const famOk=!fam||act.includes(fam.replace('mac os','macos'))||(fam==='chrome'&&act.includes('chromeos'))||(fam==='ubuntu'&&act.includes('linux'));
+    const wv=want.match(/\d+/),av=act.match(/\d+/g);
+    let cls=famOk?'ok':'err',t='Device runs '+((X&&X.os)||OS.full)+'.';
+    if(famOk&&wv){if(!OS.exact&&!(X&&X.os)){cls='warn';t+=' The browser can\'t show the exact version, check it in Settings or run step 7.';}
+      else if(!(av||[]).includes(wv[0])){cls=fam==='windows'&&/windows 1[01]/.test(act)?'err':'warn';t+=' Version differs from the listing.';}}
+    if(/\bpro\b/.test(want)&&X&&X.os&&!/\bpro\b/i.test(X.os)&&/windows/.test(act)){cls='warn';t+=' Listed as Pro, but this edition isn\'t.';}
+    add(cls,'OS: '+L.os,t);
+  }
+  D.cmp=out;
+}
+
+// ---------- report ----------
+function reportText(){
+  const L=['Device specs report','Date: '+new Date().toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),''];
+  const sec=(title,rows)=>{if(!rows||!rows.length)return;L.push('== '+title+' ==');rows.forEach(r=>L.push(r[0]+': '+(r[1]==null||r[1]===''?'not available':r[1])+(r[2]&&/exact|estimate|guess/i.test(r[2])?'  ('+r[2].split('.')[0]+')':'')));L.push('');};
+  sec('Processor',D.cpu);sec('Speed test',D.bench);sec('Memory & storage',D.mem);sec('Graphics',D.gpu);sec('Screen',D.disp);sec('System',D.sys);
+  sec('Video playback',D.codecs);sec('Cameras & audio',D.media);sec('Features',D.feat);
+  if(D.cmp&&D.cmp.length){L.push('== Compared with listing ==');D.cmp.forEach(([c,h,t])=>L.push('['+({ok:'MATCH',warn:'CHECK',err:'MISMATCH',mute:'?'}[c])+'] '+h+' - '+t));L.push('');}
+  return L.join('\n');
+}
+$('btnCopy').onclick=()=>copyText(reportText());
+$('btnDl').onclick=()=>{const b=new Blob([reportText()],{type:'text/plain'}),a=el('a');a.href=URL.createObjectURL(b);a.download='device-specs-'+new Date().toISOString().slice(0,10)+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+$('btnRescan').onclick=async()=>{toast('Scanning…');await scan();toast('Updated');};
+
+// ---------- start ----------
+setOS(st.os||(/Windows/.test(ua)?'win':isIOS||isAndroid?'phone':/CrOS/.test(ua)?'cros':/Mac/.test(ua)?'mac':/Linux/.test(ua)?'linux':'win'));
+$('paste').value=st.paste||'';
+if(st.paste)X=parseExact(st.paste);
+OS=detectOS();BROWSER=detectBrowser();ARCH=detectArch();
+renderAll();
+scan();
+})();
+</script>
+</body>
+</html>

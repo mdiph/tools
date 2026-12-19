@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data: blob:; media-src data: blob: mediastream:; worker-src blob:; connect-src blob: data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Full Device Test</title>
 <link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
 <link rel="shortcut icon" href="../../favicon.ico">
@@ -115,7 +117,7 @@ details.more summary{cursor:pointer;color:var(--accent);font-weight:600}
   <a class="back" href="../../index.html"><span aria-hidden="true">←</span> All tools</a>
   <header>
     <h1>Full Device Test</h1>
-    <p>Buying a used laptop, phone or computer? Go through this checklist in front of the seller. Each step opens one of the device tests. When you're done, come back here and mark how it went. Your progress is saved in this browser, so you can leave and come back at any time.</p>
+    <p>Buying a used laptop, phone or computer? Go through this checklist in front of the seller. Each step opens one of the device tests, including a specs check that compares the device with the listing. When you're done, come back here and mark how it went. Your progress is saved in this browser, so you can leave and come back at any time.</p>
     <span class="badge-local">runs 100% in your browser · nothing is uploaded</span>
   </header>
 
@@ -208,6 +210,13 @@ const STEPS=[
      ['pbhealth','Battery health is 80 % or more','iPhone: Settings → Battery → Battery Health. Android: Settings → Battery, or dial *#*#4636#*#* on some phones. Samsung: Samsung Members → Diagnostics.'],
      ['pbservice','No "Service" or "Unknown part" message','iPhone shows this if the battery was swapped with a non-genuine one.'],
      ['pbcharge','It charges with a cable, and wirelessly if it should','Wiggle the cable: charging shouldn\'t cut in and out.']]},
+  {id:'specs',title:'Specs',desc:'Processor, RAM, storage, graphics, screen and OS. Type in what the seller listed and see if it matches. Do this early, before you spend time on the rest.',href:'../specstest/index.html',types:['laptop','phone','desktop'],
+   look:['Processor, RAM and storage match the listing (run the step 7 command for exact values)','Graphics and screen resolution match','OS version is what was promised, and Windows is activated','Disk health is OK and the speed test finishes without freezing'],
+   checks:[
+     ['cpu','Processor and RAM match','The specs test shows them. For exact values run its one-line command, or: Windows: Settings → System → About. macOS: Apple menu → About This Mac. Android/iPhone: Settings → About.'],
+     ['disk','Storage size matches and the drive is healthy','The specs test command shows disk size and health. Also: CrystalDiskInfo on Windows, Disk Utility on macOS.'],
+     ['specserial','Serial number matches the sticker','The specs test command prints the serial number. Compare it with the case, the box and the receipt.'],
+     ['os','The operating system is activated / up to date','Windows: Settings → System → Activation. No "fake" or expired licence warnings.']]},
   {id:'screen',title:'Screen',desc:'Dead and stuck pixels, backlight bleed, uniformity, colors and refresh rate.',href:'../screentest/index.html',types:['laptop','phone','desktop'],
    look:['No dead or stuck pixels','No bright patches or bleed at the edges on a black screen','No lines, flicker or burn-in','Refresh rate matches the spec']},
   {id:'touch',title:'Touchscreen',desc:'Multi-touch, dead zones, edges and ghost touches.',href:'../touchscreentest/index.html',types:['phone','laptop'],optional:['laptop'],optNote:'Only if it has a touchscreen',
@@ -230,11 +239,6 @@ const STEPS=[
      ['bt','Bluetooth finds devices','Pair your headphones or phone.'],
      ['sim','SIM / mobile data works (phone)','Put your SIM in: it should get signal and make a call. A "SIM not supported" message means it\'s carrier-locked.'],
      ['buttons','Physical buttons all work','Power, volume, mute switch, and fingerprint or face unlock.']]},
-  {id:'specs',title:'Specs match the listing',desc:'Make sure you\'re getting what you\'re paying for.',types:['laptop','phone','desktop'],
-   checks:[
-     ['cpu','Processor and RAM match','Windows: Settings → System → About. macOS: Apple menu → About This Mac. Android/iPhone: Settings → About.'],
-     ['disk','Storage size matches','Windows: Settings → System → Storage. Also check the drive\'s health if you can (CrystalDiskInfo on Windows, Disk Utility on macOS).'],
-     ['os','The operating system is activated / up to date','Windows: Settings → System → Activation. No "fake" or expired licence warnings.']]},
   {id:'locks',title:'Accounts & locks',desc:'The most expensive thing to get wrong. Do this before you pay.',types:['laptop','phone','desktop'],
    checks:[
      ['findmy','Find My / Google account is signed out','iPhone/Mac: Settings → [name] → Find My is off, or the device has been erased and shows the setup screen with no Activation Lock. Android: no Google account left on it (FRP lock).'],
