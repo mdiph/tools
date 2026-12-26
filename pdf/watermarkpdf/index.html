@@ -39,7 +39,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 button.big{padding:12px 24px;font-size:1rem}
 button.mini{padding:4px 9px;font-size:.8rem}
 input[type=text]{width:100%;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font:14px system-ui,sans-serif}
-input:focus,button:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input:focus,button:focus-visible,.drop:focus-visible,.info:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
 .hint{color:var(--muted);font-size:13px;margin:8px 0 0}
 .status{font-size:14px;color:var(--muted)}
@@ -55,6 +55,10 @@ label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weig
 .name{font-weight:600;color:var(--heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .meta{font-size:12px;color:var(--muted)}
 .item.bad .meta{color:var(--err)}
+.item.bad .name{color:var(--err)}
+.item.sel{border-color:var(--accent);background:var(--accent-soft)}
+.item:not(.bad) .info{cursor:pointer}
+.item:not(.bad) .info:hover .name{color:var(--accent)}
 .acts{display:flex;gap:6px;flex:none}
 .hidden{display:none!important}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
@@ -113,15 +117,12 @@ label .v{float:right;font:600 12px "Courier New",monospace;color:var(--accent)}
 
   <section class="card" id="s1">
     <h2><span class="n">1</span> Add your PDF</h2>
-    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a PDF file">
-      <div><b>Click to choose a PDF</b> or drag it here</div>
-      <small>One file at a time</small>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose one or more PDF files">
+      <div><b>Click to choose PDFs</b> or drag them here</div>
+      <small>You can add several PDFs at once</small>
     </div>
-    <input type="file" id="file" accept=".pdf,application/pdf" class="hidden">
-    <div class="item hidden" id="info" style="margin-top:12px">
-      <div class="info"><div class="name" id="iName"></div><div class="meta" id="iMeta"></div></div>
-      <div class="acts"><button class="ghost mini" id="btnRm" aria-label="Remove">✕</button></div>
-    </div>
+    <input type="file" id="file" accept=".pdf,application/pdf" class="hidden" multiple>
+    <ul class="list hidden" id="fileList" style="margin-top:12px" aria-label="Added PDFs"></ul>
   </section>
 
   <section class="card off" id="s2">
@@ -211,8 +212,11 @@ label .v{float:right;font:600 12px "Courier New",monospace;color:var(--accent)}
 
   <section class="card off" id="s3">
     <h2><span class="n">3</span> Download</h2>
-    <label for="fName">File name</label>
-    <input type="text" id="fName" value="watermarked" spellcheck="false">
+    <div id="fNameWrap">
+      <label for="fName">File name</label>
+      <input type="text" id="fName" value="watermarked" spellcheck="false">
+    </div>
+    <p class="hint hidden" id="fNameHint" style="margin-top:0">With multiple PDFs, all watermarked copies are bundled into a single ZIP. Inside it, files keep their names as <code>original-name-watermarked.pdf</code>.</p>
     <div class="row">
       <button class="big" id="btnGo">Add watermark &amp; download</button>
       <span class="status" id="status"></span>
@@ -291,7 +295,8 @@ label .v{float:right;font:600 12px "Courier New",monospace;color:var(--accent)}
 (function(){
 const $=id=>document.getElementById(id);
 const {PDFDocument,StandardFonts,rgb,degrees}=PDFLib;
-let file=null,total=0,pdfDoc=null,pvPage=1,base=null,baseDims=null,pvToken=0;
+let entries=[],activeId=null,nextId=0,fNameAuto=true;
+let total=0,pdfDoc=null,pvPage=1,base=null,baseDims=null,pvToken=0;
 let img=null; // {el,url,bytes,type,w,h}
 let pos={x:'c',y:'m'};
 pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([$('pdfworker').textContent],{type:'text/javascript'}));
@@ -371,12 +376,12 @@ const origin=(it,m,th)=>({
 });
 
 // ---- page selection ----
-function pageSet(){
-  if(!total)return {error:''};
+function pageSet(n=total){
+  if(!n)return {error:''};
   const m=$('wPages').value,s=new Set();
-  if(m==='all'){for(let i=0;i<total;i++)s.add(i);return s;}
-  if(m==='odd'){for(let i=0;i<total;i+=2)s.add(i);return s;}
-  if(m==='even'){for(let i=1;i<total;i+=2)s.add(i);return s.size?s:{error:'The PDF has no even pages.'};}
+  if(m==='all'){for(let i=0;i<n;i++)s.add(i);return s;}
+  if(m==='odd'){for(let i=0;i<n;i+=2)s.add(i);return s;}
+  if(m==='even'){for(let i=1;i<n;i+=2)s.add(i);return s.size?s:{error:'The PDF has no even pages.'};}
   const txt=$('wRange').value.trim();
   if(!txt)return {error:'Enter at least one page or range.'};
   for(const part of txt.split(',')){
@@ -384,7 +389,7 @@ function pageSet(){
     const r=q.match(/^(\d+)\s*(?:-\s*(\d+))?$/);
     if(!r)return {error:`"${q}" is not a valid range.`};
     const a=+r[1],b=r[2]?+r[2]:a;
-    if(a<1||b<a||b>total)return {error:`"${q}" is outside 1–${total}.`};
+    if(a<1||b<a||b>n)return {error:`"${q}" is outside 1–${n}.`};
     for(let i=a;i<=b;i++)s.add(i-1);
   }
   return s.size?s:{error:'Enter at least one page or range.'};
@@ -392,21 +397,29 @@ function pageSet(){
 
 // ---- preview ----
 const pv=$('pv'),pctx=pv.getContext('2d');
+function clearPreview(){
+  pv.width=1;pv.height=1;pctx.clearRect(0,0,1,1);
+  $('pvN').textContent='';$('pvPrev').disabled=true;$('pvNext').disabled=true;
+}
 async function renderBase(){
-  const tok=++pvToken;
-  if(!pdfDoc)return;
-  const pg=await pdfDoc.getPage(pvPage);
-  const v0=pg.getViewport({scale:1});
-  const dpr=Math.min(2,window.devicePixelRatio||1);
-  const sc=Math.min(2.5,(Math.max(260,Math.min(520,$('s2').clientWidth/2-40))*dpr)/v0.width);
-  const v=pg.getViewport({scale:sc});
-  const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);
-  await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
-  if(tok!==pvToken)return;
-  base=c;baseDims={W:v0.width,H:v0.height};
-  $('pvN').textContent=`Page ${pvPage} / ${total}`;
-  $('pvPrev').disabled=pvPage<=1;$('pvNext').disabled=pvPage>=total;
-  drawPreview();
+  const tok=++pvToken,doc=pdfDoc;
+  if(!doc)return;
+  try{
+    const pg=await doc.getPage(pvPage);
+    const v0=pg.getViewport({scale:1});
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    const sc=Math.min(2.5,(Math.max(260,Math.min(520,$('s2').clientWidth/2-40))*dpr)/v0.width);
+    const v=pg.getViewport({scale:sc});
+    const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);
+    await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+    if(tok!==pvToken)return;
+    base=c;baseDims={W:v0.width,H:v0.height};
+    $('pvN').textContent=`Page ${pvPage} / ${total}`;
+    $('pvPrev').disabled=pvPage<=1;$('pvNext').disabled=pvPage>=total;
+    drawPreview();
+  }catch(e){
+    if(tok===pvToken)clearPreview();
+  }
 }
 function drawPreview(){
   if(!base)return;
@@ -437,6 +450,44 @@ function drawPreview(){
 }
 
 // ---- UI state ----
+const activeEntry=()=>entries.find(e=>e.id===activeId)||null;
+function renderList(){
+  const list=$('fileList');
+  list.textContent='';
+  list.classList.toggle('hidden',!entries.length);
+  entries.forEach((e,i)=>{
+    const li=document.createElement('li');
+    li.className='item'+(e.status==='bad'?' bad':'')+(e.id===activeId?' sel':'');
+    const ix=document.createElement('span');ix.className='idx';ix.textContent=i+1;
+    const info=document.createElement('div');info.className='info';
+    const nm=document.createElement('div');nm.className='name';nm.textContent=e.name;nm.title=e.name;
+    const meta=document.createElement('div');meta.className='meta';
+    if(e.status==='loading')meta.textContent='Reading…';
+    else if(e.status==='bad')meta.textContent=e.error;
+    else meta.textContent=`${e.pages} page${e.pages===1?'':'s'} · ${fmt(e.size)}`;
+    info.append(nm,meta);
+    if(e.status==='ok'){
+      info.tabIndex=0;info.setAttribute('role','button');
+      info.setAttribute('aria-pressed',e.id===activeId?'true':'false');
+      info.setAttribute('aria-label',`Preview ${e.name}`);
+      const pick=()=>setActive(e.id);
+      info.onclick=pick;
+      info.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick();}};
+    }
+    const acts=document.createElement('div');acts.className='acts';
+    const rm=document.createElement('button');rm.type='button';rm.className='ghost mini';
+    rm.textContent='✕';rm.setAttribute('aria-label',`Remove ${e.name}`);
+    rm.onclick=ev=>{ev.stopPropagation();removeEntry(e.id);};
+    acts.appendChild(rm);
+    li.append(ix,info,acts);
+    list.appendChild(li);
+  });
+  const ok=entries.filter(e=>e.status==='ok');
+  if(ok.length===1&&fNameAuto)$('fName').value=ok[0].name.replace(/\.pdf$/i,'')+'-watermarked';
+  $('fNameWrap').classList.toggle('hidden',ok.length>1);
+  $('fNameHint').classList.toggle('hidden',ok.length<=1);
+  $('btnGo').textContent=ok.length>1?`Add watermark & download ${ok.length} PDFs as ZIP`:'Add watermark & download';
+}
 function refresh(){
   const p=params();
   $('pText').classList.toggle('hidden',p.kind!=='text');
@@ -448,9 +499,12 @@ function refresh(){
   $('vRot').textContent=p.rot+'°';
   $('vImgPct').textContent=p.imgPct+'% of page';
   document.querySelectorAll('.cell').forEach(c=>c.classList.toggle('on',c.dataset.x===pos.x&&c.dataset.y===pos.y));
+  const ae=activeEntry(),hasDoc=!!(ae&&ae.status==='ok');
+  $('s2').classList.toggle('off',!hasDoc);
   const sel=pageSet(),pl=$('plan');
-  const ok=sel instanceof Set&&hasContent(p);
-  if(sel instanceof Set){pl.className='status';pl.textContent=`Watermark will be added to ${sel.size} of ${total} page${total===1?'':'s'}.`;}
+  const ok=hasDoc&&sel instanceof Set&&hasContent(p);
+  if(!hasDoc){pl.className='status';pl.textContent='';}
+  else if(sel instanceof Set){pl.className='status';pl.textContent=`Watermark will be added to ${sel.size} of ${total} page${total===1?'':'s'}.`;}
   else{pl.className='status'+(sel.error?' err':'');pl.textContent=sel.error;}
   $('s3').classList.toggle('off',!ok);
   $('btnGo').disabled=!ok;
@@ -458,37 +512,86 @@ function refresh(){
   drawPreview();
 }
 function reset(){
-  file=null;total=0;base=null;pvToken++;
+  entries=[];activeId=null;total=0;base=null;pvToken++;
   if(pdfDoc){pdfDoc.destroy();pdfDoc=null;}
-  $('info').classList.add('hidden');$('drop').classList.remove('hidden');
-  $('s2').classList.add('off');$('s3').classList.add('off');
-  $('plan').textContent='';
+  clearPreview();
+  renderList();
+  refresh();
 }
-async function load(f){
-  if(!f||(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'))return;
-  const small=$('drop').querySelector('small');
+async function setActive(id){
+  const e=entries.find(x=>x.id===id);
+  if(!e||e.status!=='ok'||activeId===id)return;
+  pvToken++;
+  if(pdfDoc){pdfDoc.destroy();pdfDoc=null;}
+  activeId=id;total=e.pages;pvPage=Math.min(Math.max(1,e.pvPage||1),total);base=null;
+  clearPreview();
+  renderList();
+  refresh();
+  const tok=++pvToken;
   try{
-    await fontsReady;
-    const buf=await f.arrayBuffer();
+    const buf=await e.file.arrayBuffer();
+    if(tok!==pvToken||activeId!==id)return;
+    const doc=await pdfjsLib.getDocument({isEvalSupported:false,data:new Uint8Array(buf)}).promise;
+    if(tok!==pvToken||activeId!==id){doc.destroy();return;}
+    pdfDoc=doc;
+    await renderBase();
+  }catch(err){
+    if(tok!==pvToken||activeId!==id)return;
+    e.status='bad';e.error='Could not read this PDF.';
+    if(pdfDoc){pdfDoc.destroy();pdfDoc=null;}
+    activeId=null;total=0;base=null;clearPreview();
+    const next=entries.find(x=>x.status==='ok');
+    if(next)setActive(next.id);else{renderList();refresh();}
+  }
+}
+async function loadEntry(e){
+  await fontsReady;
+  if(!/\.pdf$/i.test(e.name)&&e.file.type!=='application/pdf'){
+    e.status='bad';e.error='Not a PDF file.';
+    renderList();if(!activeEntry())refresh();return;
+  }
+  try{
+    const buf=await e.file.arrayBuffer();
     const d=await PDFDocument.load(buf);
-    const n=d.getPageCount();
-    const doc=await pdfjsLib.getDocument({isEvalSupported:false,data:new Uint8Array(buf.slice(0))}).promise;
-    reset();
-    file=f;total=n;pdfDoc=doc;
-  }catch(e){
-    reset();
-    small.textContent=/encrypt/i.test(e.message)?'That PDF is password-protected and cannot be watermarked.':'That file is not a readable PDF.';
+    e.pages=d.getPageCount();
+    if(!e.pages)throw new Error('empty');
+    e.status='ok';
+  }catch(err){
+    e.status='bad';
+    e.error=/encrypt/i.test(String(err&&err.message))?'Password-protected — not supported.':'Not a readable PDF.';
+    renderList();if(!activeEntry())refresh();return;
+  }
+  renderList();
+  if(!activeEntry()||activeEntry().status!=='ok')setActive(e.id);
+}
+async function addFiles(list){
+  const files=Array.from(list||[]);
+  if(!files.length)return;
+  const added=[];
+  for(const f of files){
+    const e={id:++nextId,file:f,name:f.name,size:f.size,pages:0,status:'loading',error:'',pvPage:1};
+    entries.push(e);added.push(e);
+  }
+  renderList();
+  for(const e of added)await loadEntry(e);
+}
+function removeEntry(id){
+  const i=entries.findIndex(e=>e.id===id);
+  if(i<0)return;
+  const wasActive=id===activeId;
+  entries.splice(i,1);
+  if(wasActive){
+    pvToken++;
+    if(pdfDoc){pdfDoc.destroy();pdfDoc=null;}
+    activeId=null;total=0;base=null;
+    clearPreview();
+    const next=entries.find(e=>e.status==='ok');
+    if(next){setActive(next.id);return;}
+    renderList();refresh();
     return;
   }
-  small.textContent='One file at a time';
-  $('iName').textContent=f.name;
-  $('iMeta').textContent=`${total} page${total>1?'s':''} · ${fmt(f.size)}`;
-  $('info').classList.remove('hidden');$('drop').classList.add('hidden');
-  $('fName').value=f.name.replace(/\.pdf$/i,'')+'-watermarked';
-  $('s2').classList.remove('off');
-  pvPage=1;
-  refresh();
-  renderBase();
+  renderList();
+  if(!activeEntry())refresh();
 }
 
 // ---- image watermark ----
@@ -526,6 +629,32 @@ function save(blob,name){
   const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
+// minimal store-only ZIP writer (PDFs are already compressed)
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return ~c>>>0;};
+function makeZip(entries){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  for(const e of entries){
+    const nm=enc.encode(e.name),data=e.data,crc=crc32(data),sz=data.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);
+    h.setUint16(10,tm,true);h.setUint16(12,dt,true);
+    h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
+    c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);
+    c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cd.push(c.buffer,nm);off+=30+nm.length+sz;
+  }
+  const cdSize=cd.reduce((s,x)=>s+x.byteLength,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+  end.setUint32(12,cdSize,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cd,end.buffer],{type:'application/zip'});
+}
 async function rasterText(p,m){
   const k=4,c=document.createElement('canvas');
   c.width=Math.ceil((m.w+2*m.pad)*k);c.height=Math.ceil((m.h+2*m.pad)*k);
@@ -536,55 +665,86 @@ async function rasterText(p,m){
   return {bytes:new Uint8Array(await blob.arrayBuffer()),w:c.width/k,h:c.height/k};
 }
 async function apply(){
-  const p=params(),sel=pageSet();
-  if(!(sel instanceof Set)||!hasContent(p))return;
+  const p=params(),docs=entries.filter(e=>e.status==='ok');
+  if(!docs.length||!hasContent(p))return;
   const st=$('status'),btn=$('btnGo');
   btn.disabled=true;st.className='status';st.innerHTML='<span class="spin"></span>Adding watermark…';
+  const multi=docs.length>1,usedNames=new Set(),fails=[],outputs=[];
   try{
-    const doc=await PDFDocument.load(await file.arrayBuffer());
-    const pages=doc.getPages();
-    let font=null,embImg=null,raster=null;
-    if(p.kind==='text')font=await doc.embedFont(StandardFonts[p.font]);
-    else embImg=img.type==='png'?await doc.embedPng(img.bytes):await doc.embedJpg(img.bytes);
-    const th=p.rot*Math.PI/180,col=rgb(...p.rgb);
-    let done=0;
-    for(const idx of sel){
-      const page=pages[idx],cb=page.getCropBox();
-      const rot=((page.getRotation().angle%360)+360)%360;
-      const Wu=cb.width,Hu=cb.height,sw=rot%180!==0;
-      const W=sw?Hu:Wu,H=sw?Wu:Hu;
-      const m=measure(p,W),items=layout(W,H,m,p);
-      if(!items)throw new Error(`Too many repeats on page ${idx+1} — increase the gap or the size.`);
-      if(m.raster&&!raster)raster=await rasterText(p,m);
-      // visual (rotated-page) coords → PDF user space
-      const toUser=(vx,vy)=>{
-        let x,y;
-        if(rot===0){x=vx;y=vy;}else if(rot===90){x=Wu-vy;y=vx;}
-        else if(rot===180){x=Wu-vx;y=Hu-vy;}else{x=vy;y=Hu-vx;}
-        return {x:x+cb.x,y:y+cb.y};
-      };
-      const ang=degrees(p.rot+rot);
-      for(const it of items){
-        let o=origin(it,m,th);
-        if(m.raster){ // sprite has padding around the text box
-          o={x:o.x-m.pad*Math.cos(th)+m.pad*Math.sin(th),y:o.y-m.pad*Math.sin(th)-m.pad*Math.cos(th)};
-          const u=toUser(o.x,o.y);
-          if(!embImg)embImg=await doc.embedPng(raster.bytes);
-          page.drawImage(embImg,{x:u.x,y:u.y,width:raster.w,height:raster.h,rotate:ang,opacity:p.opacity});
-        }else{
-          const u=toUser(o.x,o.y);
-          if(p.kind==='image')page.drawImage(embImg,{x:u.x,y:u.y,width:m.w,height:m.h,rotate:ang,opacity:p.opacity});
-          else page.drawText(p.text,{x:u.x,y:u.y,size:p.size,font,color:col,opacity:p.opacity,rotate:ang});
+    for(let di=0;di<docs.length;di++){
+      const entry=docs[di],sel=pageSet(entry.pages);
+      if(!(sel instanceof Set)){fails.push(`${entry.name}: ${sel.error||'invalid page selection'}`);continue;}
+      st.innerHTML=`<span class="spin"></span>Adding watermark…${multi?` ${di+1}/${docs.length}`:''}`;
+      try{
+        const doc=await PDFDocument.load(await entry.file.arrayBuffer());
+        const pages=doc.getPages();
+        let font=null,embImg=null,raster=null;
+        if(p.kind==='text')font=await doc.embedFont(StandardFonts[p.font]);
+        else embImg=img.type==='png'?await doc.embedPng(img.bytes):await doc.embedJpg(img.bytes);
+        const th=p.rot*Math.PI/180,col=rgb(...p.rgb);
+        let done=0;
+        for(const idx of sel){
+          const page=pages[idx],cb=page.getCropBox();
+          const rot=((page.getRotation().angle%360)+360)%360;
+          const Wu=cb.width,Hu=cb.height,sw=rot%180!==0;
+          const W=sw?Hu:Wu,H=sw?Wu:Hu;
+          const m=measure(p,W),items=layout(W,H,m,p);
+          if(!items)throw new Error(`Too many repeats on page ${idx+1} — increase the gap or the size.`);
+          if(m.raster&&!raster)raster=await rasterText(p,m);
+          // visual (rotated-page) coords → PDF user space
+          const toUser=(vx,vy)=>{
+            let x,y;
+            if(rot===0){x=vx;y=vy;}else if(rot===90){x=Wu-vy;y=vx;}
+            else if(rot===180){x=Wu-vx;y=Hu-vy;}else{x=vy;y=Hu-vx;}
+            return {x:x+cb.x,y:y+cb.y};
+          };
+          const ang=degrees(p.rot+rot);
+          for(const it of items){
+            let o=origin(it,m,th);
+            if(m.raster){ // sprite has padding around the text box
+              o={x:o.x-m.pad*Math.cos(th)+m.pad*Math.sin(th),y:o.y-m.pad*Math.sin(th)-m.pad*Math.cos(th)};
+              const u=toUser(o.x,o.y);
+              if(!embImg)embImg=await doc.embedPng(raster.bytes);
+              page.drawImage(embImg,{x:u.x,y:u.y,width:raster.w,height:raster.h,rotate:ang,opacity:p.opacity});
+            }else{
+              const u=toUser(o.x,o.y);
+              if(p.kind==='image')page.drawImage(embImg,{x:u.x,y:u.y,width:m.w,height:m.h,rotate:ang,opacity:p.opacity});
+              else page.drawText(p.text,{x:u.x,y:u.y,size:p.size,font,color:col,opacity:p.opacity,rotate:ang});
+            }
+          }
+          if(++done%10===0){st.innerHTML=`<span class="spin"></span>Adding watermark…${multi?` ${di+1}/${docs.length} ·`:''} ${done}/${sel.size}`;await new Promise(r=>setTimeout(r));}
         }
+        const out=await doc.save();
+        let name;
+        if(!multi){
+          name=($('fName').value.trim()||'watermarked').replace(/\.pdf$/i,'')+'.pdf';
+        }else{
+          const base=entry.name.replace(/\.pdf$/i,'')+'-watermarked';
+          let stem=base,i=2;
+          while(usedNames.has((stem+'.pdf').toLowerCase()))stem=`${base} (${i++})`;
+          usedNames.add((stem+'.pdf').toLowerCase());
+          name=stem+'.pdf';
+        }
+        outputs.push({name,data:out});
+      }catch(e){
+        fails.push(`${entry.name}: ${e.message||String(e)}`);
       }
-      if(++done%10===0){st.innerHTML=`<span class="spin"></span>Adding watermark… ${done}/${sel.size}`;await new Promise(r=>setTimeout(r));}
     }
-    const out=await doc.save();
-    const name=($('fName').value.trim()||'watermarked').replace(/\.pdf$/i,'')+'.pdf';
-    save(new Blob([out],{type:'application/pdf'}),name);
-    st.className='status ok';st.textContent=`Done · ${fmt(out.length)}`;
+    if(!outputs.length){
+      st.className='status err';st.textContent='Failed: '+fails.join('; ');
+    }else if(!multi){
+      const o=outputs[0];
+      save(new Blob([o.data],{type:'application/pdf'}),o.name);
+      st.className='status ok';st.textContent=`Done · ${fmt(o.data.length)}`;
+    }else{
+      st.innerHTML='<span class="spin"></span>Building ZIP…';
+      const blob=makeZip(outputs);
+      save(blob,'watermarked.zip');
+      if(!fails.length){st.className='status ok';st.textContent=`Done · ${outputs.length} PDFs in a ZIP · ${fmt(blob.size)}`;}
+      else{st.className='status err';st.textContent=`Saved ${outputs.length} of ${docs.length} PDFs in a ZIP. Failed: ${fails.join('; ')}`;}
+    }
   }catch(e){
-    st.className='status err';st.textContent='Failed: '+e.message;
+    st.className='status err';st.textContent='Failed: '+(e.message||String(e));
   }
   btn.disabled=false;
 }
@@ -601,19 +761,19 @@ for(const y of ['t','m','b'])for(const x of ['l','c','r']){
 const drop=$('drop'),inp=$('file');
 drop.onclick=()=>inp.click();
 drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}};
-inp.onchange=()=>{load(inp.files[0]);inp.value='';};
+inp.onchange=()=>{const fs=[...inp.files];inp.value='';addFiles(fs);};
 ['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('over');}));
 ['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('over');}));
-drop.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
-$('btnRm').onclick=reset;
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+$('fName').addEventListener('input',()=>{fNameAuto=false;});
 $('btnImg').onclick=()=>$('imgFile').click();
 $('imgFile').onchange=()=>{loadImage($('imgFile').files[0]);$('imgFile').value='';};
 ['wText','wFont','wSize','wColor','wImgPct','wOpacity','wRot','wMargin','wGapX','wGapY','wStagger','wPages','wRange'].forEach(id=>{
   $(id).addEventListener('input',refresh);$(id).addEventListener('change',refresh);
 });
 document.querySelectorAll('input[name=kind],input[name=layout]').forEach(r=>r.onchange=refresh);
-$('pvPrev').onclick=()=>{if(pvPage>1){pvPage--;renderBase();}};
-$('pvNext').onclick=()=>{if(pvPage<total){pvPage++;renderBase();}};
+$('pvPrev').onclick=()=>{if(pdfDoc&&pvPage>1){pvPage--;const ae=activeEntry();if(ae)ae.pvPage=pvPage;renderBase();}};
+$('pvNext').onclick=()=>{if(pdfDoc&&pvPage<total){pvPage++;const ae=activeEntry();if(ae)ae.pvPage=pvPage;renderBase();}};
 $('btnGo').onclick=apply;
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(pdfDoc)renderBase();},200);});
 reset();
